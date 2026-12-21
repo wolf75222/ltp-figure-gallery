@@ -40,6 +40,10 @@ enabled = true
 results_per_keyword = 30
 doc_types = ["THESE"]
 
+[discovery.zenodo]             # open records on Zenodo: preprints, theses, reports, conference papers, posters
+enabled = true
+results_per_keyword = 25
+
 [sources]
 # Tried in this order until one returns figures.
 #   arxiv-html   figures and captions from arXiv's HTML (LaTeXML) or ar5iv

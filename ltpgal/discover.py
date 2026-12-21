@@ -234,6 +234,16 @@ def arxiv_licences(ctx, papers: list[dict], log=print) -> None:
         log("  licences: %d arXiv papers checked" % len(todo))
 
 
+def _relevant(cfg: dict, title: str, abstract: str) -> float | None:
+    """Relevance score of a record, or None when it is off topic or below the threshold."""
+    disc = cfg["discovery"]
+    text = norm(title + " " + abstract)
+    relevance, _ = score(cfg["topics"], title, abstract)
+    if relevance < float(disc["min_score"]) or hits(disc.get("exclude", ()), text)             or (disc.get("require") and not hits(disc["require"], text)):
+        return None
+    return relevance
+
+
 def licence_from_url(url: str) -> str:
     """'https://creativecommons.org/licenses/by-nc/4.0/' -> 'cc-by-nc'; other licences -> ''."""
     m = re.search(r"creativecommons.org/(licenses|publicdomain)/([a-z-]+)", url or "", re.I)
@@ -249,10 +259,8 @@ def from_hal(cfg: dict, doc: dict) -> dict | None:
     abstract = clean(first(doc.get("en_abstract_s")))
     if len(title) < 8 or not doc.get("fileMain_s"):
         return None
-    disc = cfg["discovery"]
-    text = norm(title + " " + abstract)
-    relevance, _ = score(cfg["topics"], title, abstract)
-    if relevance < float(disc["min_score"]) or hits(disc.get("exclude", ()), text)             or (disc.get("require") and not hits(disc["require"], text)):
+    relevance = _relevant(cfg, title, abstract)
+    if relevance is None:
         return None
     authors = doc.get("authFullName_s") or []
     year = int(doc.get("producedDateY_i") or 0)
@@ -285,6 +293,64 @@ def search_hal(ctx, keywords: list[str], *, refresh: bool = False, log=print) ->
         kept = [p for p in (from_hal(ctx.cfg, d) for d in docs) if p]
         papers += kept
         log("  %2d/%d  HAL %-38s %3d/%d" % (i, len(keywords), kw, len(kept), len(docs)))
+    return papers
+
+
+ZENODO_API = "https://zenodo.org/api/records"
+ZENODO_TYPES = {"article": "other", "preprint": "preprint", "conferencepaper": "conference", "dissertation": "thesis",
+                "report": "report", "workingpaper": "report", "technicalnote": "report", "poster": "conference"}
+
+
+def licence_from_id(lid: str) -> str:
+    """Zenodo licence ids: 'cc-by-4.0' -> 'cc-by', 'cc0-1.0' -> 'public-domain', others -> ''."""
+    lid = (lid or "").lower()
+    if lid.startswith("cc0") or lid.startswith("cc-pd"):
+        return "public-domain"
+    m = re.match(r"(cc-by(?:-nc)?(?:-sa|-nd)?)", lid)
+    return m.group(1) if m else ""
+
+
+def from_zenodo(cfg: dict, rec: dict) -> dict | None:
+    """A Zenodo record with an open PDF (preprint, thesis, report, conference paper or poster)."""
+    m = rec.get("metadata") or {}
+    kind = ZENODO_TYPES.get(((m.get("resource_type") or {}).get("subtype")) or "")
+    pdf = next((f for f in rec.get("files") or [] if (f.get("key") or "").lower().endswith(".pdf")), None)
+    title, abstract = clean(m.get("title")), clean(m.get("description"))
+    if not kind or not pdf or len(title) < 8 or (m.get("access_right") or "open") != "open":
+        return None
+    relevance = _relevant(cfg, title, abstract)
+    year = int((m.get("publication_date") or "0")[:4] or 0)
+    y0, y1 = cfg["project"]["years"]
+    if relevance is None or not y0 <= year <= y1:
+        return None
+    url = (pdf.get("links") or {}).get("self") or ""
+    licence = licence_from_id((m.get("license") or {}).get("id", ""))
+    authors = [c.get("name", "") for c in m.get("creators") or []]
+    return {
+        "id": "Zenodo-%s" % rec["id"], "title": title, "authors": authors[:10], "more_authors": len(authors) > 10,
+        "year": year, "date": m.get("publication_date") or "", "venue": "Zenodo", "venue_type": kind,
+        "doi": next((x.get("identifier", "").lower() for x in m.get("related_identifiers") or []
+                     if x.get("relation") == "isVersionOf" and x.get("scheme") == "doi"), ""),
+        "arxiv": "", "citations": 0, "score": relevance, "license": licence, "abstract": abstract[:2000],
+        "oa": [{"url": url, "host": "zenodo.org", "version": "publishedVersion", "license": licence}],
+    }
+
+
+def search_zenodo(ctx, keywords: list[str], *, refresh: bool = False, log=print) -> list[dict]:
+    """Open records on Zenodo, CERN's open repository (one request per keyword)."""
+    zcfg = ctx.cfg["discovery"].get("zenodo", {})
+    if not zcfg.get("enabled"):
+        return []
+    papers = []
+    for i, kw in enumerate(keywords, 1):
+        params = {"q": '"%s"' % kw, "size": str(zcfg.get("results_per_keyword", 25)), "access_status": "open",
+                  "type": "publication", "sort": "bestmatch"}
+        r = ctx.http.get(ZENODO_API + "?" + urllib.parse.urlencode(params), "zenodo",
+                         max_age_days=ctx.cfg["discovery"]["cache_days"], refresh=refresh)
+        recs = r.json().get("hits", {}).get("hits", []) if r.ok else []
+        kept = [p for p in (from_zenodo(ctx.cfg, x) for x in recs) if p]
+        papers += kept
+        log("  %2d/%d  Zenodo %-35s %3d/%d" % (i, len(keywords), kw, len(kept), len(recs)))
     return papers
 
 
@@ -349,7 +415,7 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
 
     found = [p for p in (to_paper(cfg, w) for w in works.values()) if p]
     preprints = search_arxiv(ctx, keywords, refresh=refresh, log=log)
-    theses = search_hal(ctx, keywords, refresh=refresh, log=log)
+    theses = search_hal(ctx, keywords, refresh=refresh, log=log) + search_zenodo(ctx, keywords, refresh=refresh, log=log)
     earlier = [p for p in store.load_papers(ctx.paths.papers) if not p.get("pinned") and _still_relevant(cfg, p)]
     papers = _merge(found + preprints + theses + earlier)
 

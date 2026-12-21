@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from ltpgal import config
-from ltpgal.discover import _merge, from_arxiv, from_hal, licence_from_url, parse_atom
+from ltpgal.discover import _merge, from_arxiv, from_hal, from_zenodo, licence_from_id, licence_from_url, parse_atom
 
 CFG = config.load(Path(__file__).resolve().parent.parent)
 
@@ -57,6 +57,19 @@ class DiscoverTest(unittest.TestCase):
     def test_licence_from_url(self):
         self.assertEqual(licence_from_url("https://creativecommons.org/publicdomain/zero/1.0/"), "public-domain")
         self.assertEqual(licence_from_url("http://hal.archives-ouvertes.fr/licences/copyright/"), "")
+
+
+    def test_from_zenodo(self):
+        rec = {"id": 42, "metadata": {"title": "Particle-in-cell simulation of a capacitively coupled plasma sheath",
+               "description": "<p>We simulate the sheath of an argon discharge with PIC/MCC.</p>",
+               "resource_type": {"subtype": "preprint"}, "license": {"id": "cc-by-4.0"}, "publication_date": "2023-04-01",
+               "creators": [{"name": "Doe, A."}], "access_right": "open"},
+               "files": [{"key": "paper.pdf", "links": {"self": "https://zenodo.org/api/records/42/files/paper.pdf/content"}}]}
+        p = from_zenodo(CFG, rec)
+        self.assertEqual((p["id"], p["venue_type"], p["license"]), ("Zenodo-42", "preprint", "cc-by"))
+        self.assertIsNone(from_zenodo(CFG, dict(rec, files=[])))
+        self.assertEqual(licence_from_id("cc0-1.0"), "public-domain")
+        self.assertEqual(licence_from_id("other-nc"), "")
 
 
 if __name__ == "__main__":
