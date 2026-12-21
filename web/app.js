@@ -600,7 +600,8 @@
   }
   function fmtParam(v, k) {
     var d = PARAM_DISPLAY[k] || [1, ""], x = v / d[0];
-    return (x >= 100 ? Math.round(x) : +x.toPrecision(x >= 1 ? 3 : 2)) + " " + d[1];
+    var s = x >= 1e4 || (x > 0 && x < 1e-2) ? x.toExponential(0).replace("e+", "e") : x >= 100 ? Math.round(x) : +x.toPrecision(x >= 1 ? 3 : 2);
+    return s + " " + d[1];
   }
   byIdEl("clear").addEventListener("click", clearAll);
   byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
