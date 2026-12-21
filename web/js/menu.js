@@ -79,10 +79,10 @@
   }
   function openAgent() {
     agentDlg.innerHTML = '<div class="help-head"><strong>Prompt for your coding agent</strong><button class="icon-btn" data-close aria-label="Close">' + icon("x") + "</button></div>" +
-      '<div class="agent-body"><p class="muted">Give this line to Claude Code, Codex or Cursor. When it makes a figure, it finds similar figures here, ' +
+      '<div class="agent-body" tabindex="-1" autofocus><p class="muted">Give this line to Claude Code, Codex or Cursor. When it makes a figure, it finds similar figures here, ' +
       "reads the colour conventions of the field, and fits them to your project's style.</p>" +
       '<p class="agent-prompt">' + esc(agentPrompt()) + "</p>" +
-      '<div class="agent-actions"><button class="btn primary" data-agent="copy" autofocus>' + icon("copy") + "Copy</button>" +
+      '<div class="agent-actions"><button class="btn primary" data-agent="copy">' + icon("copy") + "Copy</button>" +
       '<a class="btn" href="agent.md" target="_blank" rel="noopener">' + icon("ext") + "Instructions</a>" +
       '<a class="btn" href="data/styles.json" target="_blank" rel="noopener">' + icon("palette") + "Conventions</a></div></div>";
     agentDlg.showModal();

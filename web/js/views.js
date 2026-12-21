@@ -354,7 +354,7 @@
       '<label class="opt"><input type="checkbox" id="cmp-sync"' + (sync ? " checked" : "") + '><span class="name">Sync zoom</span></label>' +
       '<button class="btn" data-c="reset">Reset</button><button class="btn" data-c="prompt">' + L.icon("spark") + "Copy prompt</button>" +
       '<button class="icon-btn" data-c="close" aria-label="Close">' + L.icon("x") + "</button></div>" +
-      '<div class="cmp-grid n' + figs.length + '">' + figs.map(function (f, i) {
+      '<div class="cmp-grid n' + figs.length + '" tabindex="-1" autofocus>' + figs.map(function (f, i) {
         return '<div class="cmp-pane"><div class="cmp-head"><button class="lnk" data-open="' + esc(f.id) + '">' + esc(f.label + " · " + L.authorsShort(f.p) + " " + f.p.year) +
           '</button><button class="icon-btn sm" data-drop="' + esc(f.id) + '" aria-label="Remove">' + L.icon("x") + '</button></div><div class="cmp-view" data-i="' + i + '"><img draggable="false" src="' +
           esc(f.full || L.thumbOf(f)) + '" alt=""></div></div>';

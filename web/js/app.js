@@ -1016,7 +1016,7 @@
         var alt = f.images && f.images[0] && f.images[0] !== u ? f.images[0] : f.thumb && f.thumb !== u ? f.thumb : "";
         return '<img src="' + esc(u) + '"' + (alt ? ' data-alt="' + esc(alt) + '"' : "") + ' alt="' + esc(f.label) + '">';
       }).join("") + (f.anchor ? '<a class="img-source" href="' + esc(f.anchor) + '" target="_blank" rel="noopener">Open the figure in its source</a>' : "") + "</div>" +
-      '<div class="d-side">' +
+      '<div class="d-side" tabindex="-1" autofocus>' +
       '<div class="d-bar"><button class="icon-btn" data-nav="-1" aria-label="Previous"' + (idx <= 0 ? " disabled" : "") + ">" + icon("left") + "</button>" +
       '<button class="icon-btn" data-nav="1" aria-label="Next"' + (idx < 0 || idx >= list.length - 1 ? " disabled" : "") + ">" + icon("right") + "</button>" +
       '<span class="pos">' + (idx >= 0 ? (idx + 1) + " / " + list.length : "") + "</span>" +

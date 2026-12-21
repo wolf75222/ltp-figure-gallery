@@ -26,11 +26,17 @@ dialog[open]::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 html.theming, html.theming * { transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease !important; }
 
 /* images load over a shimmer; a broken image says so */
-.thumb::before, .strip button::before, .mo-open::before, .skeleton-card { background: linear-gradient(100deg, transparent 30%, var(--hover) 50%, transparent 70%) var(--surface);
+.thumb::before, .strip button::before, .mo-open::before, .d-media::before, .sh-media::before, .skeleton-card { background: linear-gradient(100deg, transparent 30%, var(--hover) 50%, transparent 70%) var(--surface);
   background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
 .thumb::before, .strip button::before, .mo-open::before { content: ""; position: absolute; inset: 0; z-index: 0; transition: opacity .3s ease; }
+/* the large image of the figure view and of the random view: a shimmer until it has loaded */
+.d-media, .sh-media { position: relative; }
+.d-media::before, .sh-media::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity .3s ease; }
+.d-media:has(img.ok)::before, .sh-media:has(img.ok)::before, .d-media.img-broken::before { opacity: 0; animation: none; }
+.d-media img { position: relative; z-index: 1; }
+.sh-media img { z-index: 1; }
 .thumb img, .strip img, .mo-open img { position: relative; z-index: 1; opacity: 0; transition: opacity .35s ease; }
-.strip img, .mo-open img { position: absolute; }
+.thumb img, .strip img, .mo-open img { position: absolute; }
 .thumb img.ok, .strip img.ok, .mo-open img.ok { opacity: 1; }
 .thumb:has(img.ok)::before, .strip button:has(img.ok)::before, .mo-open:has(img.ok)::before { opacity: 0; animation: none; }
 img.broken { display: none; }

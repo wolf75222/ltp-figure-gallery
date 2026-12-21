@@ -34,13 +34,13 @@
     var body, text = "";
     if (ids.length === 1) {
       var f = L.byId[ids[0]], on = L.isSaved(f.id);
-      body = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || L.thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>';
+      body = '<div class="sh-media" data-sh="next" title="Another figure (Space)" tabindex="-1" autofocus><img src="' + esc(f.full || L.thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>';
       text = '<div class="sh-text"><div class="eyebrow">' + L.eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
         '<p class="by">' + esc([L.authorsShort(f.p), L.venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
         '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
         '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>";
     } else {
-      body = '<div class="sh-mosaic" style="--n:' + n + '">' + ids.map(function (id, k) {
+      body = '<div class="sh-mosaic" style="--n:' + n + '" tabindex="-1" autofocus>' + ids.map(function (id, k) {
         var g = L.byId[id], on = L.isSaved(id);
         return '<div class="mo-cell" style="--d:' + Math.floor(Math.random() * 260) + 'ms"><button class="mo-open" data-mo="' + esc(id) + '" title="' + esc(g.label + " · " + g.p.title) + '">' +
           '<img loading="eager" decoding="async" src="' + esc(L.thumbOf(g)) + '" alt=""></button>' +

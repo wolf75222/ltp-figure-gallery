@@ -69,7 +69,12 @@
     else if (g.kind === "cmap") tip = "Probably the " + g.name + " colormap";
     else if (g.sure) tip = / \(sampled\)$/.test(g.name) ? "Probably colours sampled from " + g.name.replace(/ \(sampled\)$/, "") : "Probably " + g.name;
     else tip = "Closest known palette: " + g.name + " (" + g.hits + " of " + pal.length + " colours)";
-    var html = '<div class="d-sec d-colours"><h4>Colours<button class="link" data-like="colour">Similar colours</button></h4><div class="pal-row">';
+    var copyAs = '<select class="select" id="pal-copy" aria-label="Copy the palette as"><option value="">Copy as</option>' +
+      Object.keys(PAL_FORMATS).filter(function (k) { return k === "cmap" ? !!cm : pal.length; }).map(function (k) {
+        return '<option value="' + k + '">' + PAL_FORMATS[k] + "</option>";
+      }).join("") + "</select>";
+    var html = '<div class="d-sec d-colours"><h4>Colours<span class="h4-tools">' + copyAs +
+      '<button class="link" data-like="colour">Similar</button></span></h4><div class="pal-row">';
     if (cm) html += '<button class="cmap" data-filter="cmap" data-value="' + esc(cm) + '" title="All figures with ' + esc(cm) + '"><i style="background:linear-gradient(90deg,' +
       (T.colormaps[cm] || []).join(",") + ')"></i></button>';
     html += pal.map(function (c) {
@@ -78,11 +83,7 @@
     }).join("");
     html += (g ? '<button class="pal-guess" data-tip="' + esc(tip) + '"' + (g.kind === "cmap" ? ' data-filter="cmap"' : ' data-filter="cycle"') + ' data-value="' + esc(g.name) + '" aria-label="' + esc(tip) + '">' + icon("palette") + "</button>"
       : '<span class="pal-guess" data-tip="' + esc(tip) + '">' + icon("palette") + "</span>");
-    html += '<select class="select" id="pal-copy" aria-label="Copy the palette as"><option value="">Copy as</option>' +
-      Object.keys(PAL_FORMATS).filter(function (k) { return k === "cmap" ? !!cm : pal.length; }).map(function (k) {
-        return '<option value="' + k + '">' + PAL_FORMATS[k] + "</option>";
-      }).join("") + "</select></div></div>";
-    return html;
+    return html + "</div></div>";
   }
   function rankColours(f) {
     var pal = f.palette || [];
