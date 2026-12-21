@@ -6,10 +6,10 @@ Why the gallery holds these figures and not others. Everything below is set in [
 
 ## How papers are chosen
 
-1. **Search.** Each keyword is searched on OpenAlex twice, by relevance and among open-access works only, and on the arXiv API in physics.plasm-ph, physics.comp-ph, math.NA, physics.flu-dyn. Years 2008 to 2026.
+1. **Search.** Each keyword is searched on OpenAlex twice (by relevance, then among open-access works only; articles, preprints, theses and reports), on the arXiv API in physics.plasm-ph, physics.comp-ph, math.NA and physics.flu-dyn, on HAL for theses with their full text, and on Zenodo for open preprints, theses, reports and posters. Years 2008 to 2026.
 2. **Score.** Each keyword or variant found in the title or abstract adds its topic's weight, 1.5 times more in the title, at most 3 times the weight per topic. A paper needs a score of 3.
 3. **Filter.** The paper must mention a plasma term and none of the excluded subjects listed below.
-4. **Rank.** Papers whose figures can be read legally for free (arXiv, open access) come first, then the others by score. The gallery keeps 2,000 papers.
+4. **Rank.** Papers whose figures can be read legally for free (arXiv, open access) come first, then the others by score. The gallery keeps 2,000 papers, among them at most 150 theses and reports.
 5. **Figures.** Figures and captions come only from legal routes, see [Sources](sources.md). The public site keeps papers under an open licence.
 
 ## Topics

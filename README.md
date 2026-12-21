@@ -7,7 +7,7 @@
 
 <p align="center"><a href="https://wolf75222.github.io/ltp-figure-gallery/"><img src="docs/screenshot.png" width="600" alt="The gallery"></a></p>
 
-A pipeline collects figures and captions from papers found on OpenAlex and arXiv, through legal routes only, and builds a static site. Search by meaning or by image, filter by pressure or frequency, follow citations, compare figures side by side, and copy a one-line AI prompt for any figure.
+A pipeline collects figures and captions from papers and theses found on OpenAlex, arXiv, HAL and Zenodo, through legal routes only, and builds a static site. Search by meaning or by image, filter by pressure or frequency, follow citations, compare figures side by side, and copy a one-line AI prompt for any figure.
 
 ```bash
 uv sync --extra ml && uv run ltpgal update && uv run ltpgal serve
