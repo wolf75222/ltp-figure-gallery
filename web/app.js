@@ -543,10 +543,10 @@
     return '<section class="fgroup' + (shut ? " folded" : "") + '" data-group="' + key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' + title +
       (nsel ? '<span class="fsel">' + nsel + "</span>" : "") + '<i class="chev"></i></button></h3><div class="fbody"><div>' + body + "</div></div></section>";
   }
-  // Filters grouped in a few sections; the two most used are open
+  // Filters grouped in a few sections, folded until opened or used
   var GROUPS = [
-    ["figure", "Figure", ["type", "qty"], false],
-    ["physics", "Physics", ["topic", "method", "gas"], false],
+    ["figure", "Figure", ["type", "qty"], true],
+    ["physics", "Physics", ["topic", "method", "gas"], true],
     ["conditions", "Conditions", ["params", "year"], true],
     ["paper", "Paper", ["venue", "journal", "cites", "lic"], true],
     ["style", "Style", ["cmap", "cycle"], true]
@@ -627,12 +627,14 @@
     if (t.checked) sel.push(t.value); else sel.splice(sel.indexOf(t.value), 1);
     apply();
   });
-  var folded = {};
+  var folded = {};  // groups opened or closed by hand, remembered between visits
+  try { folded = JSON.parse(store("ltp-folded") || "{}") || {}; } catch (e) { folded = {}; }
   facetsEl.addEventListener("click", function (e) {
     var h = e.target.closest(".fh");
     if (h) {
       var sec = h.closest(".fgroup"), shut = !sec.classList.contains("folded");
       folded[sec.getAttribute("data-group")] = shut;
+      store("ltp-folded", JSON.stringify(folded));
       sec.classList.toggle("folded", shut);
       h.setAttribute("aria-expanded", String(!shut));
       return;
@@ -1327,7 +1329,8 @@
       keywords(f) +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
       coloursHtml(f) +
-      (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper</h4>' + strip(siblings, id) + "</div>" : "") +
+      (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper' + (siblings.length > 8 ? '<button class="link" data-paper="' + esc(f.paper) + '">All ' + siblings.length + "</button>" : "") +
+        "</h4>" + strip(siblings.length > 8 ? siblings.slice(0, 8) : siblings, id) + "</div>" : "") +
       (near.length ? '<div class="d-sec"><h4>Similar' + (likeKind ? '<button class="link" data-like="' + likeKind + '">Show all</button>' : "") + "</h4>" + strip(near, id) + "</div>" : "") +
       (cites.length || citedBy.length ? '<details class="d-sec d-cite"><summary>Cites ' + cites.length + " · Cited by " + citedBy.length + " in the gallery</summary>" +
         paperList("Cites", cites) + paperList("Cited by", citedBy) + "</details>" : "") +
