@@ -45000,6 +45000,37 @@
     "tdm"
    ],
    "at": "2026-12-21T13:57:58Z"
+  },
+  "W3004324230": {
+   "source": "",
+   "n": 0,
+   "tried": [
+    "open-access:blocked",
+    "tdm:none"
+   ],
+   "order": [
+    "arxiv-html",
+    "library",
+    "open-access",
+    "arxiv-pdf",
+    "tdm"
+   ],
+   "at": "2026-12-21T15:49:25Z"
+  },
+  "NTRS-20170000944": {
+   "source": "open-access",
+   "n": 7,
+   "tried": [
+    "open-access:ok"
+   ],
+   "order": [
+    "arxiv-html",
+    "library",
+    "open-access",
+    "arxiv-pdf",
+    "tdm"
+   ],
+   "at": "2026-12-21T15:49:29Z"
   }
  },
  "figures": [
@@ -54712,12 +54743,12 @@
     "w": 524,
     "h": 700,
     "palette": [
-     "#d8af12",
-     "#9a4399",
-     "#7a3f07",
-     "#067f7b",
-     "#fdf09e",
-     "#e8aeea"
+     "#d1ae20",
+     "#74410c",
+     "#117c77",
+     "#954695",
+     "#fdf2a6",
+     "#c1fcfb"
     ],
     "colormap": null,
     "v": 3,
@@ -61456,14 +61487,14 @@
     "thumb": "media/W3183762621-f5.webp",
     "full": "media/W3183762621-f5.full.webp",
     "w": 463,
-    "h": 248,
+    "h": 247,
     "palette": [
-     "#7ab9b4",
-     "#b9f933",
-     "#4cf71f",
-     "#72d176",
-     "#c4fcee",
-     "#92d1de"
+     "#8ef84d",
+     "#7fdd7a",
+     "#80baa2",
+     "#e9d82d",
+     "#1dca18",
+     "#fda912"
     ],
     "colormap": null,
     "v": 3,
@@ -67821,12 +67852,12 @@
     "w": 560,
     "h": 410,
     "palette": [
-     "#e00102",
-     "#0371b3",
-     "#cd79a7",
-     "#e89f04",
-     "#d65d03",
-     "#57b4e9"
+     "#dd0304",
+     "#0671af",
+     "#cb7aa6",
+     "#e5a00b",
+     "#d35e04",
+     "#5bb3e5"
     ],
     "colormap": null,
     "v": 3,
@@ -68690,15 +68721,15 @@
    "media": {
     "thumb": "media/W4400948161-f10.webp",
     "full": "media/W4400948161-f10.full.webp",
-    "w": 428,
+    "w": 427,
     "h": 234,
     "palette": [
-     "#01ffe5",
-     "#01fe98",
-     "#14fe0e",
-     "#0321fc",
-     "#fa3c02",
-     "#b1fd05"
+     "#02fee4",
+     "#02fe9b",
+     "#16fd10",
+     "#0524fb",
+     "#b0fc07",
+     "#f93f05"
     ],
     "colormap": "jet",
     "v": 3,
@@ -72555,12 +72586,12 @@
     "w": 560,
     "h": 394,
     "palette": [
-     "#af21ae",
-     "#d1222a",
-     "#eb8fe7",
-     "#2d9c5a",
-     "#edbe53",
-     "#2facd8"
+     "#a42ba2",
+     "#ddb54e",
+     "#ec8de8",
+     "#39975e",
+     "#bc262f",
+     "#3eaacc"
     ],
     "colormap": null,
     "v": 3,
@@ -74233,10 +74264,10 @@
     "w": 560,
     "h": 326,
     "palette": [
-     "#d9662c",
-     "#f9b57c"
+     "#dc6a2f",
+     "#fdc998"
     ],
-    "colormap": "copper",
+    "colormap": "afmhot",
     "v": 3,
     "cycle": null
    }
@@ -76740,10 +76771,10 @@
     "thumb": "media/W2890961144-f73.webp",
     "full": "media/W2890961144-f73.full.webp",
     "w": 560,
-    "h": 414,
+    "h": 415,
     "palette": [
-     "#2077b5",
-     "#a0d3f4"
+     "#2477b0",
+     "#aeddf7"
     ],
     "colormap": null,
     "v": 3,
@@ -76798,12 +76829,12 @@
     "w": 560,
     "h": 414,
     "palette": [
-     "#87216c",
-     "#3b0a62",
-     "#63146f",
-     "#d5493f",
-     "#f67b1a",
-     "#f7d43f"
+     "#86206c",
+     "#61136e",
+     "#330a5d",
+     "#d34937",
+     "#fbd03f",
+     "#fa8c15"
     ],
     "colormap": "inferno",
     "v": 3,
@@ -99621,14 +99652,14 @@
     "thumb": "media/W4322733669-f2.webp",
     "full": "media/W4322733669-f2.full.webp",
     "w": 509,
-    "h": 445,
+    "h": 444,
     "palette": [
-     "#013c66",
-     "#0a8eb5",
-     "#0805d9",
-     "#fedc6e",
-     "#fd8b04",
-     "#fb0101"
+     "#0b8db3",
+     "#0805dc",
+     "#f9dc7c",
+     "#f08e13",
+     "#302bad",
+     "#e70b08"
     ],
     "colormap": null,
     "v": 3,
@@ -104086,7 +104117,7 @@
     "thumb": "media/W2804698214-f2.webp",
     "full": "media/W2804698214-f2.full.webp",
     "w": 321,
-    "h": 662,
+    "h": 661,
     "palette": [],
     "colormap": null,
     "v": 3,
@@ -106723,12 +106754,12 @@
     "w": 560,
     "h": 497,
     "palette": [
-     "#036203",
-     "#0906dd",
-     "#f20809",
-     "#ace1aa",
-     "#c51246",
-     "#3a07af"
+     "#0b5e0b",
+     "#110ab6",
+     "#db1315",
+     "#aae1ab",
+     "#7874f2",
+     "#3d0498"
     ],
     "colormap": null,
     "v": 3,
@@ -107480,14 +107511,13 @@
     "thumb": "media/W3107355399-f4.webp",
     "full": "media/W3107355399-f4.full.webp",
     "w": 560,
-    "h": 465,
+    "h": 466,
     "palette": [
-     "#2114c2",
-     "#f16d68",
-     "#db1d1b",
-     "#bf8be7",
-     "#af58ce",
-     "#7f0dc3"
+     "#2314b0",
+     "#c64445",
+     "#fca8a8",
+     "#c490db",
+     "#af63c5"
     ],
     "colormap": null,
     "v": 3,
@@ -121445,7 +121475,7 @@
     "thumb": "media/W2943215494-f4.webp",
     "full": "media/W2943215494-f4.full.webp",
     "w": 560,
-    "h": 122,
+    "h": 121,
     "palette": [],
     "colormap": null,
     "v": 3,
@@ -145631,12 +145661,12 @@
     "w": 560,
     "h": 429,
     "palette": [
-     "#6523f5",
-     "#49a0ea",
-     "#4479ee",
-     "#79e9d4",
-     "#a3fcb7",
-     "#eb3423"
+     "#6524f5",
+     "#4793ed",
+     "#79ead3",
+     "#4473ef",
+     "#a2fcb6",
+     "#58bce5"
     ],
     "colormap": "rainbow",
     "v": 3,
@@ -166830,14 +166860,14 @@
     "thumb": "media/W2797679581-f13.webp",
     "full": "media/W2797679581-f13.full.webp",
     "w": 560,
-    "h": 385,
+    "h": 384,
     "palette": [
-     "#016ffe",
-     "#c4ff38",
+     "#c6ff36",
+     "#0170fe",
      "#019dfe",
-     "#0139fd",
      "#01d3fe",
-     "#30ffcf"
+     "#0142fe",
+     "#30fecf"
     ],
     "colormap": "jet",
     "v": 3,
@@ -167157,10 +167187,12 @@
     "w": 560,
     "h": 367,
     "palette": [
-     "#0272c0",
-     "#90dafd",
-     "#b7603b",
-     "#f8b393"
+     "#0372be",
+     "#b0f3ff",
+     "#7cc8f4",
+     "#a46547",
+     "#3ca1e5",
+     "#e5b097"
     ],
     "colormap": null,
     "v": 3,
@@ -169762,12 +169794,12 @@
     "w": 560,
     "h": 345,
     "palette": [
-     "#03b14d",
-     "#4d919d",
-     "#067e06",
-     "#77cdfe",
-     "#f16910",
-     "#01fffd"
+     "#03b24d",
+     "#4f969f",
+     "#0d7a0d",
+     "#84d2fe",
+     "#de7021",
+     "#4dbcfc"
     ],
     "colormap": null,
     "v": 3,
@@ -169794,14 +169826,14 @@
     "thumb": "media/W2920796637-f2.webp",
     "full": "media/W2920796637-f2.full.webp",
     "w": 560,
-    "h": 457,
+    "h": 458,
     "palette": [
-     "#d81314",
-     "#0806d4",
-     "#fe7e80",
-     "#f84f4f",
-     "#5f5cfe",
-     "#ac2132"
+     "#b81e1f",
+     "#110ca3",
+     "#fe9a9c",
+     "#6966de",
+     "#8988fb",
+     "#4844d9"
     ],
     "colormap": null,
     "v": 3,
@@ -171513,14 +171545,14 @@
     "thumb": "media/W2788881680-f4.webp",
     "full": "media/W2788881680-f4.full.webp",
     "w": 560,
-    "h": 221,
+    "h": 220,
     "palette": [
      "#015b4f",
-     "#831009",
-     "#115e09",
-     "#057958",
-     "#b42e0a",
-     "#42a100"
+     "#830f09",
+     "#105f0a",
+     "#067a58",
+     "#0c0d6f",
+     "#d24201"
     ],
     "colormap": "BrBG",
     "v": 3,
@@ -171809,14 +171841,14 @@
     "thumb": "media/W2788881680-f14.webp",
     "full": "media/W2788881680-f14.full.webp",
     "w": 560,
-    "h": 383,
+    "h": 384,
     "palette": [
-     "#81c1de",
-     "#13aa85",
-     "#a9fcea",
-     "#a927d6",
-     "#a75ebd",
-     "#2d8e98"
+     "#88c0d2",
+     "#1ea47f",
+     "#aafbe9",
+     "#a52bcd",
+     "#aa68bf",
+     "#114a5f"
     ],
     "colormap": null,
     "v": 3,
@@ -172730,12 +172762,12 @@
     "w": 560,
     "h": 165,
     "palette": [
-     "#d5b15b",
-     "#b56239",
-     "#feeca3",
-     "#e4936c",
-     "#1c6fa4",
-     "#743d7a"
+     "#d4b667",
+     "#ab6943",
+     "#fcefb2",
+     "#72456a",
+     "#206a97",
+     "#fabc98"
     ],
     "colormap": null,
     "v": 3,
@@ -193243,14 +193275,14 @@
     "thumb": "media/W7166026537-f4.webp",
     "full": "media/W7166026537-f4.full.webp",
     "w": 560,
-    "h": 173,
+    "h": 174,
     "palette": [
-     "#117a12",
-     "#ea0c0d",
-     "#e68b23",
-     "#7d13d5",
-     "#fcbf41",
-     "#b3edb2"
+     "#19731a",
+     "#dd1314",
+     "#de8e32",
+     "#9cda9a",
+     "#7e18c2",
+     "#de1bce"
     ],
     "colormap": null,
     "v": 3,
@@ -194854,11 +194886,10 @@
     "thumb": "media/W2064573296-f6.webp",
     "full": "media/W2064573296-f6.full.webp",
     "w": 560,
-    "h": 462,
+    "h": 463,
     "palette": [
-     "#7d75b2",
-     "#bfb8f3",
-     "#171242"
+     "#817c9e",
+     "#dbd6fa"
     ],
     "colormap": null,
     "v": 3,
@@ -197902,14 +197933,14 @@
     "thumb": "media/W7203714088-f6.webp",
     "full": "media/W7203714088-f6.full.webp",
     "w": 560,
-    "h": 690,
+    "h": 691,
     "palette": [
-     "#1d058d",
-     "#ef7f4d",
-     "#6401a7",
-     "#d05073",
-     "#8b09a4",
-     "#ae2692"
+     "#1c058d",
+     "#6201a6",
+     "#ef7e4e",
+     "#d6586f",
+     "#8708a6",
+     "#ad2792"
     ],
     "colormap": "plasma",
     "v": 3,
@@ -198709,14 +198740,14 @@
     "thumb": "media/W7131393132-f13.webp",
     "full": "media/W7131393132-f13.full.webp",
     "w": 560,
-    "h": 270,
+    "h": 269,
     "palette": [
-     "#058004",
-     "#0000ff",
-     "#f1a91c",
-     "#3e3fc2",
-     "#bafdb7",
-     "#91e68d"
+     "#087f08",
+     "#0101ff",
+     "#e3ac33",
+     "#b9fdb6",
+     "#3c3fbe",
+     "#fbe692"
     ],
     "colormap": null,
     "v": 3,
@@ -199292,13 +199323,13 @@
     "thumb": "media/W7225635137-f14.webp",
     "full": "media/W7225635137-f14.full.webp",
     "w": 560,
-    "h": 168,
+    "h": 169,
     "palette": [
-     "#6bb46a",
-     "#c8696c",
-     "#5f97bf",
-     "#419d43",
-     "#a49a70"
+     "#72b570",
+     "#d08083",
+     "#689ebf",
+     "#4e9f4e",
+     "#b94e57"
     ],
     "colormap": null,
     "v": 3,
@@ -199559,14 +199590,14 @@
     "thumb": "media/W3074393336-f6.webp",
     "full": "media/W3074393336-f6.full.webp",
     "w": 560,
-    "h": 689,
+    "h": 690,
     "palette": [
-     "#021947",
-     "#190587",
-     "#43039f",
-     "#7404b4",
-     "#a705c4",
-     "#eb06b3"
+     "#021847",
+     "#19047f",
+     "#3c059d",
+     "#7405b3",
+     "#a806c3",
+     "#e906b3"
     ],
     "colormap": null,
     "v": 3,
@@ -200192,11 +200223,11 @@
     "h": 700,
     "palette": [
      "#3f4688",
-     "#2e6c8f",
-     "#cfe21c",
-     "#20928a",
+     "#2e6d90",
+     "#cfe21b",
      "#481b6d",
-     "#853c0b"
+     "#1f9489",
+     "#833d0b"
     ],
     "colormap": "viridis",
     "v": 3,
@@ -200446,14 +200477,14 @@
     "thumb": "media/W7213427101-f5.webp",
     "full": "media/W7213427101-f5.full.webp",
     "w": 560,
-    "h": 419,
+    "h": 418,
     "palette": [
-     "#0100ff",
-     "#ff0102",
-     "#645dd2",
-     "#f2cfb1",
-     "#3b34b9",
-     "#98b9dc"
+     "#0301fe",
+     "#fe0203",
+     "#7c75c6",
+     "#4b429d",
+     "#c55f66",
+     "#3c39dd"
     ],
     "colormap": null,
     "v": 3,
@@ -201110,12 +201141,13 @@
     "thumb": "media/W7171550849-f2.webp",
     "full": "media/W7171550849-f2.full.webp",
     "w": 560,
-    "h": 596,
+    "h": 597,
     "palette": [
-     "#0570c1",
-     "#196a21",
-     "#7030a1",
-     "#a0d8f9"
+     "#0770be",
+     "#1b6923",
+     "#70319e",
+     "#a2dcfb",
+     "#c0ebbf"
     ],
     "colormap": null,
     "v": 3,
@@ -201576,13 +201608,13 @@
     "thumb": "media/W4400806139-f1.webp",
     "full": "media/W4400806139-f1.full.webp",
     "w": 454,
-    "h": 360,
+    "h": 359,
     "palette": [
-     "#c15b32",
-     "#166ca5",
-     "#60a8d6",
-     "#9fddfe",
-     "#fcb595"
+     "#b06240",
+     "#236995",
+     "#f0b699",
+     "#b3eafe",
+     "#80bee0"
     ],
     "colormap": null,
     "v": 3,
@@ -202288,14 +202320,14 @@
     "thumb": "media/W4200018017-f12.webp",
     "full": "media/W4200018017-f12.full.webp",
     "w": 560,
-    "h": 333,
+    "h": 341,
     "palette": [
      "#0c0787",
-     "#42059d",
-     "#6f06ac",
-     "#af2a97",
-     "#cc4a88",
-     "#e0646d"
+     "#44059d",
+     "#6f06ab",
+     "#ae2a9b",
+     "#cb4a8a",
+     "#f1844e"
     ],
     "colormap": "plasma",
     "v": 3,
@@ -203752,12 +203784,12 @@
     "w": 560,
     "h": 433,
     "palette": [
-     "#df767a",
-     "#c64d51",
-     "#a9a7fe",
-     "#1612c0",
-     "#8d8bfd",
-     "#5e5afa"
+     "#faaaad",
+     "#c36669",
+     "#e17c81",
+     "#615fb6",
+     "#adaafb",
+     "#b82b2e"
     ],
     "colormap": null,
     "v": 3,
@@ -203900,14 +203932,14 @@
     "thumb": "media/W4366548989-f16.webp",
     "full": "media/W4366548989-f16.full.webp",
     "w": 560,
-    "h": 444,
+    "h": 443,
     "palette": [
-     "#c760cc",
-     "#8bccd5",
-     "#ffbcff",
-     "#72b79e",
-     "#5a7bb6",
-     "#c82425"
+     "#fdc1fd",
+     "#bb72c1",
+     "#69a1a1",
+     "#5f81a5",
+     "#fda9ae",
+     "#c34244"
     ],
     "colormap": null,
     "v": 3,
@@ -206322,12 +206354,12 @@
     "w": 452,
     "h": 700,
     "palette": [
-     "#0562bf",
-     "#f70508",
-     "#0b07db",
-     "#cd1223",
-     "#a1dafb",
-     "#950877"
+     "#f1070c",
+     "#0862ba",
+     "#140bb5",
+     "#c00f27",
+     "#8b86fa",
+     "#4b46dd"
     ],
     "colormap": null,
     "v": 3,
@@ -209378,12 +209410,12 @@
     "w": 560,
     "h": 340,
     "palette": [
-     "#f5de54",
-     "#f89610",
-     "#a82f5c",
-     "#6d1a6d",
-     "#2d0b56",
-     "#dc5738"
+     "#f5dd5e",
+     "#ef991c",
+     "#671c68",
+     "#a0325b",
+     "#2c0c51",
+     "#d15b3e"
     ],
     "colormap": null,
     "v": 3,
@@ -209495,12 +209527,11 @@
     "w": 560,
     "h": 340,
     "palette": [
-     "#f5df58",
-     "#4d0e67",
-     "#a8305c",
-     "#ec7225",
-     "#daad59",
-     "#bd433a"
+     "#f4dd64",
+     "#a0315c",
+     "#4b0f5f",
+     "#e5742f",
+     "#ae533a"
     ],
     "colormap": null,
     "v": 3,
@@ -209972,15 +210003,15 @@
    "media": {
     "thumb": "media/W3111951202-f6.webp",
     "full": "media/W3111951202-f6.full.webp",
-    "w": 520,
+    "w": 519,
     "h": 417,
     "palette": [
-     "#000093",
-     "#0307e2",
-     "#0f81fd",
-     "#1cfee6",
-     "#5b5b99",
-     "#0bd8fe"
+     "#01029a",
+     "#0407e1",
+     "#1180fd",
+     "#585b9e",
+     "#b1fe51",
+     "#0eb8fd"
     ],
     "colormap": "jet",
     "v": 3,
@@ -210039,12 +210070,12 @@
     "w": 560,
     "h": 241,
     "palette": [
-     "#b22930",
-     "#ee7e80",
-     "#1e1394",
-     "#c0b6fd",
-     "#8f85ef",
-     "#891462"
+     "#982e3c",
+     "#fbafb5",
+     "#261a79",
+     "#b6a9f2",
+     "#4e3678",
+     "#67105d"
     ],
     "colormap": null,
     "v": 3,
@@ -213610,12 +213641,12 @@
     "w": 560,
     "h": 280,
     "palette": [
-     "#0302fb",
-     "#058205",
-     "#eb0b10",
-     "#3e7a9d",
-     "#94c3de",
-     "#bcf9bb"
+     "#0403f9",
+     "#078207",
+     "#e01014",
+     "#558aa7",
+     "#9ae199",
+     "#3937d1"
     ],
     "colormap": null,
     "v": 3,
@@ -215534,14 +215565,14 @@
     "thumb": "media/W3160422954-f5.webp",
     "full": "media/W3160422954-f5.full.webp",
     "w": 560,
-    "h": 457,
+    "h": 458,
     "palette": [
-     "#be7192",
-     "#f1a7c9",
-     "#b68668",
-     "#5b9b87",
-     "#f6c7ab",
-     "#a9e3d1"
+     "#a96e87",
+     "#fdcfe9",
+     "#649989",
+     "#ae845d",
+     "#a5dbca",
+     "#ffecc1"
     ],
     "colormap": null,
     "v": 3,
@@ -215595,12 +215626,13 @@
     "thumb": "media/W3160422954-f7.webp",
     "full": "media/W3160422954-f7.full.webp",
     "w": 560,
-    "h": 457,
+    "h": 458,
     "palette": [
-     "#c07294",
-     "#61a28f",
-     "#fec7e7",
-     "#a1e0cd"
+     "#b77992",
+     "#6ba594",
+     "#fccde5",
+     "#bff6e6",
+     "#a04c6e"
     ],
     "colormap": null,
     "v": 3,
@@ -215625,10 +215657,10 @@
     "w": 560,
     "h": 460,
     "palette": [
-     "#b56f97",
-     "#589d88",
-     "#f1a8cf",
-     "#a9e5d3"
+     "#ab7495",
+     "#f0b7d6",
+     "#66a190",
+     "#a7e0d0"
     ],
     "colormap": null,
     "v": 3,
@@ -216449,12 +216481,12 @@
     "w": 560,
     "h": 442,
     "palette": [
-     "#02c102",
-     "#131193",
-     "#b3272c",
-     "#24a41c",
-     "#fd8587",
-     "#716af4"
+     "#02c002",
+     "#1f156e",
+     "#bd7178",
+     "#85333e",
+     "#726bb9",
+     "#3b8d28"
     ],
     "colormap": null,
     "v": 3,
@@ -217099,12 +217131,12 @@
     "w": 436,
     "h": 700,
     "palette": [
-     "#fff2cb",
-     "#c9dafa",
-     "#f8cacb",
-     "#ff0102",
-     "#f9ff03",
-     "#4b84e9"
+     "#fff3ca",
+     "#c8dafb",
+     "#f9c9ca",
+     "#f6ff08",
+     "#4d84e6",
+     "#e10d0f"
     ],
     "colormap": "RdBu",
     "v": 3,
@@ -222519,11 +222551,12 @@
     "w": 560,
     "h": 602,
     "palette": [
+     "#078008",
+     "#cd1519",
+     "#100bbe",
+     "#0504f6",
      "#f80506",
-     "#058206",
-     "#0b07d5",
-     "#cd1515",
-     "#c2fbc0"
+     "#b0edaf"
     ],
     "colormap": null,
     "v": 3,
@@ -222693,14 +222726,14 @@
     "thumb": "media/W4384661290-f11.webp",
     "full": "media/W4384661290-f11.full.webp",
     "w": 560,
-    "h": 459,
+    "h": 456,
     "palette": [
      "#fdb2b2",
-     "#0706da",
-     "#e70b0e",
-     "#20e622"
+     "#0908ce",
+     "#d81114",
+     "#2edd31"
     ],
-    "colormap": "seismic",
+    "colormap": "coolwarm",
     "v": 3,
     "cycle": null
    }
@@ -225147,13 +225180,13 @@
    "media": {
     "thumb": "media/W7161642528-f1.webp",
     "full": "media/W7161642528-f1.full.webp",
-    "w": 460,
+    "w": 459,
     "h": 389,
     "palette": [
-     "#bab9fd",
-     "#ac76c6",
-     "#4d3a84",
-     "#f7aaad"
+     "#bab9fc",
+     "#aa75c6",
+     "#523d85",
+     "#f8aaaf"
     ],
     "colormap": null,
     "v": 3,
@@ -229677,14 +229710,14 @@
     "thumb": "media/W4282834549-f3.webp",
     "full": "media/W4282834549-f3.full.webp",
     "w": 560,
-    "h": 415,
+    "h": 418,
     "palette": [
-     "#1d9e72",
-     "#e8ac05",
-     "#e9288a",
-     "#796bb2",
-     "#d96004",
-     "#377cb8"
+     "#1e9e70",
+     "#e52b89",
+     "#e7ab0c",
+     "#776caf",
+     "#d66108",
+     "#a64f9e"
     ],
     "colormap": null,
     "v": 3,
@@ -231511,12 +231544,12 @@
     "w": 560,
     "h": 165,
     "palette": [
-     "#16c8f0",
-     "#f3d28c",
+     "#18c8f0",
+     "#f1cd83",
      "#0300d5",
-     "#f3a721",
-     "#c70a1f",
-     "#9a3141"
+     "#f1a921",
+     "#4aa1cc",
+     "#a13045"
     ],
     "colormap": null,
     "v": 3,
@@ -231811,15 +231844,15 @@
    "media": {
     "thumb": "media/W7130836649-f10.webp",
     "full": "media/W7130836649-f10.full.webp",
-    "w": 246,
+    "w": 245,
     "h": 700,
     "palette": [
-     "#eb0e12",
-     "#0402f8",
-     "#820383",
-     "#c50c3e",
-     "#a3055b",
-     "#3003b7"
+     "#d3151e",
+     "#0e08cd",
+     "#fe7e83",
+     "#800381",
+     "#a10a65",
+     "#817dfd"
     ],
     "colormap": null,
     "v": 3,
@@ -232085,12 +232118,12 @@
     "w": 560,
     "h": 478,
     "palette": [
-     "#c885a9",
-     "#9f5a6e",
-     "#fac8ea",
-     "#3e7098",
-     "#dea97c",
-     "#549158"
+     "#975e71",
+     "#edbed9",
+     "#b4746e",
+     "#506f95",
+     "#8f7aa4",
+     "#d3b590"
     ],
     "colormap": null,
     "v": 3,
@@ -248775,12 +248808,12 @@
     "w": 560,
     "h": 163,
     "palette": [
-     "#4846eb",
-     "#2895ed",
+     "#4847eb",
+     "#2895ec",
      "#2dc6a3",
-     "#8bcb4f",
-     "#f2c333",
-     "#f9fa16"
+     "#8acb4e",
+     "#dec32f",
+     "#f7e029"
     ],
     "colormap": null,
     "v": 3,
@@ -249022,11 +249055,11 @@
     "thumb": "media/W7172017463-f1.webp",
     "full": "media/W7172017463-f1.full.webp",
     "w": 560,
-    "h": 471,
+    "h": 472,
     "palette": [
-     "#dfb3d5",
+     "#deb3d6",
      "#273c6f",
-     "#705b88"
+     "#524970"
     ],
     "colormap": null,
     "v": 3,
@@ -249288,14 +249321,13 @@
     "w": 560,
     "h": 271,
     "palette": [
-     "#31c1b4",
-     "#12a9e2",
-     "#ed090a",
-     "#456cc2",
-     "#758dbb",
-     "#c12528"
+     "#30c1b3",
+     "#4874c8",
+     "#1fa5d7",
+     "#db1112",
+     "#b0f8fe"
     ],
-    "colormap": "YlGnBu",
+    "colormap": "BrBG",
     "v": 3,
     "cycle": null
    }
@@ -250178,9 +250210,9 @@
     "h": 441,
     "palette": [
      "#0202ff",
-     "#4f09b8",
-     "#760e9b",
-     "#ec7d90"
+     "#5109b9",
+     "#740c9c",
+     "#ee8397"
     ],
     "colormap": "bwr",
     "v": 3,
@@ -255937,14 +255969,14 @@
     "thumb": "media/W4225156743-f6.webp",
     "full": "media/W4225156743-f6.full.webp",
     "w": 560,
-    "h": 444,
+    "h": 443,
     "palette": [
-     "#d81416",
-     "#0b08cb",
-     "#3cd93d",
-     "#9795fe",
-     "#716efe",
-     "#fb6061"
+     "#b52226",
+     "#150d9f",
+     "#bffabd",
+     "#64be62",
+     "#fd9c9f",
+     "#aca7fe"
     ],
     "colormap": null,
     "v": 3,
@@ -265326,12 +265358,12 @@
     "w": 560,
     "h": 294,
     "palette": [
-     "#743983",
-     "#e8ac3d",
-     "#c65e25",
-     "#1c6aa8",
-     "#78bdea",
-     "#cda3dc"
+     "#e1ad50",
+     "#6f3e7a",
+     "#b66332",
+     "#29699a",
+     "#87c0e2",
+     "#f9bc98"
     ],
     "colormap": null,
     "v": 3,
@@ -267165,12 +267197,12 @@
     "w": 560,
     "h": 403,
     "palette": [
-     "#35d93c",
-     "#cf74cb",
-     "#2107be",
-     "#eb91e7",
-     "#ae725a",
-     "#f7cdac"
+     "#d98ed5",
+     "#45d249",
+     "#220ba7",
+     "#9bfc98",
+     "#dfb29b",
+     "#9c273f"
     ],
     "colormap": null,
     "v": 3,
@@ -267331,7 +267363,7 @@
     "w": 560,
     "h": 386,
     "palette": [
-     "#aff8f7",
+     "#b1f8f6",
      "#ff0101"
     ],
     "colormap": "bone",
@@ -270788,7 +270820,7 @@
    "media": {
     "thumb": "media/W7135099750-f10.webp",
     "full": "media/W7135099750-f10.full.webp",
-    "w": 504,
+    "w": 503,
     "h": 400,
     "palette": [],
     "colormap": null,
@@ -274917,13 +274949,13 @@
     "thumb": "media/W2596071686-f7.webp",
     "full": "media/W2596071686-f7.full.webp",
     "w": 560,
-    "h": 336,
+    "h": 335,
     "palette": [
-     "#0603f0",
-     "#ef090b",
-     "#c01222",
-     "#5a58de",
-     "#770b8b"
+     "#0b07d3",
+     "#d71417",
+     "#a7192c",
+     "#3025a1",
+     "#700473"
     ],
     "colormap": null,
     "v": 3,
@@ -275407,14 +275439,14 @@
     "thumb": "media/W2614987827-f7.webp",
     "full": "media/W2614987827-f7.full.webp",
     "w": 560,
-    "h": 517,
+    "h": 518,
     "palette": [
-     "#31736f",
-     "#d82829",
-     "#fc8080",
-     "#98d6d6",
-     "#476193",
-     "#5ba59f"
+     "#0a7e77",
+     "#fbaaad",
+     "#b03f41",
+     "#d35053",
+     "#53658f",
+     "#f07577"
     ],
     "colormap": null,
     "v": 3,
@@ -277057,9 +277089,11 @@
     "w": 560,
     "h": 243,
     "palette": [
-     "#1310cb",
-     "#6765fc",
-     "#2e2a9b"
+     "#151199",
+     "#a9a8fd",
+     "#8e8cf7",
+     "#5b58cd",
+     "#3e3bd9"
     ],
     "colormap": null,
     "v": 3,
@@ -279245,16 +279279,16 @@
     "thumb": "media/W4221095759-f4.webp",
     "full": "media/W4221095759-f4.full.webp",
     "w": 560,
-    "h": 476,
+    "h": 477,
     "palette": [
-     "#fc0909",
-     "#015bfe",
+     "#fb0a0b",
+     "#015afd",
      "#b9ff3c",
      "#fec602",
-     "#fcec03",
-     "#0194fe"
+     "#fbec04",
+     "#0193fd"
     ],
-    "colormap": "jet",
+    "colormap": "seismic",
     "v": 3,
     "cycle": null
    }
@@ -280914,12 +280948,12 @@
     "thumb": "media/W3175737753-f1.webp",
     "full": "media/W3175737753-f1.full.webp",
     "w": 560,
-    "h": 347,
+    "h": 346,
     "palette": [
-     "#fdfe00",
+     "#fdfe01",
      "#ff7f7f",
-     "#7efe7e",
-     "#d4d423"
+     "#7efe7f",
+     "#9a9b15"
     ],
     "colormap": "hot",
     "v": 3,
@@ -281679,7 +281713,7 @@
     "thumb": "media/W2619376561-f7.webp",
     "full": "media/W2619376561-f7.full.webp",
     "w": 560,
-    "h": 210,
+    "h": 209,
     "palette": [],
     "colormap": null,
     "v": 3,
@@ -281703,7 +281737,7 @@
     "thumb": "media/W2619376561-f8.webp",
     "full": "media/W2619376561-f8.full.webp",
     "w": 560,
-    "h": 210,
+    "h": 209,
     "palette": [],
     "colormap": null,
     "v": 3,
@@ -282558,14 +282592,14 @@
     "thumb": "media/W4313665010-f3.webp",
     "full": "media/W4313665010-f3.full.webp",
     "w": 560,
-    "h": 401,
+    "h": 402,
     "palette": [
-     "#1973a4",
-     "#69b6dc",
-     "#c12b32",
-     "#c81666",
-     "#9308c1",
-     "#f07372"
+     "#206f96",
+     "#76b6d3",
+     "#ac3141",
+     "#d6222d",
+     "#be157f",
+     "#4397c0"
     ],
     "colormap": null,
     "v": 3,
@@ -284543,13 +284577,12 @@
     "thumb": "media/W4388965447-f14.webp",
     "full": "media/W4388965447-f14.full.webp",
     "w": 560,
-    "h": 400,
+    "h": 399,
     "palette": [
      "#ffd3ff",
-     "#c8e1bb",
-     "#37781b",
-     "#160117",
-     "#502551"
+     "#c7e0ba",
+     "#3a781b",
+     "#19001b"
     ],
     "colormap": "PRGn",
     "v": 3,
@@ -285142,14 +285175,14 @@
     "thumb": "media/W2266281416-f11.webp",
     "full": "media/W2266281416-f11.full.webp",
     "w": 560,
-    "h": 433,
+    "h": 434,
     "palette": [
-     "#660203",
-     "#c90305",
-     "#fc8106",
-     "#0301fe",
-     "#ff9999",
-     "#3d3ce1"
+     "#640202",
+     "#f38412",
+     "#bf080c",
+     "#0402fa",
+     "#fda7aa",
+     "#6562e7"
     ],
     "colormap": null,
     "v": 3,
@@ -285436,14 +285469,14 @@
     "thumb": "media/W7212156196-f10.webp",
     "full": "media/W7212156196-f10.full.webp",
     "w": 560,
-    "h": 471,
+    "h": 470,
     "palette": [
-     "#8bc1dc",
-     "#f8c1a5",
-     "#f1a07f",
-     "#539dc8",
-     "#e47f65",
-     "#c43a3b"
+     "#8cc1dc",
+     "#f9c1a5",
+     "#f1a081",
+     "#549dc8",
+     "#e57f66",
+     "#c53b3b"
     ],
     "colormap": "RdBu",
     "v": 3,
@@ -286194,13 +286227,14 @@
     "thumb": "media/W3033239020-f4.webp",
     "full": "media/W3033239020-f4.full.webp",
     "w": 560,
-    "h": 344,
+    "h": 345,
     "palette": [
-     "#0e0cd9",
-     "#20ee22",
-     "#23f5f0",
-     "#e71ae8",
-     "#e31414"
+     "#3bece6",
+     "#1512bb",
+     "#34e136",
+     "#d327d4",
+     "#cc1e20",
+     "#9b99fd"
     ],
     "colormap": null,
     "v": 3,
@@ -291648,12 +291682,12 @@
     "w": 560,
     "h": 263,
     "palette": [
-     "#2377b1",
-     "#f18932",
-     "#9fd4f6",
-     "#d1401c",
-     "#ea6328",
-     "#923d4e"
+     "#2a76aa",
+     "#e79146",
+     "#fed193",
+     "#a2d7f7",
+     "#cb461a",
+     "#7b4d68"
     ],
     "colormap": null,
     "v": 3,
@@ -293573,19 +293607,18 @@
    "media": {
     "thumb": "media/W2556743630-f1.webp",
     "full": "media/W2556743630-f1.full.webp",
-    "w": 383,
-    "h": 332,
-    "palette": [
-     "#ffa903",
-     "#faff05",
-     "#11fc0a",
-     "#a5fe05",
-     "#ff5204",
-     "#06fffa"
-    ],
-    "colormap": "jet",
+    "w": 371,
+    "h": 320,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#2cff01",
+     "#ffaa00",
+     "#ffff00",
+     "#ff5400",
+     "#01ffbd",
+     "#00ffff"
+    ],
+    "colormap": "jet"
    }
   },
   {
@@ -293604,19 +293637,18 @@
    "media": {
     "thumb": "media/W2556743630-f2.webp",
     "full": "media/W2556743630-f2.full.webp",
-    "w": 495,
+    "w": 493,
     "h": 700,
+    "v": 3,
     "palette": [
      "#0000ff",
-     "#0cfd06",
-     "#ffaa01",
-     "#ff5303",
-     "#02fffc",
-     "#0352ff"
+     "#0eff00",
+     "#ffaa00",
+     "#00ffff",
+     "#ff5400",
+     "#0054ff"
     ],
-    "colormap": "jet",
-    "v": 3,
-    "cycle": null
+    "colormap": "jet"
    }
   },
   {
@@ -293638,17 +293670,16 @@
     "full": "media/W2556743630-f3.full.webp",
     "w": 331,
     "h": 700,
-    "palette": [
-     "#853917",
-     "#0efc06",
-     "#ff0102",
-     "#fea905",
-     "#fbff03",
-     "#a4fe07"
-    ],
-    "colormap": null,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#833916",
+     "#29ff00",
+     "#0000ff",
+     "#ff0000",
+     "#ffaa00",
+     "#ffff00"
+    ],
+    "colormap": null
    }
   },
   {
@@ -293668,19 +293699,18 @@
    "media": {
     "thumb": "media/W2556743630-f4.webp",
     "full": "media/W2556743630-f4.full.webp",
-    "w": 328,
+    "w": 331,
     "h": 700,
-    "palette": [
-     "#a8fe03",
-     "#32c02f",
-     "#fbff06",
-     "#feaa04",
-     "#0000ff",
-     "#0c5601"
-    ],
-    "colormap": null,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#32be32",
+     "#aaff00",
+     "#ffff00",
+     "#ffaa00",
+     "#0000ff",
+     "#033a34"
+    ],
+    "colormap": null
    }
   },
   {
@@ -293701,18 +293731,17 @@
     "thumb": "media/W2556743630-f5.webp",
     "full": "media/W2556743630-f5.full.webp",
     "w": 560,
-    "h": 569,
-    "palette": [
-     "#fcff03",
-     "#0afa96",
-     "#fea904",
-     "#02fffc",
-     "#04a9fe",
-     "#0252ff"
-    ],
-    "colormap": null,
+    "h": 570,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#ffff00",
+     "#00ffff",
+     "#00aaff",
+     "#ffaa00",
+     "#00ffba",
+     "#0054ff"
+    ],
+    "colormap": null
    }
   },
   {
@@ -293731,18 +293760,13 @@
     "thumb": "media/W2556743630-f6.webp",
     "full": "media/W2556743630-f6.full.webp",
     "w": 560,
-    "h": 177,
-    "palette": [
-     "#a09dfe",
-     "#0f0bc6",
-     "#342ea5",
-     "#137214",
-     "#9ce19d",
-     "#6058fd"
-    ],
-    "colormap": null,
+    "h": 193,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#0000ff",
+     "#048104"
+    ],
+    "colormap": null
    }
   },
   {
@@ -293762,18 +293786,13 @@
    "media": {
     "thumb": "media/W2556743630-f7.webp",
     "full": "media/W2556743630-f7.full.webp",
-    "w": 444,
+    "w": 326,
     "h": 700,
-    "palette": [
-     "#36319f",
-     "#1b1886",
-     "#a8a6ff",
-     "#6d6ad7",
-     "#010165"
-    ],
-    "colormap": null,
     "v": 3,
-    "cycle": null
+    "palette": [
+     "#0707ff"
+    ],
+    "colormap": null
    }
   },
   {
@@ -293791,12 +293810,11 @@
    "media": {
     "thumb": "media/W2556743630-f8.webp",
     "full": "media/W2556743630-f8.full.webp",
-    "w": 435,
-    "h": 344,
-    "palette": [],
-    "colormap": null,
+    "w": 422,
+    "h": 335,
     "v": 3,
-    "cycle": null
+    "palette": [],
+    "colormap": null
    }
   },
   {
@@ -296017,10 +296035,10 @@
     "thumb": "media/W2566210132-f3.webp",
     "full": "media/W2566210132-f3.full.webp",
     "w": 560,
-    "h": 418,
+    "h": 419,
     "palette": [
-     "#0808fc",
-     "#fd0809"
+     "#0808fb",
+     "#fc090a"
     ],
     "colormap": "seismic",
     "v": 3,
@@ -298290,12 +298308,12 @@
     "thumb": "media/W2802316395-f11.webp",
     "full": "media/W2802316395-f11.full.webp",
     "w": 502,
-    "h": 408,
+    "h": 407,
     "palette": [
-     "#058105",
-     "#0502fb",
-     "#3634d5",
-     "#cafacb"
+     "#0c7c0d",
+     "#0c04e6",
+     "#b8efb9",
+     "#514ccf"
     ],
     "colormap": null,
     "v": 3,
@@ -303024,14 +303042,14 @@
     "thumb": "media/W7163403475-f7.webp",
     "full": "media/W7163403475-f7.full.webp",
     "w": 560,
-    "h": 496,
+    "h": 497,
     "palette": [
-     "#78a442",
-     "#456595",
-     "#b7d474",
-     "#87acd7",
-     "#ecf7a8",
-     "#b9e0ff"
+     "#7ea254",
+     "#c4df95",
+     "#526b91",
+     "#9abadd",
+     "#342d9f",
+     "#6f6cd5"
     ],
     "colormap": null,
     "v": 3,
@@ -307459,11 +307477,11 @@
     "h": 267,
     "palette": [
      "#fd0101",
-     "#6f9cfd",
-     "#297afd",
+     "#789ffd",
+     "#2a7afd",
+     "#0be8dc",
      "#1cfc13",
-     "#12c1fd",
-     "#06f891"
+     "#13c0fd"
     ],
     "colormap": "jet",
     "v": 3,
@@ -345984,7 +346002,7 @@
     "thumb": "media/W7152382840-f2003.webp",
     "full": "media/W7152382840-f2003.full.webp",
     "w": 560,
-    "h": 181,
+    "h": 182,
     "v": 3,
     "palette": [],
     "colormap": null
@@ -349218,15 +349236,15 @@
     "thumb": "media/HAL-tel-01652098-f1007.webp",
     "full": "media/HAL-tel-01652098-f1007.full.webp",
     "w": 560,
-    "h": 517,
+    "h": 519,
     "v": 3,
     "palette": [
      "#bbbbf9",
-     "#e385e7",
-     "#6074a4",
-     "#de648f"
+     "#e286e7",
+     "#6074a2",
+     "#dd628e"
     ],
-    "colormap": "cubehelix"
+    "colormap": "coolwarm"
    }
   },
   {
@@ -354270,7 +354288,7 @@
     "thumb": "media/W4408212745-f1.webp",
     "full": "media/W4408212745-f1.full.webp",
     "w": 560,
-    "h": 219,
+    "h": 218,
     "v": 3,
     "palette": [],
     "colormap": null
@@ -366141,17 +366159,17 @@
     "thumb": "media/W4303045070-f8.webp",
     "full": "media/W4303045070-f8.full.webp",
     "w": 560,
-    "h": 310,
+    "h": 311,
     "v": 3,
     "palette": [
-     "#9c9cfe",
-     "#049e1b",
-     "#1974cc",
-     "#e9882d",
-     "#f22427",
-     "#adfdcd"
+     "#9d9dfe",
+     "#089a23",
+     "#1874cb",
+     "#d98c3c",
+     "#fedca8",
+     "#e7292e"
     ],
-    "colormap": "coolwarm"
+    "colormap": null
    }
   },
   {
@@ -366963,15 +366981,15 @@
     "thumb": "media/W7149382962-f1001.webp",
     "full": "media/W7149382962-f1001.full.webp",
     "w": 560,
-    "h": 288,
+    "h": 287,
     "v": 3,
     "palette": [
-     "#c1e1b0",
-     "#e8b0e8",
-     "#eccb3a",
-     "#86a4d0",
-     "#e22d34",
-     "#6d7c49"
+     "#c2e2b1",
+     "#ebbadf",
+     "#f7e07e",
+     "#d14748",
+     "#85a4c5",
+     "#fca09e"
     ],
     "colormap": null
    }
@@ -373274,15 +373292,15 @@
     "thumb": "media/W7112882107-f1003.webp",
     "full": "media/W7112882107-f1003.full.webp",
     "w": 405,
-    "h": 428,
+    "h": 427,
     "v": 3,
     "palette": [
-     "#454c75",
-     "#498e41",
-     "#c46f74",
-     "#eefc16",
-     "#9c5123",
-     "#d3e12f"
+     "#b96c6b",
+     "#4e8d42",
+     "#3b446e",
+     "#effa1b",
+     "#a2532e",
+     "#a8b636"
     ],
     "colormap": null
    }
@@ -402281,7 +402299,7 @@
     "thumb": "media/W4327981195-f3.webp",
     "full": "media/W4327981195-f3.full.webp",
     "w": 560,
-    "h": 444,
+    "h": 467,
     "v": 3,
     "palette": [],
     "colormap": null
@@ -431932,15 +431950,15 @@
     "thumb": "media/W103822832-f34.webp",
     "full": "media/W103822832-f34.full.webp",
     "w": 560,
-    "h": 456,
+    "h": 459,
     "v": 3,
     "palette": [
-     "#c1fde7",
-     "#f8d4fa",
-     "#6bb67d",
-     "#7ccbbc",
-     "#011c02",
-     "#1c001f"
+     "#bdfbda",
+     "#7b5b7c",
+     "#6eb67e",
+     "#f7d4f5",
+     "#83caba",
+     "#001a01"
     ],
     "colormap": null
    }
@@ -431995,12 +432013,12 @@
     "thumb": "media/W103822832-f36.webp",
     "full": "media/W103822832-f36.full.webp",
     "w": 560,
-    "h": 304,
+    "h": 301,
     "v": 3,
     "palette": [
-     "#18123d",
-     "#70424e",
-     "#fed6e1"
+     "#1c1839",
+     "#6e444e",
+     "#fdd6e1"
     ],
     "colormap": null
    }
@@ -432185,12 +432203,12 @@
     "thumb": "media/W103822832-f42.webp",
     "full": "media/W103822832-f42.full.webp",
     "w": 560,
-    "h": 305,
+    "h": 306,
     "v": 3,
     "palette": [
-     "#18133c",
-     "#71424d",
-     "#fcd4e0"
+     "#6e434d",
+     "#1a1638",
+     "#fbd2dc"
     ],
     "colormap": null
    }
@@ -445499,11 +445517,11 @@
     "thumb": "media/HAL-tel-00977801-f4001.webp",
     "full": "media/HAL-tel-00977801-f4001.full.webp",
     "w": 560,
-    "h": 450,
+    "h": 460,
     "v": 3,
     "palette": [
-     "#92853d",
-     "#b39a46"
+     "#928035",
+     "#c3b462"
     ],
     "colormap": null
    }
@@ -487544,13 +487562,12 @@
     "thumb": "media/W1994660812-f7.webp",
     "full": "media/W1994660812-f7.full.webp",
     "w": 560,
-    "h": 452,
+    "h": 451,
     "v": 3,
     "palette": [
-     "#be8ea3",
-     "#6a3458",
-     "#fdd3f4",
-     "#eedebb"
+     "#996a84",
+     "#eec2db",
+     "#511f3c"
     ],
     "colormap": null
    }
@@ -505697,16 +505714,16 @@
    "media": {
     "thumb": "media/W4392167374-f2.webp",
     "full": "media/W4392167374-f2.full.webp",
-    "w": 434,
+    "w": 433,
     "h": 469,
     "v": 3,
     "palette": [
-     "#5db1ed",
-     "#c89cea",
-     "#4f8d4f",
-     "#c171e9",
-     "#2194e9",
-     "#5954ce"
+     "#68afdd",
+     "#c2a2dc",
+     "#b6effd",
+     "#568a55",
+     "#b974cd",
+     "#2f91d6"
     ],
     "colormap": null
    }
@@ -518742,15 +518759,15 @@
     "thumb": "media/W2903469267-f10.webp",
     "full": "media/W2903469267-f10.full.webp",
     "w": 560,
-    "h": 468,
+    "h": 467,
     "v": 3,
     "palette": [
-     "#810683",
-     "#fa03f9",
-     "#b828b7",
-     "#7b8107",
-     "#b22229",
-     "#fc0408"
+     "#7f087e",
+     "#f706f6",
+     "#aa2b9e",
+     "#b55362",
+     "#f7070b",
+     "#a02732"
     ],
     "colormap": null
    }
@@ -577239,15 +577256,15 @@
     "thumb": "media/W4298110841-f15.webp",
     "full": "media/W4298110841-f15.full.webp",
     "w": 465,
-    "h": 370,
+    "h": 369,
     "v": 3,
     "palette": [
-     "#0201a2",
-     "#e81012",
-     "#a5adfc",
-     "#a6feff",
-     "#6ca9da",
-     "#307cc0"
+     "#0402a1",
+     "#fe9999",
+     "#ba2225",
+     "#e55859",
+     "#abeeff",
+     "#427eaa"
     ],
     "colormap": null
    }
@@ -617936,6 +617953,202 @@
    "media": {
     "remote": true,
     "v": 3
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f1",
+   "paper": "NTRS-20170000944",
+   "num": 1,
+   "label": "Figure 1",
+   "caption": "Schematic of the EP2 facility at The Aerospace Corporation. The facility is rated to a pumping speed of 250,000 L/s on Xenon",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=2",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 1,
+   "bbox": [
+    69.0,
+    51.1,
+    520.1,
+    248.6
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f1.webp",
+    "full": "media/NTRS-20170000944-f1.full.webp",
+    "w": 560,
+    "h": 246,
+    "v": 3,
+    "palette": [
+     "#6d4223",
+     "#8b572b",
+     "#3c618d",
+     "#ed1d24",
+     "#c7955d",
+     "#fecc03"
+    ],
+    "colormap": "pink"
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f2",
+   "paper": "NTRS-20170000944",
+   "num": 2,
+   "label": "Figure 2",
+   "caption": "Photograph of the NASA-173M thruster and the LIF setup in the EP2 chamber",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=2",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 1,
+   "bbox": [
+    330.9,
+    51.1,
+    520.1,
+    301.4
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f2.webp",
+    "full": "media/NTRS-20170000944-f2.full.webp",
+    "w": 526,
+    "h": 697,
+    "v": 3,
+    "palette": [
+     "#70401f",
+     "#8c5527",
+     "#b26f2d",
+     "#ed1d24",
+     "#f1cca1",
+     "#e27033"
+    ],
+    "colormap": "pink"
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f3",
+   "paper": "NTRS-20170000944",
+   "num": 3,
+   "label": "Figure 3",
+   "caption": "Normalized axial ion velocity distribution profiles at different distances away from the thruster channel exit. The dashed lines correspond to the high background pressure of ∼ 3 . 3 · 10 − 5 torr (2 pumps running). The solid curves correspond to the low pressure of ∼ 9 . 4 · 10 − 6 torr (10 pumps running)",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=3",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 2,
+   "bbox": [
+    72.3,
+    51.0,
+    536.4,
+    310.9
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f3.webp",
+    "full": "media/NTRS-20170000944-f3.full.webp",
+    "w": 560,
+    "h": 299,
+    "v": 3,
+    "palette": [],
+    "colormap": null
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f4",
+   "paper": "NTRS-20170000944",
+   "num": 4,
+   "label": "Figure 4",
+   "caption": "Axial ion velocity profiles (at the channel centerline) as a function of distance from the discharge channel exit at the four measured pressure conditions",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=4",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 3,
+   "bbox": [
+    308.0,
+    68.3,
+    543.0,
+    229.0
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f4.webp",
+    "full": "media/NTRS-20170000944-f4.full.webp",
+    "w": 560,
+    "h": 421,
+    "v": 3,
+    "palette": [],
+    "colormap": null
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f5",
+   "paper": "NTRS-20170000944",
+   "num": 5,
+   "label": "Figure 5",
+   "caption": "Axial ion velocity at the channel exit, panel (a), and thrust, panel (b), vs pressure",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=5",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 4,
+   "bbox": [
+    76.8,
+    69.0,
+    298.1,
+    227.1
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f5.webp",
+    "full": "media/NTRS-20170000944-f5.full.webp",
+    "w": 560,
+    "h": 404,
+    "v": 3,
+    "palette": [],
+    "colormap": null
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f6",
+   "paper": "NTRS-20170000944",
+   "num": 6,
+   "label": "Figure 6",
+   "caption": "Radial velocity profiles in the plasma plume at the radial locations corresponding to the inner and channel outer walls at two pressure conditions",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=5",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 4,
+   "bbox": [
+    307.0,
+    51.1,
+    543.0,
+    229.0
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f6.webp",
+    "full": "media/NTRS-20170000944-f6.full.webp",
+    "w": 560,
+    "h": 435,
+    "v": 3,
+    "palette": [],
+    "colormap": null
+   }
+  },
+  {
+   "id": "NTRS-20170000944-f7",
+   "paper": "NTRS-20170000944",
+   "num": 7,
+   "label": "Figure 7",
+   "caption": "Effects of lowering the inner magnet current by 0.6 A. Solid lines correspond to the nominal inner magnet coil current of 2.6 A, while dashed lines correspond to 2.0 A. Panel (a) shows axial velocity at the channel centerline and panel (b) shows radial velocity evolution in the near field of the thruster plume. The radial velocities were measured at the radial locations corresponding to the inner and channel outer walls",
+   "source": "open-access",
+   "anchor": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf#page=6",
+   "pdf": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+   "page": 5,
+   "bbox": [
+    304.1,
+    68.3,
+    543.0,
+    229.0
+   ],
+   "media": {
+    "thumb": "media/NTRS-20170000944-f7.webp",
+    "full": "media/NTRS-20170000944-f7.full.webp",
+    "w": 560,
+    "h": 394,
+    "v": 3,
+    "palette": [],
+    "colormap": null
    }
   }
  ]

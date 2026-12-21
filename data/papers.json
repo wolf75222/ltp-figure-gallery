@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T11:44:02Z",
+ "updated": "2026-12-21T15:49:24Z",
  "seen": 11209,
  "papers": [
   {
@@ -8037,38 +8037,6 @@
    "license": "cc-by",
    "oa": [],
    "abstract": "We present a numerical method for the velocity-space, spatially homogeneous, collisional Boltzmann equation for electron transport in low-temperature plasma (LTP) conditions. Modeling LTP plasmas is useful in many applications, including advanced manufacturing, material processing, semiconductor processing, and hypersonics, to name a few. Most state-of-the-art methods for electron kinetics are based on Monte-Carlo sampling for collisions combined with Lagrangian particle-in-cell methods. We discuss an Eulerian solver that approximates the electron velocity distribution function using spherical harmonics (angular components) and B-splines (energy component). Our solver supports electron-heavy elastic and inelastic binary collisions, electron-electron Coulomb interactions, steady-state and transient dynamics, and an arbitrary nmber of angular terms in the electron distribution function. We report convergence results and compare our solver to two other codes: an in-house particle Monte-Carlo ethod; and Bolsig+, a state-of-the-art Eulerian solver for electron transport in LTPs. Furthermore, we use our solver to study the relaxation time scales of the higher-order anisotropic correction terms. Our code is open-source and provides an interface that allows coupling to multiphysics simulations of low-temperature plasmas."
-  },
-  {
-   "id": "W4415295473",
-   "title": "Gyrokinetic analysis of the JET hybrid H-mode pedestal",
-   "authors": [
-    "L. Leppin",
-    "Tobias Görler",
-    "L. Frassinetti",
-    "Samuli Saarelma",
-    "Joerg Hobirk",
-    "Frank Jenko",
-    "Jet Efda Contributors"
-   ],
-   "more_authors": false,
-   "year": 2025,
-   "date": "2025-10-01",
-   "venue": "Physics of Plasmas",
-   "venue_type": "journal",
-   "doi": "10.1063/5.0282014",
-   "arxiv": "2405.10668",
-   "citations": 7,
-   "score": 10.0,
-   "license": "cc-by",
-   "oa": [
-    {
-     "url": "https://pubs.aip.org/aip/pop/article-pdf/doi/10.1063/5.0282014/20762119/102508_1_5.0282014.pdf",
-     "host": "pubs.aip.org",
-     "version": "publishedVersion",
-     "license": "cc-by"
-    }
-   ],
-   "abstract": "Turbulent transport is a decisive factor in determining the pedestal structure of H-modes. Here, we present the first comprehensive characterization of gyrokinetic turbulent transport in a JET hybrid H-mode pedestal. Local, linear simulations are performed to identify instabilities and global, nonlinear electromagnetic simulations reveal the turbulent heat and particle flux structure of the pedestal. Our analysis focuses on the Deuterium reference discharge \\#97781 performed in the scenario development for the Deuterium-Tritium campaign. We find the pedestal top transport to be dominated by ion temperature gradient (ITG) modes. In the pedestal center turbulent ion transport is suppressed and electron transport is driven by multi-faceted electron temperature gradient (ETG) modes, which extend down to ion-gyroradius scales. A strong impact of $E\\times B$ shear on the absolute turbulence level is confirmed by the global, nonlinear simulations. Furthermore, impurities are shown to reduce the main ion transport. Dedicated density and ion temperature profile variations test the sensitivity of the results and do not find strong differences in the turbulent transport in more reactor-like conditions."
   },
   {
    "id": "W4282834549",
@@ -18010,40 +17978,6 @@
    "abstract": "We present two dimensional (2D) particle-in-cell (PIC) simulations of 2D Bernstein-Greene-Kruskal (BGK) modes, which are exact nonlinear steady-state solutions of the Vlasov-Poisson equations, on a 2D plane perpendicular to a background magnetic field, with a cylindrically symmetric electric potential localized on the plane. PIC simulations are initialized using analytic electron distributions and electric potentials from the theory. We confirm the validity of such solutions using high-resolutions up to a 2048^2 grid. We show that the solutions are dynamically stable for a stronger background magnetic field, while keeping other parameters of the model fixed, but become unstable when the field strength is weaker than a certain value. When a mode becomes unstable, we observe that the instability begins with the excitation of azimuthal electrostatic waves that ends with a spiral pattern."
   },
   {
-   "id": "W7148308663",
-   "title": "A p-adaptive hybridizable discontinuous Galerkin spectral element method for electrostatic particle-in-cell simulations",
-   "authors": [
-    "Tobias Ott",
-    "Stephen M. Copplestone",
-    "Marcel Pfeiffer"
-   ],
-   "more_authors": false,
-   "year": 2026,
-   "date": "2026-09-21",
-   "venue": "Computer Physics Communications",
-   "venue_type": "journal",
-   "doi": "10.1016/j.cpc.2026.110411",
-   "arxiv": "2604.00782",
-   "citations": 1,
-   "score": 8.0,
-   "license": "cc-by",
-   "oa": [
-    {
-     "url": "https://www.sciencedirect.com/science/article/pii/S0010465526003929/pdf",
-     "host": "www.sciencedirect.com",
-     "version": "publishedVersion",
-     "license": "cc-by"
-    },
-    {
-     "url": "https://elib.uni-stuttgart.de/bitstreams/314e7606-6ebd-4fbb-a7b9-7a0a01d6ec64/download",
-     "host": "elib.uni-stuttgart.de",
-     "version": "publishedVersion",
-     "license": "cc-by"
-    }
-   ],
-   "abstract": "This paper presents a p-adaptive high-order hybridizable discontinuous Galerkin spectral element method (HDG-SEM) for solving the Poisson equation in electrostatic plasma simulations using particle-in-cell (PIC) schemes. This approach enables element-local refinement of the polynomial degree, concentrating computational effort specifically in regions with strong gradients. Thus, the method significantly reduces the global number of degrees of freedom compared to uniform high-order methods. The proposed method is implemented in the open-source framework PICLas and validated through a series of benchmark test cases, including a dielectric sphere and a one-dimensional plasma sheath. Finally, a two-dimensional axisymmetric simulation of an ion optic demonstrates the method's capability to efficiently model complex plasma phenomena but also highlights current limitations."
-  },
-  {
    "id": "W4414487750",
    "title": "The Chapman-Enskog Divergence Problem in Plasma Transport: Structural Limitations and a Practical Regularization Approach",
    "authors": [
@@ -18531,35 +18465,6 @@
     }
    ],
    "abstract": "The sheath properties are studied by using 1d3V particle-in-cell simulations in a plasma bounded by two conductive electrodes between which is applied a constant voltage, Vw. A magnetic field tilted by θ with respect to the wall is considered in the simulations. Elastic collisions with neutrals are modeled by an operator that randomly reorients ions and electrons in the velocity space. The ratio between the ion mean-free-path and the Larmor radius is chosen such that λciR>1, ≃0.5 or 1) and incidences such that sin θ>Rλci, the sheath size is shown to scale with sin θ and depends on Vw according to the Child–Langmuir law, with a 3/4 exponent. For larger collisionalities, the sin θ dependence of the sheath size disappears because ions are demagnetized by collisions. Then, for incidences θ>5°, the sheath size varies with a 3/5 exponent of the wall potential, as expected in moderate collisional sheaths. More interestingly, for grazing incidences and λciR≃0.5, an inverse sheath, i.e., an electro-negative space charge, arises at the wall vicinity in order to screen the positive wall potential (instead of the negative one). Its size, comparable to a classical Debye sheath, is shown to vary with a 2/3 exponent of the wall potential. Finally, our simulation results show that the Child–Langmuir law is a good way to evaluate the sheath size for a large range of collisionality at any magnetic field incidence as long as the exponent is chosen accordingly."
-  },
-  {
-   "id": "W2002452295",
-   "title": "Sheath parameters for non-Debye plasmas: Simulations and arc damage",
-   "authors": [
-    "Igor V. Morozov",
-    "Genri E. Norman",
-    "Z. A. Insepov",
-    "Jim Norem"
-   ],
-   "more_authors": false,
-   "year": 2012,
-   "date": "2012-05-03",
-   "venue": "Physical Review Special Topics - Accelerators and Beams",
-   "venue_type": "journal",
-   "doi": "10.1103/physrevstab.15.053501",
-   "arxiv": "1108.0594",
-   "citations": 11,
-   "score": 7.75,
-   "license": "cc-by",
-   "oa": [
-    {
-     "url": "https://link.aps.org/pdf/10.1103/PhysRevSTAB.15.053501",
-     "host": "link.aps.org",
-     "version": "publishedVersion",
-     "license": "cc-by"
-    }
-   ],
-   "abstract": "This paper describes the surface environment of the dense plasma arcs that damage rf accelerators, tokamaks and other high gradient structures. We simulate the dense, non-ideal plasma sheath near a metallic surface using Molecular Dynamics (MD) to evaluate sheaths in the non-Debye region for high density, low temperature plasmas. We use direct two-component MD simulations where the interactions between all electrons and ions are computed explicitly. We find that the non-Debye sheath can be extrapolated from the Debye sheath parameters with small corrections. We find that these parameters are roughly consistent with previous PIC code estimates, pointing to densities in the range $10^{24} - 10^{25}\\mathrm{m}^{-3}$. The high surface fields implied by these results could produce field emission that would short the sheath and cause an instability in the time evolution of the arc, and this mechanism could limit the maximum density and surface field in the arc. These results also provide a way of understanding how the \"burn voltage\" of an arc is generated, and the relation between self sputtering and the burn voltage, while not well understood, seems to be closely correlated. Using these results, and equating surface tension and plasma pressure, it is possible to infer a range of plasma densities and sheath potentials from SEM images of arc damage. We find that the high density plasma these results imply and the level of plasma pressure they would produce is consistent with arc damage on a scale 100 nm or less, in examples where the liquid metal would cool before this structure would be lost. We find that the sub-micron component of arc damage, the burn voltage, and fluctuations in the visible light production of arcs may be the most direct indicators of the parameters of the dense plasma arc, and the most useful diagnostics of the mechanisms limiting gradients in accelerators."
   },
   {
    "id": "W4401630680",
@@ -21712,6 +21617,33 @@
    "abstract": "This paper presents a plume divergence angle prediction model for ion thruster. Firstly, an analytical model using Gaussian distribution for single grid hole plume is proposed. The parameters of this single hole model are obtained from the particle simulation results of ion optics which utilizes the immersed finite element Particle-in-cell Monte Carlo collision (IFE-PIC-MCC) method. Then, by the extension of the single hole model, a three-dimensional plume model for the whole ion optics is proposed. This plume model can be used to predict the divergence angle of ion thruster plume. Finally, a numerical example with the simulation of a 217-hole ion optics is provided to demonstrate the features of the proposed method."
   },
   {
+   "id": "W2556743630",
+   "title": "Periodical plasma structures controlled by external magnetic field",
+   "authors": [
+    "Irina V. Schweigert",
+    "Michael Keidar"
+   ],
+   "more_authors": false,
+   "year": 2017,
+   "date": "2017-11-01",
+   "venue": "Journal of Physics Conference Series",
+   "venue_type": "conference",
+   "doi": "10.1088/1742-6596/927/1/012048",
+   "arxiv": "1611.06429",
+   "citations": 1,
+   "score": 7.5,
+   "license": "cc-by",
+   "oa": [
+    {
+     "url": "https://iopscience.iop.org/article/10.1088/1742-6596/927/1/012048/pdf",
+     "host": "iopscience.iop.org",
+     "version": "publishedVersion",
+     "license": "cc-by"
+    }
+   ],
+   "abstract": "The propulsion type plasma in oblique external magnetic field is studied in 2D3V PIC MCC simulations. A periodical structure with maxima of electron and ion densities appears with an increase of an obliqueness of magnetic field. These ridges of electron and ion densities are aligned with the magnetic field vector and shifted relative each other. As a result the two-dimensional double-layers structure forms in cylindrical plasma chamber. The ion and electron currents on the side wall are essential modulated by the oblique magnetic field."
+  },
+  {
    "id": "W7161784311",
    "title": "Estimation of electron mobility in the hollow cathode plume of a Hall effect thruster with different electrical configurations",
    "authors": [
@@ -24068,6 +24000,38 @@
    "abstract": "Contrairement aux propulseurs chimiques servant à la mise à poste, les propulseurs électriques à courant de Hall sont des moteurs de petite taille utilisés pour le maintien à poste des satellites, le changement d'orbite et les missions interplanétaires. Souvent caractérisés par de faibles poussées, ils ont l'avantage d'avoir une vitesse d'éjection et une impulsion spécifique très importantes. Le principe de fonctionnement est basé sur l'ionisation d'un gaz rare (Xe, Kr) par une différence de potentiel appliquée au travers d'une barrière magnétique. La conductivité électronique localement plus faible dans la barrière conduit à créer un champ électrique dans cette région. Les ions sont alors soumis à ce champ et sont donc accélérés à des vitesses pouvant dépasser plusieurs dizaines de km/s. Le champ électrique au niveau de cette barrière est alors responsable de l'accélération des ions et donc, simultanément, de la poussée et de l'impulsion spécifique. Afin de pouvoir agir indépendamment sur ces deux derniers paramètres, un propulseur à courant de Hall double étage (ID-Hall, Inductive Double stage HALL thruster)) a été développé. Le premier étage est l'étage d'ionisation, constitué d'une source plasma indépendante à couplage inductif, et le second étage est l'étage d'accélération constitué de la barrière. À partir de différents outils de mesures (sonde de flux ionique, analyseur à champ retardateur, caméra haute vitesse, sondes courant-tension, anode segmentée, ...) et d'un modèle numérique (HALLIS), nous avons pu caractériser le plasma, ses instabilités, et les performances du propulseur. Malgré la cartographie magnétique singulière de ce propulseur, les caractéristiques en fonctionnement simple étage sont comparables à celles des propulseurs à courant de Hall classiques. En fonctionnement double étage, la source RF affecte de manière significative le transport des électrons dans le propulseur. De plus, d'autres résultats en double étage montrent qu'à basses tensions"
   },
   {
+   "id": "W4415295473",
+   "title": "Gyrokinetic analysis of the JET hybrid H-mode pedestal",
+   "authors": [
+    "L. Leppin",
+    "Tobias Görler",
+    "L. Frassinetti",
+    "Samuli Saarelma",
+    "Joerg Hobirk",
+    "Frank Jenko",
+    "Jet Efda Contributors"
+   ],
+   "more_authors": false,
+   "year": 2025,
+   "date": "2025-10-01",
+   "venue": "Physics of Plasmas",
+   "venue_type": "journal",
+   "doi": "10.1063/5.0282014",
+   "arxiv": "2405.10668",
+   "citations": 7,
+   "score": 7.0,
+   "license": "cc-by",
+   "oa": [
+    {
+     "url": "https://pubs.aip.org/aip/pop/article-pdf/doi/10.1063/5.0282014/20762119/102508_1_5.0282014.pdf",
+     "host": "pubs.aip.org",
+     "version": "publishedVersion",
+     "license": "cc-by"
+    }
+   ],
+   "abstract": "Turbulent transport is a decisive factor in determining the pedestal structure of H-modes. Here, we present the first comprehensive characterization of gyrokinetic turbulent transport in a JET hybrid H-mode pedestal. Local, linear simulations are performed to identify instabilities and global, nonlinear electromagnetic simulations reveal the turbulent heat and particle flux structure of the pedestal. Our analysis focuses on the Deuterium reference discharge \\#97781 performed in the scenario development for the Deuterium-Tritium campaign. We find the pedestal top transport to be dominated by ion temperature gradient (ITG) modes. In the pedestal center turbulent ion transport is suppressed and electron transport is driven by multi-faceted electron temperature gradient (ETG) modes, which extend down to ion-gyroradius scales. A strong impact of $E\\times B$ shear on the absolute turbulence level is confirmed by the global, nonlinear simulations. Furthermore, impurities are shown to reduce the main ion transport. Dedicated density and ion temperature profile variations test the sensitivity of the results and do not find strong differences in the turbulent transport in more reactor-like conditions."
+  },
+  {
    "id": "W2891054878",
    "title": "Kinetic Solvers with Adaptive Mesh in Phase Space for Low-Temperature Plasmas",
    "authors": [
@@ -24343,6 +24307,12 @@
      "host": "link.springer.com",
      "version": "publishedVersion",
      "license": "cc-by-nc-nd"
+    },
+    {
+     "url": "https://ntrs.nasa.gov/api/citations/20250008335/downloads/WHIEPC25ExBPracticePaperUpdated3.pdf",
+     "host": "ntrs.nasa.gov",
+     "version": "publishedVersion",
+     "license": ""
     }
    ],
    "abstract": "An ExB probe is an electric propulsion plume diagnostic that has at its core a Wien filter. Ions entering the instrument experience perpendicular electric and magnetic fields and are filtered based on their velocity. While the ExB probe can be used to estimate the ion velocity distribution function, in the electric propulsion community, it is commonly used to measure species fractions. There are numerous probe designs, implementation and operation procedures, and data analysis approaches described and in use across the community. This paper provides recommendations and descriptions of best practices for design, implementation, and data analysis for the ExB probe, with a particular emphasis on Hall and ion thrusters. This work contributes to the broader community goal to standardize the use of diagnostics in electric propulsion testing."
@@ -24371,27 +24341,6 @@
    "license": "cc-by-nc-sa",
    "oa": [],
    "abstract": "This work presents experimental studies of an axially symmetric magnetized cylindrical capacitively coupled plasma (CCP). The discharge is produced between a pair of coaxial cylinders for azimuthal plasma confinement. The roles of radiofrequency (RF) power (20–100 W), gas pressure (1–3 Pa), and magnetic field (0–60 G) on the electron energy distribution function (EEDF), electron density, temperature, and plasma potential are systematically investigated by using an in-house developed RF-compensated Langmuir probe (LP) and second harmonic technique (SHT). In the unmagnetized case, it is observed that the EEDF shape remains Maxwellian at ~3-eV electron temperature with an increase in RF power. On the other hand, a twofold increase is observed in both electron density (from$\\sim\\!\\!4\\times 10^{15}$m−3to$8\\times 10^{15}$m−3) and plasma potential (~55–110 V). In a magnetized condition and with increasing gas pressure, the EEDF changes its shape from Maxwellian to Druyvesteyn due to an increase in the ohmic heating. The plasma density increases by threefold from$\\sim\\!\\!6\\times 10^{15}$m−3to$18\\times 10^{15}$m−3, and the bulk electron temperature increases to ~5 eV with a rise in the magnetic field up to 60 G, whereas a significant drop (~55–25 V) in the plasma potential is observed due to electron confinement and reduction in the wall losses. The overall trend of plasma density and temperature versus RF power has been verified by the use of particle and energy balance equations derived for argon discharge."
-  },
-  {
-   "id": "W4295036208",
-   "title": "Reduced Plasma Frequency Calculation Based on Particle-in-Cell Simulations",
-   "authors": [
-    "Tarek Mealy",
-    "Robert Marosi",
-    "Filippo Capolino"
-   ],
-   "more_authors": false,
-   "year": 2022,
-   "date": "2022-09-09",
-   "venue": "IEEE Transactions on Plasma Science",
-   "venue_type": "journal",
-   "doi": "10.1109/tps.2022.3201036",
-   "arxiv": "2205.05806",
-   "citations": 4,
-   "score": 7.0,
-   "license": "cc-by",
-   "oa": [],
-   "abstract": "We propose a scheme to calculate the reduced plasma frequency of a cylindrical-shaped electron beam flowing inside of a cylindrical tunnel, based on results obtained from Particle-in-cell (PIC) simulations. In PIC simulations, we modulate the electron beam using two parallel, non-intercepting, closely-spaced grids which are electrically connected together by a single-tone sinusoidal voltage source. The electron energy and the beam current distributions along the length of the tunnel are monitored after the system is operating at steady-state. We build a system matrix describing the beam's dynamics, estimated by fitting a 2x2 matrix that best agrees with the first order differential equations that govern the physics-based system. Results are compared with the theoretical Branch and Mihran model, which is typically used to compute the plasma frequency reduction factor in such systems. Our method shows excellent agreement with the theoretical model, however, it is also general. Our method can be potentially utilized to determine the reduced plasma frequencies of electron beams propagating in differently-shaped beam tunnels, where no theoretical model yet exists, such as the case of a cylindrical or elliptical electron beam propagating inside of a metallic beam tunnel of cylindrical, square, or elliptical cross-section. It can be applied also to electron beams composed of multiple streams."
   },
   {
    "id": "W2997634714",
@@ -30614,29 +30563,6 @@
    "abstract": "A comprehensive parametric study of plasma-grain interaction for non-Maxwellian streaming ions in steady-state employing particle-in-cell simulations is delineated. Instead of considering the inter-grain interaction potential to be the linear sum of isolated grain potentials, we incorporate the numerical advancement developed fully for grain shielding by including nonlinear contributions from the plasma and shadowing effect. The forces acting on grains versus inter-grain distance, streaming velocity of the ions, and impact of trapped ions density (number) are characterized for non- Maxwellian ions in the presence of charge-exchange collisions. It is found that the nonlinear plasma response considerably modifies the plasma-grains interaction. Unlike the stationary plasma case, for two identical grains separated by a distance in the presence of streaming ions, the electrostatic force is neither repulsive for all grain separations nor equivalent to the force due to one isolated grain. Inadequacy of the linear response formalism in dealing with the systems having very large grain charges is also discussed. The smallest inter-grain separation for which the role of the shadow effect can be ignored is reported."
   },
   {
-   "id": "W2040986754",
-   "title": "Observation of particle pairing in a two-dimensional plasma crystal",
-   "authors": [
-    "Sergey K. Zhdanov",
-    "Vladimir Yu. Nosenko",
-    "Hubertus M. Thomas",
-    "G. E. Morfill",
-    "Lénaïc Couëdel"
-   ],
-   "more_authors": false,
-   "year": 2014,
-   "date": "2014-02-12",
-   "venue": "Physical Review E",
-   "venue_type": "journal",
-   "doi": "10.1103/physreve.89.023103",
-   "arxiv": "1307.3079",
-   "citations": 15,
-   "score": 6.0,
-   "license": "arxiv",
-   "oa": [],
-   "abstract": "The observation is presented of naturally occurring pairing of particles and their cooperative drift in a two-dimensional plasma crystal. A single layer of plastic microspheres was suspended in the plasma sheath of a capacitively coupled rf discharge in argon at a low pressure of 1 Pa. The particle dynamics were studied by combining the top-view and side-view imaging of the suspension. Cross analysis of the particle trajectories allowed us to identify naturally occurring metastable pairs of particles. The lifetime of pairs was long enough for their reliable identification."
-  },
-  {
    "id": "W7125303346",
    "title": "Foundations of plasma-assisted combustion: I. Fundamentals of combustion and plasma",
    "authors": [
@@ -33539,6 +33465,40 @@
    "abstract": "We present a novel δf particle-in-cell (PIC) method for the kinetic simulation of electrostatic plasmas in which the bulk density, acting as a control variate, is evolved using symplectic neural networks (SympNets). The SympNets are used as an approximation of the backward flow and trained using the particle trajectories. We introduce a periodic variant of the SympNet architecture that encodes the spatial periodicity of the problem into the network itself. We validate the approach with numerical results in 1D1V and 3D3V for the Vlasov-Poisson system."
   },
   {
+   "id": "W7148308663",
+   "title": "A p-adaptive hybridizable discontinuous Galerkin spectral element method for electrostatic particle-in-cell simulations",
+   "authors": [
+    "Tobias Ott",
+    "Stephen M. Copplestone",
+    "Marcel Pfeiffer"
+   ],
+   "more_authors": false,
+   "year": 2026,
+   "date": "2026-09-21",
+   "venue": "Computer Physics Communications",
+   "venue_type": "journal",
+   "doi": "10.1016/j.cpc.2026.110411",
+   "arxiv": "2604.00782",
+   "citations": 1,
+   "score": 6.0,
+   "license": "cc-by",
+   "oa": [
+    {
+     "url": "https://www.sciencedirect.com/science/article/pii/S0010465526003929/pdf",
+     "host": "www.sciencedirect.com",
+     "version": "publishedVersion",
+     "license": "cc-by"
+    },
+    {
+     "url": "https://elib.uni-stuttgart.de/bitstreams/314e7606-6ebd-4fbb-a7b9-7a0a01d6ec64/download",
+     "host": "elib.uni-stuttgart.de",
+     "version": "publishedVersion",
+     "license": "cc-by"
+    }
+   ],
+   "abstract": "This paper presents a p-adaptive high-order hybridizable discontinuous Galerkin spectral element method (HDG-SEM) for solving the Poisson equation in electrostatic plasma simulations using particle-in-cell (PIC) schemes. This approach enables element-local refinement of the polynomial degree, concentrating computational effort specifically in regions with strong gradients. Thus, the method significantly reduces the global number of degrees of freedom compared to uniform high-order methods. The proposed method is implemented in the open-source framework PICLas and validated through a series of benchmark test cases, including a dielectric sphere and a one-dimensional plasma sheath. Finally, a two-dimensional axisymmetric simulation of an ion optic demonstrates the method's capability to efficiently model complex plasma phenomena but also highlights current limitations."
+  },
+  {
    "id": "W7168171921",
    "title": "Six-field rational extended thermodynamics of polyatomic gases in curved spacetime",
    "authors": [
@@ -35004,26 +34964,6 @@
    "abstract": "Electron property measurements made by Langmuir probes and laser Thomson scattering have been compared in weakly magnetized plasma conditions using a planar unbalanced magnetron with the aim of assessing the accuracy of the probe diagnostic. The measurements were performed at several locations within the magnetic field configuration, the magnetic null region (≲1 mT) on the discharge axis and inside the last closed flux surface boundary with fields up to 33 mT. There was good diagnostic agreement during High Power Impulse Magnetron Sputtering, but significant discrepancies were observed for DC magnetron operation, even at the magnetic null. For some discharge conditions, the electron density determined by Thomson scattering was over an order of magnitude greater than the plasma density obtained from the Langmuir probe, using both ion and electron collection theories. In addition, the low energy part of the electron energy distribution function determined by the probe was depleted. The possible reasons for the discrepancies are discussed, with the conclusion being that the plasma was significantly perturbed by the probe stem. The range of plasma densities and electron temperatures measured in this study were 0.4–54 × 1017 m−3 and 0.2–5.9 eV, respectively."
   },
   {
-   "id": "W4393202431",
-   "title": "Laser Measurement of Anomalous Electron Diffusion in a Crossed-Field Plasma",
-   "authors": [
-    "Parker J. Roberts",
-    "Benjamin Jorns"
-   ],
-   "more_authors": false,
-   "year": 2024,
-   "date": "2024-03-26",
-   "venue": "Physical Review Letters",
-   "venue_type": "journal",
-   "doi": "10.1103/physrevlett.132.135301",
-   "arxiv": "2312.10552",
-   "citations": 24,
-   "score": 5.75,
-   "license": "arxiv",
-   "oa": [],
-   "abstract": "Non-classical electron diffusion in crossed-field, low-temperature plasmas is measured experimentally. Laser-induced fluorescence and Thomson scattering are used to determine the inverse Hall parameter, a metric for cross-field transport, in a Hall ion source. The measured diffusion is found to depart from fluid model results at the peak electric field, remaining constant instead of exhibiting a sharp transport barrier. The implications of this result are discussed in terms of the current understanding of non-classical diffusion in low-temperature plasmas."
-  },
-  {
    "id": "W2910060916",
    "title": "The plasma-wall transition with collisions and an oblique magnetic field: Reversal of potential drops at grazing incidences",
    "authors": [
@@ -35240,6 +35180,35 @@
     }
    ],
    "abstract": "The dynamical evolution of a fully kinetic, collisionless system with imposed background density and temperature gradients is investigated analytically. The temperature gradient leads to the generation of temperature anisotropy, with the temperature along the gradient becoming larger than that in the direction perpendicular to it. This causes the system to become unstable to pressure anisotropy driven instabilities, dominantly to electron Weibel. When both density and temperature gradients are present and non-parallel to each other, we obtain a Biermann-like linear in time magnetic field growth. Accompanying particle in cell numerical simulations are shown to confirm our analytical results."
+  },
+  {
+   "id": "W2002452295",
+   "title": "Sheath parameters for non-Debye plasmas: Simulations and arc damage",
+   "authors": [
+    "Igor V. Morozov",
+    "Genri E. Norman",
+    "Z. A. Insepov",
+    "Jim Norem"
+   ],
+   "more_authors": false,
+   "year": 2012,
+   "date": "2012-05-03",
+   "venue": "Physical Review Special Topics - Accelerators and Beams",
+   "venue_type": "journal",
+   "doi": "10.1103/physrevstab.15.053501",
+   "arxiv": "1108.0594",
+   "citations": 11,
+   "score": 5.75,
+   "license": "cc-by",
+   "oa": [
+    {
+     "url": "https://link.aps.org/pdf/10.1103/PhysRevSTAB.15.053501",
+     "host": "link.aps.org",
+     "version": "publishedVersion",
+     "license": "cc-by"
+    }
+   ],
+   "abstract": "This paper describes the surface environment of the dense plasma arcs that damage rf accelerators, tokamaks and other high gradient structures. We simulate the dense, non-ideal plasma sheath near a metallic surface using Molecular Dynamics (MD) to evaluate sheaths in the non-Debye region for high density, low temperature plasmas. We use direct two-component MD simulations where the interactions between all electrons and ions are computed explicitly. We find that the non-Debye sheath can be extrapolated from the Debye sheath parameters with small corrections. We find that these parameters are roughly consistent with previous PIC code estimates, pointing to densities in the range $10^{24} - 10^{25}\\mathrm{m}^{-3}$. The high surface fields implied by these results could produce field emission that would short the sheath and cause an instability in the time evolution of the arc, and this mechanism could limit the maximum density and surface field in the arc. These results also provide a way of understanding how the \"burn voltage\" of an arc is generated, and the relation between self sputtering and the burn voltage, while not well understood, seems to be closely correlated. Using these results, and equating surface tension and plasma pressure, it is possible to infer a range of plasma densities and sheath potentials from SEM images of arc damage. We find that the high density plasma these results imply and the level of plasma pressure they would produce is consistent with arc damage on a scale 100 nm or less, in examples where the liquid metal would cool before this structure would be lost. We find that the sub-micron component of arc damage, the burn voltage, and fluctuations in the visible light production of arcs may be the most direct indicators of the parameters of the dense plasma arc, and the most useful diagnostics of the mechanisms limiting gradients in accelerators."
   },
   {
    "id": "W2046329514",
@@ -36814,27 +36783,6 @@
     }
    ],
    "abstract": "This paper proposes a novel computational architecture based on gaseous electronics, utilizing a plasma-enhanced thermionic resonator as a non-linear logic engine. Moving beyond the geometric limitations of solid-state semiconductor stacking, we introduce the Successive Controlled Collapse (SCC) framework, a methodology that transforms “Ringing Chaos” from a stochastic noise source into a programmable resource. The architecture leverages the collective behavior of weakly ionized plasma, specifically the modulation of sheath and presheath structures within multi-layered grid assemblies, to create a physical realization of a Maxwellian Gate. Central to this technology is the Triadic Interaction Model—comprising Human (IH ), Artificial (IA), and Protocol (IM ) agencies—governed by a Zeroth Law of Informational Thermodynamics. This equilibrium ensures topological transitivity between the kinetic work of the hardware and the decentralized firmness of the software protocol. Through a structured Design of Experiments (DoE), we demonstrate a Hala-Operator Efficiency (η) of 82.1% and a minimization of the Reality Gap (ϵ) to 0.118, proving the system’s “well-posed” industrial reliability. By utilizing the irreversible thermodynamics of open systems and the topological integrity of a diffeomorphic manifold, we provide a proof-of-concept for a naturally divisible, CAPTCHA-free computing environment. The results confirm that the transition from high-entropy informational inheritance to zero-entropy epistemological truth is a deterministic phase transition, offering a high-integrity alternative to conventional solid-state processing for decentralized, high-scale applications."
-  },
-  {
-   "id": "W4414495842",
-   "title": "Generation of anomalously energetic ions in hollow cathode plume via charge separation instability",
-   "authors": [
-    "Yinjian Zhao",
-    "Baisheng Wang",
-    "Tianhang Meng"
-   ],
-   "more_authors": false,
-   "year": 2025,
-   "date": "2025-09-25",
-   "venue": "Plasma Science and Technology",
-   "venue_type": "journal",
-   "doi": "10.1088/2058-6272/ae0bb0",
-   "arxiv": "2501.05785",
-   "citations": 3,
-   "score": 5.5,
-   "license": "cc-by",
-   "oa": [],
-   "abstract": "Hollow cathodes are becoming the bottleneck of many electric propulsion systems, because of the sputtering and erosion on both cathodes and thrusters from the generation of anomalously energetic ions. So far, it is believed that energetic ions are formed by waves and instabilities always accompanied in cathode discharge, but there is no evidence yet that those proposed instabilities can lead to such high ion energies measured in experiments. In this work, a new mechanism of charge separation instability in hollow cathode plume is found via fully kinetic PIC simulations, which can easily produce energetic ions to the same level as measured in experiments."
   },
   {
    "id": "W3028015503",
@@ -39800,28 +39748,6 @@
    "abstract": "A variable configuration V-band heterodyne Doppler back-scattering diagnostic has been recently made operational in the tokamak à configuration variable. This article describes the hardware setup options, flexible quasi-optical launcher antenna, data-analysis techniques, and first data. The diagnostic uses a fast arbitrary waveform generator as the main oscillator and commercial vector network analyzer extension modules as the main mm-wave hardware. It allows sweepable single or multi-frequency operation. A flexible quasi-optical launcher antenna allows 3D poloidal (10°-58°) and toroidal (-180° to 180°) steering of the beam with 0.2° accuracy. A pair of fast HE11 miter-bend polarizers allow flexible coupling to either O or X mode and programmable polarization changes during the shot. These have been used to measure the magnetic-field pitch angle in the edge of the plasma by monitoring the backscattered signal power. Ray-tracing simulations reveal an available k⊥ range between 3 and 16 cm-1 with a resolution of 2-4 cm-1. Perpendicular rotation velocity estimates compare well against ExB plasma poloidal rotation estimates from charge exchange recombination spectroscopy."
   },
   {
-   "id": "W2503148598",
-   "title": "Monte Carlo approach to calculate ionization dynamics of hot solid-density plasmas within particle-in-cell simulations",
-   "authors": [
-    "Dong Wu",
-    "X. T. He",
-    "Wei Yu",
-    "Stephan Fritzsche"
-   ],
-   "more_authors": false,
-   "year": 2017,
-   "date": "2017-02-16",
-   "venue": "Physical review. E",
-   "venue_type": "journal",
-   "doi": "10.1103/physreve.95.023208",
-   "arxiv": "1607.02724",
-   "citations": 34,
-   "score": 5.0,
-   "license": "arxiv",
-   "oa": [],
-   "abstract": "A physical model based on a Monte-Carlo approach is proposed to calculate the ionization dynam- ics of warm dense matters (WDM) within particle-in-cell simulations, and where the impact (col- lision) ionization (CI), electron-ion recombination (RE) and ionization potential depression (IPD) by surrounding plasmas are taken into consideration self-consistently. When compared with other models, which are applied in the literature for plasmas near thermal equilibrium, the temporal re- laxation of ionization dynamics can also be simulated by the proposed model. Besides, this model is general and can be applied for both single elements and alloys with quite different composi- tions. The proposed model is implemented into a particle-in-cell (PIC) code, with (final) ionization equilibriums sustained by competitions between CI and its inverse process (i.e., RE). Comparisons between the full model and model without IPD or RE are performed. Our results indicate that for bulk aluminium in the WDM regime, i) the averaged ionization degree increases by including IPD; while ii) the averaged ionization degree is significantly over estimated when the RE is neglected. A direct comparison from the PIC code is made with the existing models for the dependence of averaged ionization degree on thermal equilibrium temperatures, and shows good agreements with that generated from Saha-Boltzmann model or/and FLYCHK code."
-  },
-  {
    "id": "W2084122994",
    "title": "Ion beam acceleration in a divergent magnetic field",
    "authors": [
@@ -41249,6 +41175,29 @@
    "abstract": "In kinetic theory , numerically solving the full Boltzmann equation is extremely expensive. This is because the Boltzmann collision operator involves a high-dimensional, nonlinear integral that must be evaluated at each spatial grid point and every time step. The challenge becomes even more pronounced in the fluid (strong collisionality) regime, where the collision operator exhibits strong stiffness, causing explicit time integrators to impose severe stability restrictions. In this paper, we propose addressing this problem through a dynamical low-rank (DLR) approximation. The resulting algorithm requires evaluating the Boltzmann collision operator only r 2 times, where r , the rank of the approximation, is much smaller than the number of spatial grid points. We propose a novel DLR integrator, called the XL integrator, which reduces the number of steps compared to the available alternatives (such as the projector splitting or basis update & Galerkin (BUG) integrator). For a class of problems including the Boltzmann collision operator which enjoys a separation property between physical and velocity space, we further propose a specialized version of the XL integrator, called the sXL integrator. This version requires solving only one differential equation to update the low-rank factors. Furthermore, the proposed low-rank schemes are asymptotic-preserving, meaning they can capture the asymptotic fluid limit in the case of strong collisionality. Our numerical experiments demonstrate the efficiency and accuracy of the proposed methods across a wide range of regimes, from non-stiff (kinetic) to stiff (fluid)."
   },
   {
+   "id": "W2040986754",
+   "title": "Observation of particle pairing in a two-dimensional plasma crystal",
+   "authors": [
+    "Sergey K. Zhdanov",
+    "Vladimir Yu. Nosenko",
+    "Hubertus M. Thomas",
+    "G. E. Morfill",
+    "Lénaïc Couëdel"
+   ],
+   "more_authors": false,
+   "year": 2014,
+   "date": "2014-02-12",
+   "venue": "Physical Review E",
+   "venue_type": "journal",
+   "doi": "10.1103/physreve.89.023103",
+   "arxiv": "1307.3079",
+   "citations": 15,
+   "score": 5.0,
+   "license": "arxiv",
+   "oa": [],
+   "abstract": "The observation is presented of naturally occurring pairing of particles and their cooperative drift in a two-dimensional plasma crystal. A single layer of plastic microspheres was suspended in the plasma sheath of a capacitively coupled rf discharge in argon at a low pressure of 1 Pa. The particle dynamics were studied by combining the top-view and side-view imaging of the suspension. Cross analysis of the particle trajectories allowed us to identify naturally occurring metastable pairs of particles. The lifetime of pairs was long enough for their reliable identification."
+  },
+  {
    "id": "W2605316974",
    "title": "Langmuir wave filamentation in the kinetic regime. I. Filamentation instability of Bernstein-Greene-Kruskal modes in multidimensional Vlasov simulations",
    "authors": [
@@ -41959,26 +41908,6 @@
    "license": "arxiv",
    "oa": [],
    "abstract": "1.5D Vlasov-Maxwell simulations are employed to model electromagnetic emission generation in a fully self-consistent plasma kinetic model for the first time in the solar physics context. The simulations mimic the plasma emission mechanism and Larmor drift instability in a plasma thread that connects the Sun to Earth with the spatial scales compressed appropriately. The effects of spatial density gradients on the generation of electromagnetic radiation are investigated. It is shown that 1.5D inhomogeneous plasma with a uniform background magnetic field directed transverse to the density gradient is aperiodically unstable to Larmor-drift instability. The latter results in a novel effect of generation of electromagnetic emission at plasma frequency. When density gradient is removed (i.e. when plasma becomes stable to Larmor-drift instability) and a $low$ density, super-thermal, hot beam is injected along the domain, in the direction perpendicular to the magnetic field, plasma emission mechanism generates non-escaping Langmuir type oscillations which in turn generate escaping electromagnetic radiation. It is found that in the spatial location where the beam is injected, the standing waves, oscillating at the plasma frequency, are excited. These can be used to interpret the horizontal strips observed in some dynamical spectra. Quasilinear theory predictions: (i) the electron free streaming and (ii) the beam long relaxation time, in accord with the analytic expressions, are corroborated via direct, fully-kinetic simulation. Finally, the interplay of Larmor-drift instability and plasma emission mechanism is studied by considering $dense$ electron beam in the Larmor-drift unstable (inhomogeneous) plasma. http://www.maths.qmul.ac.uk/~tsiklauri/movie1.mpg * http://www.maths.qmul.ac.uk/~tsiklauri/movie2.mpg * http://www.maths.qmul.ac.uk/~tsiklauri/movie3.mpg"
-  },
-  {
-   "id": "W4392737345",
-   "title": "Data-driven sparse modeling of oscillations in plasma space propulsion",
-   "authors": [
-    "Borja Bayón-Buján",
-    "Mario Merino"
-   ],
-   "more_authors": false,
-   "year": 2024,
-   "date": "2024-08-23",
-   "venue": "Machine Learning: Science and Technology",
-   "venue_type": "journal",
-   "doi": "10.1088/2632-2153/ad6d29",
-   "arxiv": "2403.06809",
-   "citations": 10,
-   "score": 5.0,
-   "license": "cc-by",
-   "oa": [],
-   "abstract": "An algorithm to obtain data-driven models of oscillatory phenomena in plasma space propulsion systems is presented, based on sparse regression (SINDy) and Pareto front analysis. The algorithm can incorporate physical constraints, use data bootstrapping for additional robustness, and fine-tuning to different metrics. Standard, weak and integral SINDy formulations are discussed and compared. The scheme is benchmarked in the case of breathing-mode oscillations in Hall effect thrusters, using PIC/fluid simulation data. Models of varying complexity are obtained for the average plasma properties, and shown to have a clear physical interpretability and agreement with existing 0D models in the literature. Lastly, the algorithm applied is also shown to enable the identification of physical subdomains with qualitatively different plasma dynamics, providing valuable information for more advanced modeling approaches."
   },
   {
    "id": "W2916417485",
@@ -43506,6 +43435,27 @@
     }
    ],
    "abstract": "Outstanding advances in solid-state laser technology, employing the optical parametric chirped-pulse-amplification (OPCPA) technique, have led physicists to focus laser pulses to highly-relativistic intensities which led to novel schemes for charged-particle acceleration and radiation generation in laser-driven plasmas. Microscopic understanding of these highly nonlinear processes is possible via accurate modeling of the laser-plasma interaction using particle-in-cell (PIC) simulations. Numerous codes are available and they rely on finite difference time domain methods on Yee-grids or on the analytical solution of the Maxwell-equations in spectral space. In this work, we present a solution bridging these two methods, which we call finite difference exponential time domain solution. This method could provide a very high accuracy even in 3D, but with improved locality, similar to the pseudospectral analytical methods without relying on transformation to special basis functions. We verified the accuracy and the convergence of the method in various benchmarks, including laser propagation in vacuum and in underdense plasma. We also simulated electron injection in a non-linear laser-plasma wakefield acceleration and surface high-harmonic generation in the overdense regime. The results are then compared with those obtained from standard PIC codes."
+  },
+  {
+   "id": "W4295036208",
+   "title": "Reduced Plasma Frequency Calculation Based on Particle-in-Cell Simulations",
+   "authors": [
+    "Tarek Mealy",
+    "Robert Marosi",
+    "Filippo Capolino"
+   ],
+   "more_authors": false,
+   "year": 2022,
+   "date": "2022-09-09",
+   "venue": "IEEE Transactions on Plasma Science",
+   "venue_type": "journal",
+   "doi": "10.1109/tps.2022.3201036",
+   "arxiv": "2205.05806",
+   "citations": 4,
+   "score": 5.0,
+   "license": "cc-by",
+   "oa": [],
+   "abstract": "We propose a scheme to calculate the reduced plasma frequency of a cylindrical-shaped electron beam flowing inside of a cylindrical tunnel, based on results obtained from Particle-in-cell (PIC) simulations. In PIC simulations, we modulate the electron beam using two parallel, non-intercepting, closely-spaced grids which are electrically connected together by a single-tone sinusoidal voltage source. The electron energy and the beam current distributions along the length of the tunnel are monitored after the system is operating at steady-state. We build a system matrix describing the beam's dynamics, estimated by fitting a 2x2 matrix that best agrees with the first order differential equations that govern the physics-based system. Results are compared with the theoretical Branch and Mihran model, which is typically used to compute the plasma frequency reduction factor in such systems. Our method shows excellent agreement with the theoretical model, however, it is also general. Our method can be potentially utilized to determine the reduced plasma frequencies of electron beams propagating in differently-shaped beam tunnels, where no theoretical model yet exists, such as the case of a cylindrical or elliptical electron beam propagating inside of a metallic beam tunnel of cylindrical, square, or elliptical cross-section. It can be applied also to electron beams composed of multiple streams."
   },
   {
    "id": "W4416245457",
@@ -46070,6 +46020,34 @@
    "license": "cc-by",
    "oa": [],
    "abstract": "Due to the complicated environment of the plasma sheath, it is difficult to experimentally measure plasma characteristics in the narrow geometry where sheaths from opposite boundaries overlap. Since such geometries are often found in industrial plasma applications, accurate measurements of this type are of significant interests. In this paper, we employ micron-sized dust grains as non-perturbative probes of the plasma environment. A particle-freefall technique is then used to measure the sheath profiles produced by a rf plasma within a glass box. The results show that this technique can identify the plasma operating conditions for which the sheaths on opposite walls begin to overlap as well as the magnitude of the effect."
+  },
+  {
+   "id": "NTRS-20170000944",
+   "title": "Laser Induced Fluorescence Measurements in a Hall Thruster Plume as a Function of Background Pressure",
+   "authors": [
+    "Spektor, R.",
+    "Tighe, W. G.",
+    "Kamhawi, H."
+   ],
+   "more_authors": false,
+   "year": 2016,
+   "date": "2016-07-25",
+   "venue": "NASA NTRS",
+   "venue_type": "conference",
+   "doi": "",
+   "arxiv": "",
+   "citations": 0,
+   "score": 4.75,
+   "license": "",
+   "abstract": "A set of Laser Induced Fluorescence (LIF) measurements in the near-field region of the NASA- 173M Hall thruster plume is presented at four background pressure conditions varying from 9.4 x 10(exp -6) torr to 3.3 x 10(exp -5) torr. The xenon ion velocity distribution function was measured simultaneously along the axial and radial directions. An ultimate exhaust velocity of 19.6+/-0.25 km/s achieved at a distance of 20 mm was measured, and that value was not sensitive to pressure. On the other hand, the ion axial velocity at the thruster exit was strongly influenced by pressure, indicating that the accelerating electric field moved inward with increased pressure. The shift in electric field corresponded to an increase in measured thrust. Pressure had a minor effect on the radial component of ion velocity, mainly affecting ions exiting close to the channel inner wall. At that radial location the radial component of ion velocity was approximately 1000 m/s greater at the lowest pressure than at the highest pressure. A reduction of the inner magnet coil current by 0.6 A resulted in a lower axial ion velocity at the channel exit while the radial component of ion velocity at the channel inner wall location increased by 1300 m/s, and at the channel outer wall location the radial ion velocity remained unaffected. The ultimate exhaust velocity was not significantly affected by the inner magnet current.",
+   "oa": [
+    {
+     "url": "https://ntrs.nasa.gov/api/citations/20170000944/downloads/20170000944.pdf",
+     "host": "ntrs.nasa.gov",
+     "version": "publishedVersion",
+     "license": ""
+    }
+   ]
   },
   {
    "id": "W3005205992",
@@ -54944,6 +54922,26 @@
    "abstract": "The electrostatic model proposed by Poulos [Phys. Plasmas (2019), $\\mathbf{26}$, 022104] to describe the electric potential distribution across and along a magnetized plasma column is used to shed light onto the ability to control perpendicular electric fields. The effective electrical connection between facing end-electrodes is shown to be conditioned upon the smallness of a dimensionless parameter $τ$ function of the plasma column aspect ratio and the square root of the conductivity ratio $σ_\\perp/σ_{\\parallel}$. The analysis of a selected set of past end-electrodes biasing experiments confirms that this parameter is small in experiments that have successfully demonstrated perpendicular electric field tailoring. On the other hand, this parameter is $\\mathcal{O}(1)$ in experiments that failed to demonstrate control, pointing to an excessively large ion-neutral collision frequency. A better understanding of the various contributions to $σ_\\perp$ is needed to gain further insights into end-biasing experimental results."
   },
   {
+   "id": "W4393202431",
+   "title": "Laser Measurement of Anomalous Electron Diffusion in a Crossed-Field Plasma",
+   "authors": [
+    "Parker J. Roberts",
+    "Benjamin Jorns"
+   ],
+   "more_authors": false,
+   "year": 2024,
+   "date": "2024-03-26",
+   "venue": "Physical Review Letters",
+   "venue_type": "journal",
+   "doi": "10.1103/physrevlett.132.135301",
+   "arxiv": "2312.10552",
+   "citations": 24,
+   "score": 4.25,
+   "license": "arxiv",
+   "oa": [],
+   "abstract": "Non-classical electron diffusion in crossed-field, low-temperature plasmas is measured experimentally. Laser-induced fluorescence and Thomson scattering are used to determine the inverse Hall parameter, a metric for cross-field transport, in a Hall ion source. The measured diffusion is found to depart from fluid model results at the peak electric field, remaining constant instead of exhibiting a sharp transport barrier. The implications of this result are discussed in terms of the current understanding of non-classical diffusion in low-temperature plasmas."
+  },
+  {
    "id": "W2525867882",
    "title": "A minimization formulation of a bi-kinetic sheath",
    "authors": [
@@ -56264,6 +56262,35 @@
     }
    ],
    "abstract": "Plasma catalysis is gaining increasing interest for various environmental applications. Catalytic material can be inserted in different shapes in the plasma, e.g., as pellets, (coated) beads, but also as honeycomb monolith and 3DFD structures, also called ‘structured catalysts’, which have high mass and heat transfer properties. In this work, we examine the streamer discharge propagation and the interaction between plasma and catalysts, inside the channels of such structured catalysts, by means of a two-dimensional particle-in-cell/Monte Carlo collision model. Our results reveal that plasma streamers behave differently in various structured catalysts. In case of a honeycomb structure, the streamers are limited to only one channel, with low or high plasma density when the channels are parallel or perpendicular to the electrodes, respectively. In contrast, in case of a 3DFD structure, the streamers can distribute to different channels, causing discharge enhancement due to surface charging on the dielectric walls of the structured catalyst, and especially giving rise to a broader plasma distribution. The latter should be beneficial for plasma catalysis applications, as it allows a larger catalyst surface area to be exposed to the plasma."
+  },
+  {
+   "id": "W3004324230",
+   "title": "Wave heating of the solar atmosphere without shocks",
+   "authors": [
+    "D. Wójcik",
+    "Błażej Kuźma",
+    "Kris Murawski",
+    "Z. E. Musielak"
+   ],
+   "more_authors": false,
+   "year": 2020,
+   "date": "2020-03-01",
+   "venue": "Astronomy and Astrophysics",
+   "venue_type": "journal",
+   "doi": "10.1051/0004-6361/201936938",
+   "arxiv": "",
+   "citations": 37,
+   "score": 4.0,
+   "license": "cc-by",
+   "oa": [
+    {
+     "url": "https://www.aanda.org/articles/aa/pdf/2020/03/aa36938-19.pdf",
+     "host": "www.aanda.org",
+     "version": "publishedVersion",
+     "license": ""
+    }
+   ],
+   "abstract": "Context. We investigate the wave heating problem of a solar quiet region and present its plausible solution without involving shock formation. Aims. We aim to use numerical simulations to study wave propagation and dissipation in the partially ionized solar atmosphere, whose model includes both neutrals and ions. Methods. We used a 2.5D two-fluid model of the solar atmosphere to study the wave generation and propagation. The source of these waves is the solar convection located beneath the photosphere. Results. The energy carried by the waves is dissipated through ion-neutral collisions, which replace shocks used in some previous studies as the main source of local heating in quiet regions. Conclusions. We show that the resulting wave dissipation is sufficient to balance radiative and thermal energy losses, and to sustain a quasi-stationary atmosphere whose averaged temperature profile agrees well with the observationally based semi-empirical model of Avrett & Loeser (2008, ApJS, 175, 229)."
   }
  ]
 }

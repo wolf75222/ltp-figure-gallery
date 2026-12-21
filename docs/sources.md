@@ -32,12 +32,14 @@ Default profile, December 2026:
 
 | | papers |
 |---|---:|
-| found (OpenAlex + arXiv) | 1,200 |
-| with figures | 533 |
-| ↳ arXiv HTML | 282 |
-| ↳ open-access PDF | 204 |
-| ↳ arXiv PDF | 43 |
-| ↳ publisher TDM | 4 |
-| figures | 5,555 |
+| found (OpenAlex, arXiv, HAL, Zenodo, NASA NTRS) | 2,000 |
+| with figures | 1,525 |
+| ↳ open-access PDF | 762 |
+| ↳ arXiv HTML | 666 |
+| ↳ arXiv PDF | 95 |
+| ↳ publisher TDM | 2 |
+| figures | 16,401 |
+
+The public site shows the 7,978 figures of the 751 papers under an open licence.
 
 `ltpgal status` prints the same table for your gallery, with the reason for each paper left out.
