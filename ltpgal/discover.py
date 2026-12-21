@@ -377,6 +377,20 @@ def search_arxiv(ctx, keywords: list[str], *, refresh: bool = False, log=print) 
     return papers
 
 
+def select(papers: list[dict], limit: int, max_theses: int) -> list[dict]:
+    """Papers readable for free (arXiv, open access) first, then by score; theses and reports,
+    long documents, are capped to the most relevant."""
+    papers = sorted(papers, key=lambda p: (not (p.get("arxiv") or p.get("oa")), -p["score"], -p["citations"]))
+    kept, long_docs = [], 0
+    for p in papers:
+        if p["venue_type"] in ("thesis", "report"):
+            long_docs += 1
+            if long_docs > max_theses:
+                continue
+        kept.append(p)
+    return kept[:limit]
+
+
 def _still_relevant(cfg: dict, p: dict) -> bool:
     """Re-check a stored paper against the current profile (keywords and filters may have changed)."""
     disc = cfg["discovery"]
@@ -430,19 +444,7 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
             _combine(p, q)
             p["id"], p["score"] = q["id"], max(score_, q["score"])
     papers = _merge(papers)
-    # papers whose figures can be read legally for free (arXiv, open access) come first
-    papers.sort(key=lambda p: (not (p.get("arxiv") or p.get("oa")), -p["score"], -p["citations"]))
-    # theses and reports are long documents: keep the most relevant ones only
-    cap, long_docs = int(disc.get("max_theses", 150)), 0
-    kept = []
-    for p in papers:
-        if p["venue_type"] in ("thesis", "report"):
-            long_docs += 1
-            if long_docs > cap:
-                continue
-        kept.append(p)
-    papers = kept
-    papers = papers[: max_papers or int(disc["max_papers"])]
+    papers = select(papers, max_papers or int(disc["max_papers"]), int(disc.get("max_theses", 150)))
 
     previous = {p["id"]: p for p in store.load_papers(ctx.paths.papers) if p.get("pinned")}
     pinned = fetch_dois(ctx, disc.get("include_dois", [])) + list(previous.values())

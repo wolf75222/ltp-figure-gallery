@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from ltpgal import config
-from ltpgal.discover import _merge, from_arxiv, from_hal, from_zenodo, licence_from_id, licence_from_url, parse_atom
+from ltpgal.discover import _merge, select, from_arxiv, from_hal, from_zenodo, licence_from_id, licence_from_url, parse_atom
 
 CFG = config.load(Path(__file__).resolve().parent.parent)
 
@@ -70,6 +70,15 @@ class DiscoverTest(unittest.TestCase):
         self.assertIsNone(from_zenodo(CFG, dict(rec, files=[])))
         self.assertEqual(licence_from_id("cc0-1.0"), "public-domain")
         self.assertEqual(licence_from_id("other-nc"), "")
+
+
+    def test_select_prefers_readable_papers_and_caps_theses(self):
+        closed = paper(id="W1", score=9.0)
+        open_ = paper(id="W2", score=4.0, oa=[{"url": "x"}])
+        preprint = paper(id="W3", score=3.5, arxiv="2501.00001")
+        theses = [paper(id="T%d" % i, score=5.0 - i / 10, venue_type="thesis", oa=[{"url": "t"}]) for i in range(3)]
+        got = [p["id"] for p in select([closed, open_, preprint] + theses, 5, 2)]
+        self.assertEqual(got, ["T0", "T1", "W2", "W3", "W1"])
 
 
 if __name__ == "__main__":

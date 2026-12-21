@@ -18,11 +18,11 @@ The language model (23 MB) and the image model (90 MB) load on first use from a 
 
 ## Search
 
-Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Words are looked up in captions, titles and abstracts. Acronyms expand to their long forms (`HyQMOM` also finds "hyperbolic quadrature method of moments"); the list is `[synonyms]` in [`gallery.toml`](../gallery.toml). Filters show live counts.
+Suggestions appear as you type: topics, methods, figure types, quantities, gases, journals, colour palettes and authors, with their number of figures; pick one with the arrows and Enter to filter by it. Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Words are looked up in captions, titles and abstracts, accents and ligatures ignored (boeuf finds Bœuf). Acronyms expand to their long forms (`HyQMOM` also finds "hyperbolic quadrature method of moments"); the list is `[synonyms]` in [`gallery.toml`](../gallery.toml). Filters show live counts.
 
 ## Figure view
 
-Caption rendered from TeX, clickable authors, journal, year and detected keywords, links to the figure in the source, BibTeX, palette, similar figures, citations inside the gallery.
+Caption rendered from TeX, the paper's licence (what it allows on hover), clickable authors, journal, year and detected keywords, links to the figure in the source, BibTeX, palette, similar figures, citations inside the gallery.
 
 ## Navigation
 
