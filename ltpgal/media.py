@@ -137,7 +137,7 @@ def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None
             if full is not None:
                 full.save(out / (f["id"] + ".full.webp"), "WEBP", quality=quality, method=4)
             f["media"] = {"thumb": "media/%s.webp" % f["id"], "full": "media/%s.full.webp" % f["id"] if full else None,
-                          "w": thumb.width, "h": thumb.height, "v": VERSION, "trimmed": True, **colours.analyse(im, luts)}
+                          "w": thumb.width, "h": thumb.height, "v": VERSION, **colours.analyse(im, luts)}
     finally:
         if doc is not None:
             doc.close()
@@ -159,7 +159,7 @@ def retrim(ctx, *, workers: int = 4, log=print) -> None:
     luts = colours.colormap_luts(ctx.cfg.get("colormaps", {}))
     mcfg = ctx.cfg.get("media", {})
     thumb_w, quality = int(mcfg.get("thumb_width", 560)), int(mcfg.get("quality", 80))
-    todo = [f for f in db["figures"] if (f.get("media") or {}).get("full") and not f["media"].get("trimmed")]
+    todo = [f for f in db["figures"] if (f.get("media") or {}).get("full")]   # clean() leaves clean images as they are
     changed = dropped = 0
 
     def work(f: dict) -> None:
@@ -181,7 +181,6 @@ def retrim(ctx, *, workers: int = 4, log=print) -> None:
             thumb.save(ctx.paths.site / m["thumb"], "WEBP", quality=quality, method=4)
             m.update({"w": thumb.width, "h": thumb.height, **colours.analyse(out, luts)})
             changed += 1
-        m["trimmed"] = True
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(work, todo))

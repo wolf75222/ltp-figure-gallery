@@ -68,6 +68,7 @@ jobs:
       - name: Build the public site (open licences only)
         run: |
           uv run ltpgal media --public
+          uv run ltpgal media --trim
           uv run ltpgal build --public
 
       - uses: actions/upload-pages-artifact@v5
