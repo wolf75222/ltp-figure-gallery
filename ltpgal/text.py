@@ -51,17 +51,55 @@ _GREEK = {name: chr(code) for name, code in (
     ("chi", 967), ("psi", 968), ("omega", 969), ("Gamma", 915), ("Delta", 916), ("Theta", 920), ("Lambda", 923),
     ("Sigma", 931), ("Phi", 934), ("Psi", 936), ("Omega", 937), ("SIUnitSymbolMicro", 181), ("times", 215),
     ("pm", 177), ("leq", 8804), ("geq", 8805), ("approx", 8776), ("sim", 8764), ("infty", 8734),
-    ("partial", 8706), ("nabla", 8711), ("parallel", 8741), ("perp", 8869), ("cdot", 183))}
+    ("partial", 8706), ("nabla", 8711), ("parallel", 8741), ("perp", 8869), ("cdot", 183), ("ast", 8727),
+    ("star", 8902), ("varrho", 1009), ("ll", 8810), ("gg", 8811), ("lesssim", 8818), ("gtrsim", 8819),
+    ("equiv", 8801), ("bot", 8869), ("propto", 8733), ("neq", 8800), ("upgamma", 947), ("updelta", 948),
+    ("upmu", 956), ("uppi", 960), ("textmu", 181), ("textdegree", 176))}
+_FUNCS = {"ln", "log", "exp", "sin", "cos", "tan", "sinh", "cosh", "tanh", "max", "min", "sup", "inf", "lim",
+          "det", "arg", "erf"}
+_UNWRAP = r"mathrm|text|textrm|mathbf|mathit|mathsf|operatorname|boldsymbol|bm|mbox|textup|textmd|textsc|" \
+          r"textnormal|mathscr|mathfrak|EuFrak|emph|smash(?:\[\w\])?|ce"
+
+
+def _drop_argument(t: str, names) -> str:
+    """Remove commands and their braced argument, nested braces included."""
+    for name in names:
+        while (i := t.find("\\" + name)) >= 0:
+            j = t.find("{", i)
+            if j < 0:
+                t = t[:i] + t[i + len(name) + 1:]
+                continue
+            depth, k = 0, j
+            for k in range(j, len(t)):
+                depth += {"{": 1, "}": -1}.get(t[k], 0)
+                if depth == 0:
+                    break
+            t = t[:i] + t[k + 1:]
+    return t
+
+
+def _command(name: str) -> str:
+    if name in _GREEK:
+        return _GREEK[name]
+    return name if name in _FUNCS else ""  # unknown commands print nothing rather than their name
 
 
 def tex_to_text(s: str) -> str:
     """Readable plain text from captions with inline TeX ($n_{e}$ -> n_e, \\mu -> μ)."""
     def math(m: re.Match) -> str:
         t = m.group(1)
-        t = re.sub(r"\\(?:mathrm|text|textrm|mathbf|mathit|mathsf|operatorname|boldsymbol|bm)\s*", "", t)
-        t = re.sub(r"\\([A-Za-z]+) ?", lambda c: _GREEK.get(c.group(1), "" if c.group(1) in ("left", "right") else c.group(1)), t)
+        t = _drop_argument(t, ("vphantom", "hphantom", "phantom"))
+        t = re.sub(r"\\textsubscript\s*\{([^{}]*)\}", r"_{\1}", t)
+        t = re.sub(r"\\textsuperscript\s*\{([^{}]*)\}", r"^{\1}", t)
+        t = re.sub(r"\\(?:penalty|hskip|kern|hspace)\s*-?[\d.]*\s*(?:pt|em|ex|mm|mu)?", " ", t)
+        t = re.sub(r"\\(?:" + _UNWRAP + r")\s*", "", t)
+        t = re.sub(r"\\([A-Za-z]+) ?", lambda c: _command(c.group(1)), t)
         t = re.sub(r"\\[,;:! ]", " ", t)
         t = re.sub(r"([_^])\{([^{}]*)\}", lambda c: c.group(1) + (c.group(2) if len(c.group(2)) == 1 else "(" + c.group(2) + ")"), t)
         return " ".join(t.replace("{", "").replace("}", "").split())
-    text = " ".join(re.sub(r"\$([^$]{1,400})\$", math, s or "").split())
+    text = re.sub(r"\$([^$]{1,400})\$", math, s or "")
+    text = re.sub(r"\\(?:text|textrm|mathrm|mbox|textit|textbf|emph|textup|ce)\{([^{}]*)\}", r"\1", text)
+    text = re.sub(r"\\ce(?=[A-Z(])", "", text)
+    text = re.sub(r"\\[,;:! ]", " ", text)
+    text = " ".join(re.sub(r"\\([A-Za-z]+) ?", lambda c: _command(c.group(1)), text).split())
     return re.sub(r"([(\[])\s+", r"\1", re.sub(r"\s+([,.;:)\]])", r"\1", text))

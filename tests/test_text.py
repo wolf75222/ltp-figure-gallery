@@ -23,6 +23,11 @@ class TextTest(unittest.TestCase):
 
 
 class TexTest(unittest.TestCase):
+    def test_subscripts_and_unknown_commands(self):
+        self.assertEqual(tex_to_text(r"$P_{He\textsubscript{2}\textsuperscript{+}}$ ions"), "P_He_2^+ ions")
+        self.assertEqual(tex_to_text(r"$\text{C}{\vphantom{\text{X}}}_{\smash[t]{\text{2}}}$"), "C_2")
+        self.assertEqual(tex_to_text(r"$\ln(x)\ll 1$ in \ceN2 gas"), "ln(x)≪1 in N2 gas")
+
     def test_tex_to_text(self):
         self.assertEqual(tex_to_text(r"Density $n_{e}$ at $t=$ 1 $\text{\,}\mathrm{\SIUnitSymbolMicro s}$ and $T_{\parallel}$"),
                          "Density n_e at t= 1 µs and T_∥")
