@@ -511,6 +511,7 @@
     renderPills();
     renderSummary();
     renderSavedBar();
+    renderFocus();
     renderView();
     writeHash(replaceNext);
     replaceNext = false;
@@ -622,8 +623,8 @@
   function renderSummary() {
     var papers = {};
     list.forEach(function (f) { papers[f.paper] = 1; });
-    byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figures" +
-      '<span class="from"> from <b>' + Object.keys(papers).length + "</b> papers</span>";
+    byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figure" + (list.length === 1 ? "" : "s") +
+      '<span class="from"> from <b>' + Object.keys(papers).length + "</b> paper" + (Object.keys(papers).length === 1 ? "" : "s") + "</span>";
     byIdEl("sort").value = state.sort;
     byIdEl("q").value !== state.q && (byIdEl("q").value = state.q);
     var st = byIdEl("saved-toggle");
@@ -829,6 +830,31 @@
     toast(saved.has(id) ? "Saved" : "Removed from saved");
   }
   function savedFigures() { return F.filter(function (f) { return saved.has(f.id); }); }
+  // a paper or an author in focus: a short header above its figures
+  function renderFocus() {
+    var el = byIdEl("focus");
+    if (state.paper && P[state.paper]) {
+      var p = P[state.paper], n = byPaper[state.paper] ? byPaper[state.paper].length : 0, links = [];
+      if (p.doi) links.push('<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + icon("ext") + "DOI</a>");
+      if (p.arxiv) links.push('<a href="https://arxiv.org/abs/' + esc(p.arxiv) + '" target="_blank" rel="noopener">' + icon("ext") + "arXiv</a>");
+      el.innerHTML = '<div class="focus-main"><span class="focus-kind">' + (VENUE[p.venue_type] || "Paper") + " · " + n + " figure" + (n === 1 ? "" : "s") + "</span>" +
+        "<h2>" + esc(p.title) + "</h2>" +
+        '<p class="focus-meta">' + esc(p.authors.slice(0, 6).join(", ") + (p.authors.length > 6 || p.more_authors ? " et al." : "")) + " · " +
+        esc([p.venue || "arXiv", p.year].filter(Boolean).join(" · ")) + (p.citations ? " · " + p.citations + " citations" : "") + "</p>" +
+        (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + "</div>" +
+        '<div class="focus-actions">' + links.join("") + '<button class="btn" data-focus="bib">' + icon("quote") + "BibTeX</button></div>";
+      el.hidden = false;
+    } else if (state.author) {
+      var figs = F.filter(function (f) { return f.p.authors.indexOf(state.author) >= 0; }), papers = {};
+      figs.forEach(function (f) { papers[f.paper] = 1; });
+      el.innerHTML = '<div class="focus-main"><span class="focus-kind">Author</span><h2>' + esc(state.author) + "</h2>" +
+        '<p class="focus-meta">' + figs.length + " figures from " + Object.keys(papers).length + " papers in the gallery</p></div>";
+      el.hidden = false;
+    } else el.hidden = true;
+  }
+  byIdEl("focus").addEventListener("click", function (e) {
+    if (e.target.closest('[data-focus="bib"]') && state.paper) copy(bibtex(P[state.paper]), "BibTeX copied");
+  });
   function renderSavedBar() {
     var bar = byIdEl("saved-bar");
     bar.hidden = !state.saved && !state.ids.length;
@@ -1199,7 +1225,7 @@
     writeHash(!first);
   }
   var figStep = false;  // the open figure has its own history entry
-  function closeDetail() { if (detail.open) detail.close(); }
+  function closeDetail() { if (detail.open) { openFig = ""; detail.close(); } }
   function keywords(f) {  // clickable filters: other figure types, topics, methods, quantities, gases
     var chips = [];
     f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
@@ -1223,7 +1249,10 @@
   detail.addEventListener("close", function () {
     openFig = "";
     if (restoring) return;
-    if (figStep) { figStep = false; history.back(); } else writeHash(true);
+    // closed by the user: back to the entry before the figure; closed to go elsewhere: stay
+    var back = figStep && /(^|[#&])fig=/.test(location.hash);
+    figStep = false;
+    if (back) history.back(); else writeHash(true);
   });
   function nav(step) {
     var idx = list.indexOf(byId[openFig]);

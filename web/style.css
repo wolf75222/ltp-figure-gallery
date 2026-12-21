@@ -534,3 +534,17 @@ img.broken { display: none; }
 .card { transition: border-color .15s ease, box-shadow .2s ease, transform .2s cubic-bezier(.2, .7, .2, 1); }
 .card:hover { transform: translateY(-2px); }
 .prompt-row { margin-top: -2px; }
+
+/* paper or author in focus */
+.focus { display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; padding: 16px 18px; margin-bottom: 16px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); animation: rise .25s ease both; }
+.focus-main { min-width: 0; }
+.focus-kind { font: 500 10.5px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.focus h2 { margin: 4px 0 4px; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+.focus-meta { margin: 0; font-size: 13px; color: var(--muted); }
+.focus .d-abs p { max-width: 900px; }
+.focus-actions { display: flex; align-items: center; gap: 12px; flex: none; font-size: 13px; }
+.focus-actions a { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); text-decoration: none; }
+.focus-actions a:hover { color: var(--fg); }
+.focus-actions .i { width: 14px; height: 14px; }
+@media (max-width: 900px) { .focus { flex-direction: column; } }

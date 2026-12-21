@@ -12,6 +12,8 @@ Only legal access routes. A page that answers with a bot check or a paywall is s
 | `arxiv-pdf` | arXiv submissions without HTML | open |
 | `tdm` | Publisher text-and-data-mining links registered at Crossref | open, subscription network or token |
 
+Theses come from HAL, the French open archive, with their full text and licence, and with reports from university and lab repositories worldwide through OpenAlex. Their PDFs go through `open-access`; figures numbered by chapter (Figure 3.2) are kept apart.
+
 PDF figures are located from the page layout (caption, vector graphics, images), in one- and two-column layouts.
 
 arXiv is read at the pace it asks for: 15 s between requests on arxiv.org (robots.txt), 3 s on its API and OAI-PMH.
