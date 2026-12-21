@@ -1,0 +1,53 @@
+/* LTP Figures: motion and loading states. Everything here is switched off with prefers-reduced-motion. */
+
+/* controls */
+.btn, .icon-btn, .select, .chip, .seg button, .qbtn, .sbtn, .link, .opt, .pill, .menu-item, .cl-row {
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease, box-shadow .14s ease, transform .1s ease, opacity .14s ease; }
+.btn:active, .icon-btn:active, .chip:active, .seg button:active, .qbtn:active, .menu-item:active { transform: scale(.97); }
+
+/* dialogs fade and rise in, and back out */
+dialog { opacity: 0; transform: translateY(8px) scale(.985);
+  transition: opacity .2s ease, transform .22s cubic-bezier(.2, .7, .2, 1), overlay .22s allow-discrete, display .22s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(8px) scale(.985); } }
+dialog::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); transition: background .22s ease, backdrop-filter .22s ease, overlay .22s allow-discrete, display .22s allow-discrete; }
+dialog[open]::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
+@starting-style { dialog[open]::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); } }
+
+/* content enters */
+.card { animation: rise .34s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(min(var(--i, 0), 24) * 16ms); }
+.saved-bar:not([hidden]), .empty, .focus { animation: rise .28s ease both; }
+.oops { animation: rise .25s ease both; }
+.pill { animation: pop .18s ease both; }
+#grid:not([hidden]), #viz:not([hidden]), .d-body, .graph-side > * { animation: fade-in .22s ease; }
+.d-media img, .sh-media img, .cmp-pane { animation: fade-in .26s ease both; }
+.viz .pt { animation: fade-in .35s ease both; }
+.mo-cell { animation: mo-in .32s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d); }
+html.theming, html.theming * { transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease !important; }
+
+/* images load over a shimmer; a broken image says so */
+.thumb::before, .strip button::before, .mo-open::before, .skeleton-card { background: linear-gradient(100deg, transparent 30%, var(--hover) 50%, transparent 70%) var(--surface);
+  background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+.thumb::before, .strip button::before, .mo-open::before { content: ""; position: absolute; inset: 0; z-index: 0; transition: opacity .3s ease; }
+.thumb img, .strip img, .mo-open img { position: relative; z-index: 1; opacity: 0; transition: opacity .35s ease; }
+.strip img, .mo-open img { position: absolute; }
+.thumb img.ok, .strip img.ok, .mo-open img.ok { opacity: 1; }
+.thumb:has(img.ok)::before, .strip button:has(img.ok)::before, .mo-open:has(img.ok)::before { opacity: 0; animation: none; }
+img.broken { display: none; }
+.img-broken::before { animation: none !important; opacity: 1 !important; background: var(--surface) !important; }
+.img-broken::after { content: "Image unavailable"; position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 34px 8px 8px; text-align: center;
+  font-size: 12px; color: var(--subtle); background: no-repeat center calc(50% - 16px) / 22px 22px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='m3 3 18 18M9 10a2 2 0 0 1-2-2M21 16l-5-5-2 2'/%3E%3C/svg%3E"); }
+.d-media.img-broken { position: relative; min-height: 240px; }
+.img-source { display: none; }
+.d-media.img-broken .img-source { display: inline-block; position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); z-index: 2; font-size: 12.5px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mo-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
