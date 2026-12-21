@@ -29,7 +29,12 @@
     spark: '<path d="M11 3.5 12.8 8.7 18 10.5 12.8 12.3 11 17.5 9.2 12.3 4 10.5 9.2 8.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
-    shuffle: '<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 5-4M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>'
+    shuffle: '<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 5-4M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    cols: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/>',
+    rss: '<path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
+    scatter: '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="17" cy="12" r="1.6"/>',
+    graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 7.6l7.9-1.1M7.2 8.9l3.7 6.3M16.9 7.9l-3.8 7.2"/>'
   };
   function icon(name, fill) {
     return '<svg class="i' + (fill ? " fill" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + "</svg>";
@@ -171,7 +176,8 @@
 
   var F = D.figures;
   var byId = {}, byPaper = {};
-  F.forEach(function (f) {
+  F.forEach(function (f, i) {
+    f.i = i;
     var p = f.p = P[f.paper];
     f.hay = [f.label, plain(f.caption), p.title, p.authors.join(" "), p.venue, lab("plots", f.type), f.tags.join(" "),
       f.quantities.join(" "), f.compares.join(" "), p.topics.join(" "), p.methods.join(" "), p.gases.join(" "),
@@ -275,7 +281,8 @@
 
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
-    var s = { q: "", y0: "", y1: "", saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {} };
+    var s = { q: "", y0: "", y1: "", saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {},
+      view: "grid", vs: [], cl: -1, pr: {}, sem: false };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -293,6 +300,14 @@
     state.author = h.get("author") || "";
     state.sort = h.get("sort") || "relevance";
     state.ids = (h.get("ids") || "").split(",").filter(function (id) { return byId[id]; });
+    state.vs = (h.get("vs") || "").split(",").filter(function (id) { return byId[id]; }).slice(0, 4);
+    state.view = /^(grid|map|graph)$/.test(h.get("view")) ? h.get("view") : "grid";
+    state.cl = h.has("cl") ? +h.get("cl") : -1;
+    state.sem = h.get("sem") === "1";
+    Object.keys(T.params || {}).forEach(function (k) {
+      var r = (h.get(k) || "").split("_");
+      if (r.length === 2) state.pr[k] = [r[0] === "" ? 0 : +r[0], r[1] === "" ? Infinity : +r[1]];
+    });
     FACETS.forEach(function (fc) { state.f[fc.key] = (h.get(fc.key) || "").split(",").filter(Boolean); });
     return h.get("fig") || "";
   }
@@ -306,6 +321,14 @@
     if (state.paper) h.set("paper", state.paper);
     if (state.author) h.set("author", state.author);
     if (state.ids.length) h.set("ids", state.ids.join(","));
+    if (state.vs.length) h.set("vs", state.vs.join(","));
+    if (state.view !== "grid") h.set("view", state.view);
+    if (state.cl >= 0) h.set("cl", state.cl);
+    if (state.sem) h.set("sem", "1");
+    Object.keys(state.pr).forEach(function (k) {
+      var r = state.pr[k];
+      h.set(k, (r[0] || "") + "_" + (r[1] === Infinity ? "" : r[1]));
+    });
     if (state.sort !== "relevance") h.set("sort", state.sort);
     if (openFig) h.set("fig", openFig);
     var s = h.toString().replace(/%2C/g, ",");
@@ -330,6 +353,8 @@
     return out;
   }
   var terms = [];
+  var rank = null;  // {scores, min, info}: semantic, image or "more like this" ranking
+  function paramValues(f, k) { return (f.params && f.params[k]) || (f.p.params && f.p.params[k]) || null; }
   function passes(f, skip) {
     for (var k = 0; k < FACETS.length; k++) {
       var fc = FACETS[k], sel = state.f[fc.key];
@@ -344,6 +369,13 @@
     if (state.paper && f.paper !== state.paper) return false;
     if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
     if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
+    if (state.cl >= 0 && f.p.cl !== state.cl) return false;
+    for (var pk in state.pr) {
+      if (skip === "pr:" + pk) continue;
+      var rng = state.pr[pk], vals = paramValues(f, pk);
+      if (!vals || !vals.some(function (v) { return v >= rng[0] && v <= rng[1]; })) return false;
+    }
+    if (rank && rank.scores[f.i] < rank.min) return false;
     var hay = f.hay;
     for (var t = 0; t < query.must.length; t++) if (hay.indexOf(query.must[t]) < 0) return false;
     for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return false;
@@ -362,7 +394,7 @@
     return (h ^ (h >>> 15)) >>> 0;
   }
   function apply(keepScroll) {
-    query = parseQuery(state.q);
+    query = parseQuery(state.sem ? "" : state.q);
     terms = query.must;
     list = F.filter(function (f) { return passes(f, null); });
     // within a paper, results come before schematics and unclassified figures
@@ -378,7 +410,8 @@
     });
     var byPaperOrder = function (a, b) { return (paperRank[a.paper] - paperRank[b.paper]) || (a.num - b.num); };
     var sorts = {
-      relevance: function (a, b) { return (b._q - a._q) || (pos[a.id] - pos[b.id]) || byPaperOrder(a, b); },
+      relevance: rank ? function (a, b) { return rank.scores[b.i] - rank.scores[a.i]; }
+        : function (a, b) { return (b._q - a._q) || (pos[a.id] - pos[b.id]) || byPaperOrder(a, b); },
       newest: function (a, b) { return ((b.p.year || 0) - (a.p.year || 0)) || byPaperOrder(a, b); },
       cited: function (a, b) { return (b.p.citations - a.p.citations) || byPaperOrder(a, b); },
       paper: byPaperOrder,
@@ -389,13 +422,23 @@
     renderPills();
     renderSummary();
     renderSavedBar();
-    renderGrid();
+    renderTray();
+    renderView();
     writeHash();
     if (!keepScroll) window.scrollTo({ top: 0 });
   }
 
   // ------------------------------------------------------------------ sidebar
   var expanded = {};
+  var PARAM_DISPLAY = { pressure: [1, "Pa"], frequency: [1e6, "MHz"], voltage: [1, "V"], field: [1e-3, "mT"], power: [1, "W"] };
+  var UNIT = { mTorr: 0.133322, Torr: 133.322, Pa: 1, kPa: 1e3, mbar: 100, Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9,
+    V: 1, kV: 1e3, T: 1, mT: 1e-3, G: 1e-4, kG: 0.1, W: 1, kW: 1e3 };
+  function parseParam(text, k) {
+    var m = /^\s*([\d.]+(?:e-?\d+)?)\s*([A-Za-z]*)\s*$/.exec(text || "");
+    if (!m) return null;
+    var factor = m[2] ? UNIT[m[2]] : PARAM_DISPLAY[k][0];
+    return factor ? +m[1] * factor : null;
+  }
   var facetsEl = byIdEl("facets");
   function renderFacets() {
     var html = "";
@@ -421,6 +464,23 @@
       if (keys.length > 6) html += '<button class="link more">' + (expanded[fc.key] ? "Show less" : "Show all " + keys.length) + "</button>";
       html += "</section>";
     });
+    var pkeys = Object.keys(T.params || {});
+    var prows = pkeys.map(function (k) {
+      var n = 0, lo = Infinity, hi = 0;
+      F.forEach(function (f) {
+        var v = paramValues(f, k);
+        if (!v || !passes(f, "pr:" + k)) return;
+        n++; lo = Math.min(lo, v[0]); hi = Math.max(hi, v[v.length - 1]);
+      });
+      if (!n && !state.pr[k]) return "";
+      var d = PARAM_DISPLAY[k], r = state.pr[k] || [0, Infinity];
+      var val = function (x, inf) { return x === inf ? "" : +(x / d[0]).toPrecision(4); };
+      return '<div class="prow"><span class="plabel">' + esc(T.params[k].label) + '<span class="n">' + n + "</span></span>" +
+        '<div class="pin"><input class="input" data-pr="' + k + '" data-end="0" inputmode="decimal" placeholder="' + (n ? +(lo / d[0]).toPrecision(2) : "min") + '" value="' + val(r[0], 0) + '">' +
+        '<span>–</span><input class="input" data-pr="' + k + '" data-end="1" inputmode="decimal" placeholder="' + (n ? +(hi / d[0]).toPrecision(2) : "max") + '" value="' + val(r[1], Infinity) + '">' +
+        '<span class="unit">' + d[1] + "</span></div></div>";
+    }).join("");
+    if (prows) html += '<section class="facet"><h3>Parameters</h3>' + prows + '<p class="phelp">Units accepted: 10 mTorr, 13.56 MHz, 20 mT…</p></section>';
     var yo = function (sel) {
       var o = '<option value="">Any</option>';
       for (var y = maxYear; y >= minYear; y--) o += '<option' + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
@@ -433,6 +493,14 @@
   facetsEl.addEventListener("change", function (e) {
     var t = e.target;
     if (t.id === "y0" || t.id === "y1") { state[t.id] = t.value; apply(); return; }
+    if (t.hasAttribute("data-pr")) {
+      var k = t.getAttribute("data-pr"), inputs = facetsEl.querySelectorAll('[data-pr="' + k + '"]');
+      var lo = parseParam(inputs[0].value, k), hi = parseParam(inputs[1].value, k);
+      if (lo === null && hi === null) delete state.pr[k];
+      else state.pr[k] = [lo === null ? 0 : lo, hi === null ? Infinity : hi];
+      apply(true);
+      return;
+    }
     var key = t.closest(".facet").getAttribute("data-key"), sel = state.f[key];
     if (t.checked) sel.push(t.value); else sel.splice(sel.indexOf(t.value), 1);
     apply();
@@ -463,10 +531,21 @@
       return '<span class="pill"><span>' + (sub ? "<em>" + esc(sub) + "</em> " : "") + esc(text) +
         '</span><button data-kind="' + kind + '" data-value="' + esc(value) + '" aria-label="Remove">' + icon("x") + "</button></span>";
     };
-    if (state.q) pills.push(pill("q", "", "“" + state.q + "”", "Search"));
+    if (state.q && !state.sem) pills.push(pill("q", "", "“" + state.q + "”", "Search"));
     if (state.paper) pills.push(pill("paper", "", P[state.paper].title, "Paper"));
     if (state.ids.length) pills.push(pill("ids", "", state.ids.length + " figures", "Shared"));
     if (state.author) pills.push(pill("author", "", state.author, "Author"));
+    if (rank) pills.push('<span class="pill">' + (rank.info.thumb ? '<img src="' + esc(rank.info.thumb) + '" alt="">' : "") +
+      "<span><em>" + ({ meaning: "Meaning", image: "Image", like: "Similar" }[rank.info.mode] || "") + "</em> " +
+      esc(rank.info.label) + '</span><button data-kind="rank" aria-label="Remove">' + icon("x") + "</button></span>");
+    if (state.cl >= 0) {
+      var cluster = (D.meta.clusters || []).filter(function (c) { return c.id === state.cl; })[0];
+      pills.push(pill("cl", "", cluster ? cluster.label : "#" + state.cl, "Community"));
+    }
+    Object.keys(state.pr).forEach(function (k) {
+      var r = state.pr[k], f = L.fmtParam || function (v) { return v; };
+      pills.push(pill("pr", k, (r[0] ? f(r[0], k) : "…") + " – " + (r[1] !== Infinity ? f(r[1], k) : "…"), T.params[k].label));
+    });
     FACETS.forEach(function (fc) {
       state.f[fc.key].forEach(function (v) { pills.push(pill("facet:" + fc.key, v, fc.label(v), fc.title)); });
     });
@@ -482,6 +561,9 @@
     else if (kind === "paper") state.paper = "";
     else if (kind === "ids") state.ids = [];
     else if (kind === "author") state.author = "";
+    else if (kind === "rank") { if (rank && rank.info.sticky) state.q = ""; rank = null; }
+    else if (kind === "cl") state.cl = -1;
+    else if (kind === "pr") delete state.pr[v];
     else if (kind === "years") state.y0 = state.y1 = "";
     else if (kind === "saved") state.saved = false;
     else { var sel = state.f[kind.slice(6)]; sel.splice(sel.indexOf(v), 1); }
@@ -499,7 +581,27 @@
     apply();
     return true;
   }
-  function clearAll() { var keepSort = state.sort; state = blank(); state.sort = keepSort; apply(); }
+  function clearAll() {
+    var keep = { sort: state.sort, view: state.view, vs: state.vs, sem: state.sem };
+    state = blank();
+    for (var k in keep) state[k] = keep[k];
+    rank = null;
+    apply();
+  }
+  function showPaper(pid) {
+    var vs = state.vs;
+    state = blank();
+    state.vs = vs;
+    state.paper = pid;
+    state.sort = "paper";
+    rank = null;
+    closeDetail();
+    apply();
+  }
+  function fmtParam(v, k) {
+    var d = PARAM_DISPLAY[k] || [1, ""], x = v / d[0];
+    return (x >= 100 ? Math.round(x) : +x.toPrecision(x >= 1 ? 3 : 2)) + " " + d[1];
+  }
   byIdEl("clear").addEventListener("click", clearAll);
   byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
   byIdEl("sort").addEventListener("change", function (e) {
@@ -510,8 +612,26 @@
   var qTimer = 0;
   byIdEl("q").addEventListener("input", function (e) {
     clearTimeout(qTimer);
-    qTimer = setTimeout(function () { state.q = e.target.value.trim(); apply(); }, 120);
+    qTimer = setTimeout(function () {
+      state.q = e.target.value.trim();
+      if (state.sem && L.hooks.semantic) L.hooks.semantic(state.q); else apply();
+    }, state.sem ? 450 : 120);
   });
+  function renderSem() {
+    var b = byIdEl("sem");
+    b.classList.toggle("on", state.sem);
+    b.setAttribute("aria-pressed", String(state.sem));
+    byIdEl("q").placeholder = state.sem ? "Describe the figure you need, e.g. ion VDF compared with PIC near the sheath edge"
+      : 'Search: IVDF sheath  "moment model"  -schematic  author:boeuf  year:2020-2026';
+  }
+  byIdEl("sem").addEventListener("click", function () {
+    state.sem = !state.sem;
+    renderSem();
+    if (state.sem && state.q && L.hooks.semantic) L.hooks.semantic(state.q);
+    else { if (rank && rank.info.sticky) rank = null; apply(); }
+    byIdEl("q").focus();
+  });
+  byIdEl("img-search").addEventListener("click", function () { if (L.openImageSearch) L.openImageSearch(); });
   byIdEl("saved-toggle").addEventListener("click", function () { state.saved = !state.saved; apply(); });
 
   var density = store("ltp-density") || "m";
@@ -536,6 +656,35 @@
     document.documentElement.dataset.theme = t;
     store("ltp-theme", t);
     renderTheme();
+  });
+
+  // ------------------------------------------------------------------ comparison tray
+  function toggleCompare(id) {
+    var i = state.vs.indexOf(id);
+    if (i >= 0) state.vs.splice(i, 1);
+    else if (state.vs.length >= 4) { toast("Compare up to 4 figures"); return; }
+    else state.vs.push(id);
+    document.querySelectorAll('.card[data-id="' + CSS.escape(id) + '"] .cmpb').forEach(function (b) { b.classList.toggle("on", state.vs.indexOf(id) >= 0); });
+    renderTray();
+    writeHash();
+    if (detail.open && openFig === id) open(id);
+  }
+  function renderTray() {
+    var t = byIdEl("tray");
+    t.hidden = !state.vs.length;
+    if (t.hidden) return;
+    t.innerHTML = state.vs.map(function (id) {
+      return '<button class="tray-fig" data-tray="' + esc(id) + '" title="Remove ' + esc(byId[id].label) + '"><img src="' + esc(thumbOf(byId[id])) + '" alt=""></button>';
+    }).join("") + '<span class="tray-n">' + state.vs.length + "/4</span>" +
+      '<button class="btn primary" data-tray-go' + (state.vs.length < 2 ? " disabled" : "") + ">" + icon("cols") + "Compare</button>" +
+      '<button class="btn" data-tray-clear>Clear</button>';
+  }
+  byIdEl("tray").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tray],[data-tray-go],[data-tray-clear]");
+    if (!b) return;
+    if (b.hasAttribute("data-tray")) toggleCompare(b.getAttribute("data-tray"));
+    else if (b.hasAttribute("data-tray-go")) L.openCompare(state.vs.slice());
+    else { state.vs = []; apply(true); }
   });
 
   // ------------------------------------------------------------------ saved
@@ -627,12 +776,33 @@
     return '<article class="card" data-id="' + esc(f.id) + '" tabindex="0">' +
       '<div class="thumb">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(f.label) + '">' : '<span class="none">No image</span>') + "</div>" +
       '<div class="quick"><button class="qbtn" data-q="prompt" aria-label="Copy AI prompt" title="Copy AI prompt">' + icon("spark") + "</button>" +
+      '<button class="qbtn cmpb' + (state.vs.indexOf(f.id) >= 0 ? " on" : "") + '" data-q="compare" aria-label="Compare" title="Add to comparison">' + icon("cols") + "</button>" +
       '<button class="qbtn save' + (on ? " on" : "") + '" data-q="save" aria-label="Save" title="Save">' + icon("bookmark", on) + "</button></div>" +
       '<div class="card-body"><div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="cap">' + tex(f.caption) + "</p>" +
-      '<p class="by">' + (f.p.authors[0] ? '<button class="lnk" data-author="' + esc(f.p.authors[0]) + '" title="All figures by ' + esc(f.p.authors[0]) + '">' + esc(authorsShort(f.p)) + "</button> · " : "") +
-      (f.p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(f.p.venue) + '" title="All figures from ' + esc(f.p.venue) + '">' + esc(venue(f.p)) + "</button> · " : "") +
-      '<button class="lnk" data-year="' + esc(f.p.year) + '">' + esc(f.p.year) + "</button></p></div></article>";
+      '<p class="by">' + [f.p.authors[0] ? '<span class="lnk" role="link" data-author="' + esc(f.p.authors[0]) + '" title="All figures by ' + esc(f.p.authors[0]) + '">' + esc(authorsShort(f.p)) + "</span>" : "",
+        f.p.venue ? '<span class="lnk" role="link" data-filter="journal" data-value="' + esc(f.p.venue) + '" title="All figures from ' + esc(f.p.venue) + '">' + esc(venue(f.p)) + "</span>" : "",
+        f.p.year ? '<span class="lnk" role="link" data-year="' + esc(f.p.year) + '" title="All figures from ' + esc(f.p.year) + '">' + esc(f.p.year) + "</span>" : ""]
+        .filter(Boolean).join(" · ") + "</p></div></article>";
+  }
+  var views = {}, viz = byIdEl("viz");
+  function renderView() {
+    var v = views[state.view] && state.view !== "grid" ? views[state.view] : null;
+    grid.hidden = !!v;
+    viz.hidden = !v;
+    byIdEl("views").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === state.view); });
+    if (v) v(viz); else renderGrid();
+  }
+  byIdEl("views").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-view]");
+    if (b) { state.view = b.getAttribute("data-view"); apply(); }
+  });
+  function setRank(scores, info) {
+    if (!scores) { rank = null; apply(); return; }
+    var sorted = Array.from(scores).sort(function (a, b) { return b - a; });
+    rank = { scores: scores, info: info, min: Math.max(info.kind === "text" ? 0.2 : 0, sorted[Math.min(299, sorted.length - 1)]) };
+    state.sort = "relevance";
+    apply();
   }
   function renderGrid() {
     shown = 0;
@@ -660,7 +830,9 @@
     if (link && explore(link)) return;
     var q = e.target.closest("[data-q]");
     if (q) {
-      if (q.getAttribute("data-q") === "save") toggleSave(c.getAttribute("data-id"));
+      var kindQ = q.getAttribute("data-q");
+      if (kindQ === "save") toggleSave(c.getAttribute("data-id"));
+      else if (kindQ === "compare") toggleCompare(c.getAttribute("data-id"));
       else copyPrompt(byId[c.getAttribute("data-id")]);
       return;
     }
@@ -700,6 +872,13 @@
     }
     return out;
   }
+  function paperList(title, ids) {
+    if (!ids.length) return "";
+    return '<div class="plist"><span>' + title + "</span><ul>" + ids.slice(0, 12).map(function (pid) {
+      var q = P[pid];
+      return '<li><button class="lnk" data-paper="' + esc(pid) + '">' + esc(lastName(q.authors[0] || "") + " " + q.year + " · " + q.title) + "</button></li>";
+    }).join("") + (ids.length > 12 ? "<li class=\"muted\">+" + (ids.length - 12) + " more</li>" : "") + "</ul></div>";
+  }
   function strip(figs, current) {
     return '<div class="strip">' + figs.map(function (g) {
       return '<button data-open="' + esc(g.id) + '" class="' + (g.id === current ? "on" : "") + '" title="' + esc(g.label + " · " + g.p.title) + '">' +
@@ -719,7 +898,10 @@
     if (p.doi) links.push('<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + icon("ext") + "DOI</a>");
     if (p.arxiv) links.push('<a href="https://arxiv.org/abs/' + esc(p.arxiv) + '" target="_blank" rel="noopener">' + icon("ext") + "arXiv</a>");
     var siblings = byPaper[f.paper] || [];
-    var sim = similar(f);
+    var looks = (f.sim || []).map(function (i) { return F[i]; });
+    var related = (f.rel || []).map(function (i) { return F[i]; });
+    if (!looks.length && !related.length) related = similar(f);
+    var cites = (p.cites || []).filter(function (c) { return P[c]; }), citedBy = L.citedBy ? L.citedBy(f.paper) : [];
     detail.innerHTML =
       '<div class="d-media" id="d-media">' + imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(f.label) + '">'; }).join("") + "</div>" +
       '<div class="d-side">' +
@@ -751,15 +933,17 @@
       '<button class="btn" data-act="image"' + (localImage(f) ? "" : ' title="Hosted on arXiv: the prompt carries its URL"') + ">" + icon("image") + "Copy image</button>" +
       '<button class="btn' + (on ? " on" : "") + '" data-act="save">' + icon("bookmark", on) + (on ? "Saved" : "Save") + "</button>" +
       '<button class="btn" data-act="bib">' + icon("quote") + "BibTeX</button>" +
-      '<button class="btn" data-act="link">' + icon("link") + "Copy link</button>" +
-      '<button class="btn" data-act="cap">' + icon("copy") + "Caption</button>" +
+      '<button class="btn' + (state.vs.indexOf(id) >= 0 ? " on" : "") + '" data-act="compare">' + icon("cols") + "Compare</button>" +
+      '<button class="btn" data-act="link">' + icon("link") + "Link</button>" +
       '<button class="btn" data-act="download">' + icon("download") + "Download</button></div>" +
 
       (f.palette && f.palette.length ? '<div class="swatches">' + f.palette.map(function (c) {
         return '<button data-color="' + esc(c) + '" title="' + esc(c) + '" style="background:' + esc(c) + '"></button>';
       }).join("") + '<button class="link" data-act="palette">Copy palette</button></div>' : "") +
       (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper</h4>' + strip(siblings, id) + "</div>" : "") +
-      (sim.length ? '<div class="d-sec"><h4>Similar figures</h4>' + strip(sim, id) + "</div>" : "") +
+      (looks.length ? '<div class="d-sec"><h4>Looks similar<button class="link" data-like="image">Show all</button></h4>' + strip(looks.slice(0, 8), id) + "</div>" : "") +
+      (related.length ? '<div class="d-sec"><h4>Related<button class="link" data-like="text">Show all</button></h4>' + strip(related.slice(0, 8), id) + "</div>" : "") +
+      (cites.length || citedBy.length ? '<div class="d-sec"><h4>Citations in the gallery</h4>' + paperList("Cites", cites) + paperList("Cited by", citedBy) + "</div>" : "") +
       "</div></div>";
     if (!detail.open) detail.showModal();
     detail.querySelector(".d-side").scrollTop = 0;
@@ -790,6 +974,7 @@
     if (!f) return;
     if (name === "save") { toggleSave(f.id); open(f.id); }
     else if (name === "prompt") copyPrompt(f);
+    else if (name === "compare") toggleCompare(f.id);
     else if (name === "image") copyImage(f);
     else if (name === "download") downloadImage(f);
     else if (name === "bib") copy(bibtex(f.p), "BibTeX copied");
@@ -802,6 +987,8 @@
     var t = e.target;
     if (t === detail || t.closest("[data-close]")) { closeDetail(); return; }
     if (t.closest("#d-media")) { byIdEl("d-media").classList.toggle("zoom"); return; }
+    var like = t.closest("[data-like]");
+    if (like) { var lf = byId[openFig]; closeDetail(); L.rankLike(lf, like.getAttribute("data-like")); return; }
     var b = t.closest("[data-nav],[data-act],[data-open],[data-paper],[data-filter],[data-color],[data-author],[data-year]");
     if (!b) return;
     if (b.hasAttribute("data-nav")) nav(+b.getAttribute("data-nav"));
@@ -810,6 +997,26 @@
     else if (b.hasAttribute("data-color")) copy(b.getAttribute("data-color"), b.getAttribute("data-color") + " copied");
     else if (b.hasAttribute("data-paper")) { closeDetail(); state = blank(); state.paper = b.getAttribute("data-paper"); state.sort = "paper"; apply(); }
     else explore(b);
+  });
+
+  // ------------------------------------------------------------------ feeds
+  var feedsDlg = byIdEl("feeds-dialog");
+  byIdEl("subscribe").addEventListener("click", function () {
+    var feeds = D.meta.feeds || {}, rows = [["all", "All new figures"]];
+    state.f.topic.forEach(function (t) { rows.push(["topic:" + t, lab("topics", t)]); });
+    state.f.type.forEach(function (t) { rows.push(["type:" + t, lab("plots", t)]); });
+    var abs = function (path) { return new URL(path, location.href).href; };
+    feedsDlg.innerHTML = '<div class="help-head"><strong>Follow new figures</strong><button class="icon-btn" data-close aria-label="Close">×</button></div>' +
+      '<div class="feeds" tabindex="-1" autofocus>' + rows.filter(function (r) { return feeds[r[0]]; }).map(function (r) {
+        return '<div class="feed"><span>' + icon("rss") + esc(r[1]) + '</span><button class="link" data-feed="' + esc(abs(feeds[r[0]])) + '">Copy link</button>' +
+          '<a class="link" href="' + esc(feeds[r[0]]) + '" target="_blank" rel="noopener">Open</a></div>';
+      }).join("") + '<p class="muted">Atom feeds, updated with the gallery. Select a topic or a figure type to follow it alone. Paste the link in any feed reader (Zotero, Feedly, Thunderbird…).</p></div>';
+    feedsDlg.showModal();
+  });
+  feedsDlg.addEventListener("click", function (e) {
+    if (e.target === feedsDlg || e.target.closest("[data-close]")) { feedsDlg.close(); return; }
+    var b = e.target.closest("[data-feed]");
+    if (b) copy(b.getAttribute("data-feed"), "Feed link copied");
   });
 
   // ------------------------------------------------------------------ keyboard, mobile, help
@@ -824,7 +1031,8 @@
     if (detail.open) {
       var keys = { ArrowLeft: function () { nav(-1); }, ArrowRight: function () { nav(1); }, s: function () { act("save"); },
         b: function () { act("bib"); }, l: function () { act("link"); }, o: function () { act("open"); },
-        p: function () { act("prompt"); }, i: function () { act("image"); }, d: function () { act("download"); } };
+        p: function () { act("prompt"); }, i: function () { act("image"); }, d: function () { act("download"); },
+        c: function () { act("compare"); } };
       if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
       return;
     }
@@ -835,6 +1043,12 @@
   byIdEl("open-filters").addEventListener("click", function () { document.body.classList.add("filters-open"); });
   byIdEl("scrim").addEventListener("click", function () { document.body.classList.remove("filters-open"); });
   document.querySelector(".search-icon").innerHTML = icon("search");
+  byIdEl("sem").innerHTML = icon("spark");
+  byIdEl("img-search").innerHTML = icon("image");
+  byIdEl("subscribe").innerHTML = icon("rss");
+  [["grid", "grid"], ["map", "scatter"], ["graph", "graph"]].forEach(function (v) {
+    byIdEl("views").querySelector('[data-view="' + v[0] + '"]').innerHTML = icon(v[1]);
+  });
 
   // ------------------------------------------------------------------ start
   var m = D.meta;
@@ -844,9 +1058,20 @@
     "<span>Built " + esc(m.built.slice(0, 10)) + "</span>" +
     '<a href="data/gallery.json">gallery.json</a><a href="llms.txt">llms.txt</a>' +
     "<span>Figures belong to their authors and publishers. Cite the paper.</span>";
+  var L = window.LTP = {
+    D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
+    authorsShort: authorsShort, boardPrompt: boardPrompt, fmtParam: fmtParam, apply: apply, open: open,
+    showPaper: showPaper, setRank: setRank, toggleCompare: toggleCompare, hooks: {},
+    compareIds: function () { return state.vs.slice(); },
+    status: function (msg) { byIdEl("status").textContent = msg || ""; },
+    registerView: function (name, fn) { views[name] = fn; if (state.view === name) renderView(); }
+  };
+  Object.defineProperty(L, "state", { get: function () { return state; } });
+  Object.defineProperty(L, "list", { get: function () { return list; } });
   setDensity(density);
   renderTheme();
   var startFig = readHash();
+  renderSem();
   apply(true);
   if (startFig && byId[startFig]) open(startFig);
 })();

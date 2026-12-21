@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="alternate" type="application/json" href="data/gallery.json" title="Gallery data">
+<link rel="alternate" type="application/atom+xml" href="feeds/all.xml" title="New figures">
 <script>try { var t = localStorage.getItem("ltp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
@@ -21,6 +22,8 @@
   <label class="search">
     <span class="search-icon" aria-hidden="true"></span>
     <input id="q" type="search" placeholder='Search: IVDF sheath  "moment model"  -schematic  author:boeuf  year:2020-2026' autocomplete="off" spellcheck="false" aria-label="Search">
+    <button class="sbtn" id="sem" type="button" title="Search by meaning (semantic)" aria-label="Search by meaning" aria-pressed="false"></button>
+    <button class="sbtn" id="img-search" type="button" title="Search by image" aria-label="Search by image"></button>
     <kbd>/</kbd>
   </label>
   <div class="top-actions">
@@ -42,8 +45,13 @@
 
   <main class="main">
     <div class="toolbar">
-      <div class="summary" id="summary"></div>
+      <div class="summary"><span id="summary"></span><span class="status" id="status" aria-live="polite"></span></div>
       <div class="tools">
+        <div class="seg" id="views" role="group" aria-label="View">
+          <button data-view="grid" title="Grid" aria-label="Grid"></button>
+          <button data-view="map" title="Parameter map" aria-label="Parameter map"></button>
+          <button data-view="graph" title="Citation graph" aria-label="Citation graph"></button>
+        </div>
         <select id="sort" class="select" aria-label="Sort">
           <option value="relevance">Relevance</option>
           <option value="newest">Newest</option>
@@ -56,17 +64,21 @@
           <button data-d="m" aria-label="Medium cards">M</button>
           <button data-d="l" aria-label="Large cards">L</button>
         </div>
+        <button class="icon-btn" id="subscribe" title="Follow new figures (Atom feeds)" aria-label="Follow new figures"></button>
       </div>
     </div>
     <div class="pills" id="pills"></div>
     <div class="saved-bar" id="saved-bar" hidden></div>
     <div class="grid" id="grid"></div>
+    <div class="viz-root" id="viz" hidden></div>
     <div id="sentinel"></div>
     <footer class="foot" id="foot"></footer>
   </main>
 </div>
 
 <dialog class="detail" id="detail" aria-label="Figure"></dialog>
+<dialog class="help" id="feeds-dialog" aria-label="Feeds"></dialog>
+<div class="tray" id="tray" hidden></div>
 <dialog class="help" id="help-dialog" aria-label="Keyboard shortcuts">
   <div class="help-head"><strong>Keyboard shortcuts</strong><button class="icon-btn" data-close aria-label="Close">×</button></div>
   <dl>
@@ -79,13 +91,16 @@
     <dt><kbd>L</kbd></dt><dd>Copy link to figure</dd>
     <dt><kbd>O</kbd></dt><dd>Open in source</dd>
     <dt><kbd>D</kbd></dt><dd>Download image</dd>
+    <dt><kbd>C</kbd></dt><dd>Add to comparison</dd>
     <dt><kbd>Esc</kbd></dt><dd>Close</dd>
   </dl>
-  <p class="help-q">Search: <code>"exact phrase"</code> <code>-exclude</code> <code>author:name</code> <code>year:2018-2024</code> <code>type:vdf</code></p>
+  <p class="help-q">Search: <code>"exact phrase"</code> <code>-exclude</code> <code>author:name</code> <code>year:2018-2024</code> <code>type:vdf</code>. The ✦ button searches by meaning, the image button by picture.</p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data/gallery.js"></script>
 <script src="app.js"></script>
+<script src="views.js"></script>
+<script src="ml.js"></script>
 </body>
 </html>

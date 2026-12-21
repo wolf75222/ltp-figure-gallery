@@ -14,8 +14,8 @@ A pipeline collects figures and captions from papers matching your keywords, cla
 ## Quick start
 
 ```bash
-uv sync                # or: pip install -e .
-uv run ltpgal update   # discover → harvest → media → build
+uv sync --extra ml     # or: pip install -e ".[ml]"  (ml: embeddings for semantic and image search)
+uv run ltpgal update   # discover → harvest → media → embed → graph → build
 uv run ltpgal serve    # http://127.0.0.1:8000
 ```
 
@@ -24,17 +24,19 @@ The first run takes about 20 minutes for 400 papers. Every HTTP response is cach
 ## How it works
 
 ```
-gallery.toml ─▶ discover ─▶ harvest ─▶ media ─▶ build ─▶ site/
-                OpenAlex     figures     WebP      gallery.json
-                arXiv API    captions    colours   llms.txt
+gallery.toml ─▶ discover ─▶ harvest ─▶ media ─▶ embed ─▶ graph ─▶ build ─▶ site/
+                OpenAlex     figures     WebP      MiniLM    citations  gallery.json
+                arXiv API    captions    colours   CLIP      layout     feeds, llms.txt
 ```
 
 | Step | |
 |---|---|
 | `discover` | Searches OpenAlex and the arXiv API with your keywords, scores title and abstract, merges preprints with their journal versions, keeps the best papers. Earlier results are kept if a search fails. |
 | `harvest` | Tries each source in order until one returns figures with their captions. |
-| `media` | Makes thumbnails, crops figures out of PDFs, detects palette and colormap. |
-| `build` | Classifies figures (type, compared methods, quantities) and writes `site/`. |
+| `media` | Makes thumbnails, crops figures out of PDFs (arXiv figures from the arXiv PDF, one request per paper), detects palette and colormap. |
+| `embed` | Text vectors of captions (all-MiniLM-L6-v2) and image vectors of figures (CLIP ViT-B/32), stored in `data/embeddings.npz`. |
+| `graph` | Citations between gallery papers (OpenAlex, Crossref), stored in `data/citations.json`. |
+| `build` | Classifies figures, extracts physical parameters, computes neighbours, lays out the citation graph, writes `site/` and Atom feeds. |
 
 ## Sources
 
@@ -100,11 +102,25 @@ Every figure has a **Copy prompt** button (also on each card, or `P`). It copies
 - Saved figures: **Copy prompt** writes one comparison prompt for all of them.
 - Terminal: `ltpgal prompt <figure-id>`, or `ltpgal search IVDF --compare --prompt`.
 
+## Explore
+
+| | |
+|---|---|
+| **Search by meaning** (✦ in the search bar) | "ion VDF compared with PIC near the sheath edge" finds figures by what their caption says, not by exact words. Runs in the browser. |
+| **Search by image** | Drop, paste or pick your own figure: the closest figures in the gallery come first. The image never leaves your computer. |
+| **Similar and related** | Each figure shows the figures that look like it (image vectors) and those about the same thing (text vectors); "Show all" ranks the whole gallery. |
+| **Parameters** | Pressure, frequency, voltage, magnetic field and power are read from captions and abstracts. Filter by range (type `10 mTorr`, `13.56 MHz`, `20 mT`) or see the **map** of what the literature covers. |
+| **Citation graph** | Papers of the gallery linked by citations, grouped in communities. Click a paper to see what it cites and what cites it. |
+| **Compare** | Put 2 to 4 figures side by side with synchronised zoom (scroll) and pan (drag). |
+| **Follow** | Atom feeds of new figures, overall, per topic and per figure type. |
+
+The language model (23 MB) and the image model (90 MB) load on first use from a CDN, then stay in the browser cache. They need the site served over http (`ltpgal serve` or the live site).
+
 ## Use
 
 **Search.** Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Filters show live counts.
 
-**Figure view.** Caption rendered from TeX, links to the figure in the source, BibTeX, palette, related figures.
+**Figure view.** Caption rendered from TeX, clickable authors, journal, year and detected keywords, links to the figure in the source, BibTeX, palette, similar figures, citations inside the gallery.
 
 **Collections.** Save figures, export them as BibTeX, Markdown or JSON, or share them as a link that opens exactly that selection. **Shuffle** in the sort menu browses at random. Press `?` for shortcuts.
 
@@ -124,8 +140,10 @@ ltpgal search sheath --type profiles --json
 | `ltpgal discover [--max N] [--refresh]` | find papers |
 | `ltpgal harvest [--limit N] [--retry] [--reparse] [--only SOURCES]` | collect figures |
 | `ltpgal media [--force] [--public]` | thumbnails and colours |
+| `ltpgal embed [--public]` | text and image vectors (needs the `ml` extra) |
+| `ltpgal graph` | citations between gallery papers |
 | `ltpgal build [--public]` | write `site/` |
-| `ltpgal update` | all four steps |
+| `ltpgal update` | all the steps above |
 | `ltpgal import DIR... [--add]` | index your PDFs by DOI |
 | `ltpgal search QUERY [--type T] [--topic T] [--method M] [--compare] [--json] [--prompt]` | search |
 | `ltpgal prompt ID... [--template NAME]` | AI prompt for figures |
@@ -144,13 +162,13 @@ The [Pages workflow](.github/workflows/pages.yml) builds the public site on ever
 
 ```
 gallery.toml         domain profile
-ltpgal/              discover, harvest, media, build, search, cli
+ltpgal/              discover, harvest, media, embed, graph, params, feeds, build, search, cli
 ltpgal/sources/      arxiv, pdf, openaccess, library, tdm
-web/                 site template: index.html, app.js, style.css
-data/                papers.json, figures.json, curation.json
+web/                 site: index.html, style.css, app.js (core), views.js (map, graph, compare), ml.js (semantic and image search)
+data/                papers.json, figures.json, embeddings.npz, citations.json, curation.json
 tests/               python -m unittest
 ```
 
-Requires Python 3.11+, PyMuPDF, Pillow and NumPy.
+Requires Python 3.11+, PyMuPDF, Pillow and NumPy; the `ml` extra adds fastembed (ONNX Runtime) for `embed`.
 
 Inspired by [cns-paper-figure-gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery). Metadata from [OpenAlex](https://openalex.org) and [Crossref](https://www.crossref.org). MIT licence.

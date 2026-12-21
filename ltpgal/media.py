@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from . import store
 
 GAP = 8
-VERSION = 2          # bump to regenerate every thumbnail
+VERSION = 3          # bump to regenerate every thumbnail
 
 
 def _is_svg(url: str) -> bool:
@@ -124,9 +124,28 @@ def _pdf_bytes(ctx, url: str) -> bytes | None:
     return r.body if r.is_pdf else None
 
 
-def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
+def _arxiv_crops(ctx, arxiv_id: str):
+    """(pymupdf document, {printed figure number: (page, bbox)}) from the arXiv PDF, or (None, {})."""
+    import pymupdf
+    from .sources.pdf import extract
+    data = _pdf_bytes(ctx, "https://arxiv.org/pdf/" + arxiv_id)
+    if not data:
+        return None, {}
+    return pymupdf.open(stream=data, filetype="pdf"), {f["num"]: (f["page"], f["bbox"]) for f in extract(data)}
+
+
+def _crop(doc, page: int, bbox, dpi: int):
+    import pymupdf
+    from PIL import Image
+    pix = doc[page].get_pixmap(clip=pymupdf.Rect(bbox), dpi=dpi, alpha=False)
+    return Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+
+
+def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None:
     mcfg = ctx.cfg.get("media", {})
     fetch_remote = bool(mcfg.get("remote_images", False))
+    use_pdf = bool(mcfg.get("arxiv_pdf", True)) and arxiv_id
+    crops = None  # arXiv PDF figures, loaded on first need
     thumb_w, full_w = int(mcfg.get("thumb_width", 560)), int(mcfg.get("full_width", 1800))
     dpi, quality = int(mcfg.get("pdf_dpi", 200)), int(mcfg.get("quality", 80))
     out = ctx.paths.media
@@ -146,6 +165,13 @@ def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
                         r = ctx.http.get(url, "img") if fetch_remote else ctx.http.cached(url, "img")
                         if r is not None and r.ok:
                             panels.append(_rgb(_open(r.body)))
+                    if not panels and use_pdf:
+                        if crops is None:
+                            crop_doc, crops = _arxiv_crops(ctx, arxiv_id)
+                            doc = doc or crop_doc
+                        hit = crops.get(f.get("printed", f["num"]))
+                        if hit and doc is not None:
+                            panels = [_crop(doc, hit[0], hit[1], dpi)]
                     if not panels:
                         f["media"] = {"remote": True, "v": VERSION}
                         continue
@@ -159,10 +185,7 @@ def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
                             f["media"] = {"error": "pdf"}
                             continue
                         doc = pymupdf.open(stream=data, filetype="pdf")
-                    import pymupdf
-                    pix = doc[f["page"]].get_pixmap(clip=pymupdf.Rect(f["bbox"]), dpi=dpi, alpha=False)
-                    from PIL import Image
-                    im = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+                    im = _crop(doc, f["page"], f["bbox"], dpi)
                     full = _fit(im, full_w)
             except Exception as err:
                 f["media"] = {"error": type(err).__name__}
@@ -195,7 +218,8 @@ def run(ctx, *, limit: int = 0, force: bool = False, public: bool = False, worke
     """Thumbnails for the figures of current papers (only openly licensed papers when public)."""
     from .build import is_open
     db = store.load_figures(ctx.paths.figures)
-    current = {p["id"] for p in store.load_papers(ctx.paths.papers) if not public or is_open(p)}
+    arxiv = {p["id"]: p.get("arxiv", "") for p in store.load_papers(ctx.paths.papers) if not public or is_open(p)}
+    current = set(arxiv)
     luts = colormap_luts(ctx.cfg)
     groups: dict[str, list[dict]] = {}
     for f in db["figures"]:
@@ -207,7 +231,7 @@ def run(ctx, *, limit: int = 0, force: bool = False, public: bool = False, worke
 
     def work(pid: str) -> None:
         nonlocal done
-        _render_paper(ctx, groups[pid], luts)
+        _render_paper(ctx, groups[pid], luts, arxiv.get(pid, ""))
         done += 1
         if done % 10 == 0 or done == len(papers):
             log("  %d/%d papers" % (done, len(papers)))

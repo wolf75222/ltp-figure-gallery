@@ -60,6 +60,18 @@ def cmd_media(ctx, a):
     media.run(ctx, limit=a.limit, force=a.force, public=a.public, workers=a.workers, log=log)
 
 
+def cmd_embed(ctx, a):
+    from . import embed
+    step("embed")
+    embed.run(ctx, public=a.public, log=log)
+
+
+def cmd_graph(ctx, a):
+    from . import graph
+    step("graph")
+    graph.run(ctx, log=log)
+
+
 def cmd_build(ctx, a):
     from . import build
     step("build")
@@ -69,8 +81,11 @@ def cmd_build(ctx, a):
 def cmd_update(ctx, a):
     a.refresh = a.retry = a.reparse = a.force = False
     a.only, a.max, a.limit = "", 0, 0
-    for cmd in (cmd_discover, cmd_harvest, cmd_media, cmd_build):
-        cmd(ctx, a)
+    for cmd in (cmd_discover, cmd_harvest, cmd_media, cmd_embed, cmd_graph, cmd_build):
+        try:
+            cmd(ctx, a)
+        except SystemExit as err:  # optional steps (embeddings without the ml extra) are skipped
+            log("  skipped: %s" % err)
 
 
 def cmd_import(ctx, a):
@@ -154,9 +169,12 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="redo existing thumbnails")
     p.add_argument("--public", action="store_true", help="only papers under an open licence")
     p.add_argument("--workers", type=int, default=4)
+    p = add("embed", cmd_embed, "compute text and image vectors (needs: uv sync --extra ml)")
+    p.add_argument("--public", action="store_true", help="only papers under an open licence")
+    add("graph", cmd_graph, "fetch citations between gallery papers")
     p = add("build", cmd_build, "write the static site to site/")
     p.add_argument("--public", action="store_true", help="only papers under an open licence")
-    p = add("update", cmd_update, "discover, harvest, media and build")
+    p = add("update", cmd_update, "discover, harvest, media, embed, graph and build")
     p.add_argument("--public", action="store_true")
     p.add_argument("--workers", type=int, default=6)
     p = add("import", cmd_import, "index PDFs you own (e.g. Zotero storage) by DOI")

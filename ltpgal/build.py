@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import json
 import shutil
+from collections import Counter
 
-from . import classify, store
+from . import classify, embed, feeds, graph, params, store
 
 OPEN_LICENSES = ("cc", "public-domain", "pd")
 FIGURE_KEYS = ("id", "paper", "num", "label", "caption", "source", "anchor")
@@ -20,7 +21,8 @@ def _taxonomy(cfg: dict) -> dict:
     plots["other"] = {"label": "Other"}
     return {"plots": plots, "topics": pick(cfg["topics"]), "methods": pick(cfg["methods"]),
             "gases": pick(cfg["gases"]), "tags": pick(cfg.get("tags", {})),
-            "quantities": pick(cfg.get("quantities", {})), "colormaps": sorted(cfg.get("colormaps", {}))}
+            "quantities": pick(cfg.get("quantities", {})), "colormaps": sorted(cfg.get("colormaps", {})),
+            "params": {k: {"label": v[0], "unit": v[1]} for k, v in params.NAMES.items()}}
 
 
 def gallery(ctx, public: bool = False) -> dict:
@@ -47,6 +49,10 @@ def gallery(ctx, public: bool = False) -> dict:
         rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap") if media.get(k)})
         if f.get("images"):
             rec["images"] = f["images"]
+        rec["added"] = (db["papers"].get(p["id"], {}).get("at") or "")[:10]
+        found = params.extract(f["caption"])
+        if found:
+            rec["params"] = found
         rec.update({k: v for k, v in cur_fig.get(f["id"], {}).items() if k in ("type", "note", "pick")})
         figures.append(rec)
         used.add(p["id"])
@@ -58,6 +64,10 @@ def gallery(ctx, public: bool = False) -> dict:
                                               "citations", "score", "license")}
         out_papers[pid]["more_authors"] = p.get("more_authors", False)
         out_papers[pid].update(classify.paper(cfg, p["title"], p.get("abstract", "")))
+        found = params.merge(params.extract(p["title"] + ". " + p.get("abstract", "")),
+                             *(f.get("params", {}) for f in figures if f["paper"] == pid))
+        if found:
+            out_papers[pid]["params"] = found
 
     return {
         "meta": {"title": cfg["project"]["title"], "description": cfg["project"]["description"],
@@ -105,6 +115,66 @@ def llms_txt(cfg: dict, data: dict) -> str:
     ])
 
 
+def add_vectors(ctx, data: dict, log=print) -> None:
+    """Nearest neighbours per figure (image: "sim", text: "rel") and int8 vectors for in-browser search."""
+    path = ctx.paths.data / "embeddings.npz"
+    if not path.exists():
+        return
+    import numpy as np
+    e = embed.load(path)
+    index = {fid: i for i, fid in enumerate(e["ids"])}
+    figs = data["figures"]
+    rows = [index.get(f["id"]) for f in figs]
+    groups = [f["paper"] for f in figs]
+    meta = {}
+    for kind in ("text", "image"):
+        v = np.full((len(figs), embed.DIMS[kind]), np.nan, np.float16)
+        for i, j in enumerate(rows):
+            if j is not None:
+                v[i] = e[kind][j]
+        have = int((~np.isnan(v[:, 0])).sum())
+        if not have:
+            continue
+        key = "sim" if kind == "image" else "rel"
+        for f, nb in zip(figs, embed.neighbours(v, groups)):
+            if nb:
+                f[key] = nb
+        (ctx.paths.site / "data" / (kind + ".i8")).write_bytes(embed.quantise(v))
+        meta[kind] = {"file": "data/%s.i8" % kind, "dim": embed.DIMS[kind], "model": embed.BROWSER_MODELS[kind],
+                      "count": have}
+    data["meta"]["vectors"] = meta
+    log("  vectors: " + ", ".join("%s %d" % (k, m["count"]) for k, m in meta.items()))
+
+
+def add_graph(ctx, data: dict, log=print) -> None:
+    """Citations inside the gallery, a layout of the connected papers and their communities."""
+    cites = store.read(ctx.paths.data / "citations.json", {}).get("cites", {})
+    papers = data["papers"]
+    for pid, p in papers.items():
+        p["cites"] = [c for c in cites.get(pid, []) if c in papers and c != pid]
+    linked = sorted({pid for pid, p in papers.items() if p["cites"]} | {c for p in papers.values() for c in p["cites"]})
+    if not linked:
+        return
+    pos = {pid: i for i, pid in enumerate(linked)}
+    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"]]
+    xy = graph.layout(len(linked), edges)
+    groups = graph.communities(len(linked), edges)
+    for pid, (x, y), g in zip(linked, xy, groups):
+        papers[pid]["xy"] = [round(float(x), 4), round(float(y), 4)]
+        if g >= 0:
+            papers[pid]["cl"] = g
+    labels = data["taxonomy"]["topics"]
+    clusters = []
+    for g in sorted(set(groups) - {-1}):
+        members = [pid for pid, gg in zip(linked, groups) if gg == g]
+        if len(members) < 3:
+            continue
+        top = Counter(t for pid in members for t in papers[pid]["topics"]).most_common(2)
+        clusters.append({"id": g, "n": len(members), "label": " · ".join(labels[t]["label"] for t, _ in top)})
+    data["meta"]["clusters"] = sorted(clusters, key=lambda c: -c["n"])
+    log("  graph: %d linked papers, %d links, %d communities" % (len(linked), len(edges), len(clusters)))
+
+
 def run(ctx, *, public: bool = False, log=print) -> dict:
     site = ctx.paths.site
     site.mkdir(parents=True, exist_ok=True)
@@ -112,6 +182,11 @@ def run(ctx, *, public: bool = False, log=print) -> dict:
         if item.is_file():
             shutil.copy2(item, site / item.name)
     data = gallery(ctx, public)
+    (site / "data").mkdir(parents=True, exist_ok=True)
+    add_vectors(ctx, data, log)
+    add_graph(ctx, data, log)
+    base = ctx.cfg["project"].get("url", "") if public else ""
+    data["meta"]["feeds"] = feeds.write(site, data, base)
     store.write(site / "data" / "gallery.json", data, compact=True)
     (site / "data" / "gallery.js").write_text(
         "window.GALLERY=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

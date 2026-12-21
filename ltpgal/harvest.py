@@ -20,6 +20,8 @@ def _records(paper: dict, found: Found) -> list[dict]:
                "caption": f["caption"][:2000], "source": found.source, "anchor": f.get("anchor", "")}
         if "images" in f:
             rec["images"] = f["images"]
+            if "printed" in f:
+                rec["printed"] = f["printed"]
         else:
             rec.update(pdf=f["pdf"], page=f["page"], bbox=f["bbox"])
         out.append(rec)

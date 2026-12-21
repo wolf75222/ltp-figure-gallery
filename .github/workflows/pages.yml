@@ -37,7 +37,7 @@ jobs:
           key: ltpgal-${{ github.run_id }}
           restore-keys: ltpgal-
 
-      - run: uv sync --frozen
+      - run: uv sync --frozen --extra ml
 
       - name: Look for new papers and figures
         if: github.event_name == 'schedule' || inputs.update
@@ -46,13 +46,16 @@ jobs:
         run: |
           uv run ltpgal discover
           uv run ltpgal harvest
+          uv run ltpgal media --public
+          uv run ltpgal embed --public
+          uv run ltpgal graph
 
       - name: Commit updated data
         if: github.event_name == 'schedule' || inputs.update
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/papers.json data/figures.json
+          git add data/papers.json data/figures.json data/embeddings.npz data/citations.json
           git diff --cached --quiet || { git commit -m "Update papers and figures" && git push; }
 
       - name: Build the public site (open licences only)
