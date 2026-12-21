@@ -566,3 +566,14 @@ img.broken { display: none; }
 a.lic:hover { color: var(--fg); }
 .lic[data-tip]:hover::after { left: 0; transform: none; white-space: normal; width: max-content; max-width: 260px; }
 .card:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+/* filter groups */
+.fgroup { padding: 12px 0 6px; border-top: 1px solid var(--border); }
+.fgroup h3 { margin: 0; }
+.fgroup .fh { font-size: 12.5px; font-weight: 600; color: var(--fg); padding-bottom: 4px; }
+.fgroup.folded .fbody { grid-template-rows: 0fr; }
+.fgroup.folded .chev { transform: rotate(-45deg); }
+.fgroup.folded { padding-bottom: 8px; }
+.fgroup .facet, .fgroup .facet-plain { padding: 4px 0 8px; border-top: 0; }
+.fgroup h4 { margin: 6px 0 4px; font-size: 11.5px; font-weight: 500; color: var(--subtle); }
+.fgroup .facet .more { margin-top: 2px; }

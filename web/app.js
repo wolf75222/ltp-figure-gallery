@@ -314,10 +314,9 @@
   var BUILT = Date.parse(D.meta.built) || Date.now();
   var OPEN_LICENCE = /^(cc|public|pd)/i;
   var FACETS = [
-    { key: "type", title: "Figure type", get: function (f) { return [f.type]; }, label: function (v) { return lab("plots", v); } },
+    { key: "type", title: "Type", get: function (f) { return [f.type]; }, label: function (v) { return lab("plots", v); } },
     { key: "topic", title: "Topic", get: function (f) { return f.p.topics; }, label: function (v) { return lab("topics", v); } },
     { key: "method", title: "Method", get: function (f) { return f.p.methods; }, label: function (v) { return lab("methods", v); } },
-    { key: "cmp", title: "Compares", get: function (f) { return f.compares.length > 1 ? f.compares : []; }, label: function (v) { return lab("methods", v); } },
     { key: "qty", title: "Quantity", get: function (f) { return f.quantities; }, label: function (v) { return lab("quantities", v); } },
     { key: "gas", title: "Gas", get: function (f) { return f.p.gases; }, label: function (v) { return lab("gases", v); }, folded: true },
     { key: "cl", title: "Community", get: function (f) { return CLUSTER[f.p.cl] ? [String(f.p.cl)] : []; },
@@ -326,11 +325,8 @@
     { key: "cycle", title: "Colour cycle", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; }, folded: true },
     { key: "cites", title: "Citations", get: function (f) { var c = f.p.citations || 0; return [c >= 200 ? "a" : c >= 50 ? "b" : c >= 10 ? "c" : "d"]; },
       label: function (v) { return { a: "200 or more", b: "50 to 199", c: "10 to 49", d: "Fewer than 10" }[v]; }, order: true, folded: true },
-    { key: "added", title: "Added", get: function (f) { return [f.added && (BUILT - Date.parse(f.added)) < 31 * 864e5 ? "new" : "old"]; },
-      label: function (v) { return v === "new" ? "Last 30 days" : "Earlier"; }, order: true, folded: true },
     { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; }, folded: true },
     { key: "venue", title: "Publication", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; }, folded: true },
-    { key: "source", title: "Source", get: function (f) { return [f.source]; }, label: function (v) { return SOURCE[v] || v; }, folded: true },
     { key: "lic", title: "Licence", get: function (f) { return [OPEN_LICENCE.test(f.p.license || "") ? "open" : "other"]; },
       label: function (v) { return v === "open" ? "Open (Creative Commons, public domain)" : "Publisher or arXiv licence"; }, folded: true }
   ];
@@ -544,37 +540,41 @@
   var facetsEl = byIdEl("facets");
   function section(key, title, body, nsel, foldedByDefault) {
     var shut = nsel ? false : folded[key] !== undefined ? folded[key] : foldedByDefault;
-    return '<section class="facet' + (shut ? " folded" : "") + '" data-key="' + key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' + title +
+    return '<section class="fgroup' + (shut ? " folded" : "") + '" data-group="' + key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' + title +
       (nsel ? '<span class="fsel">' + nsel + "</span>" : "") + '<i class="chev"></i></button></h3><div class="fbody"><div>' + body + "</div></div></section>";
   }
-  function renderFacets() {
-    var html = "";
-    FACETS.forEach(function (fc) {
-      var counts = {};
-      F.forEach(function (f) {
-        if (!passes(f, fc.key)) return;
-        fc.get(f).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
-      });
-      var sel = state.f[fc.key];
-      sel.forEach(function (v) { if (!counts[v]) counts[v] = 0; });
-      var keys = Object.keys(counts).sort(fc.order ? undefined : function (a, b) {
-        return (sel.indexOf(b) >= 0) - (sel.indexOf(a) >= 0) || counts[b] - counts[a] || fc.label(a).localeCompare(fc.label(b));
-      });
-      if (!keys.length) return;
-      var limit = expanded[fc.key] ? keys.length : 6;
-      var shut = sel.length ? false : folded[fc.key] !== undefined ? folded[fc.key] : !!fc.folded;
-      html += '<section class="facet' + (shut ? " folded" : "") + '" data-key="' + fc.key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' +
-        fc.title + (sel.length ? '<span class="fsel">' + sel.length + "</span>" : "") + '<i class="chev"></i></button></h3><div class="fbody"><div><ul>';
-      keys.slice(0, limit).forEach(function (v) {
-        html += '<li><label class="opt"><input type="checkbox" value="' + esc(v) + '"' + (sel.indexOf(v) >= 0 ? " checked" : "") +
-          '><span class="name">' + esc(fc.label(v)) + '</span><span class="n">' + counts[v] + "</span></label></li>";
-      });
-      html += "</ul>";
-      if (keys.length > 6) html += '<button class="link more">' + (expanded[fc.key] ? "Show less" : "Show all " + keys.length) + "</button>";
-      html += "</div></div></section>";
+  // Filters grouped in a few sections; the two most used are open
+  var GROUPS = [
+    ["figure", "Figure", ["type", "qty"], false],
+    ["physics", "Physics", ["topic", "method", "gas"], false],
+    ["conditions", "Conditions", ["params", "year"], true],
+    ["paper", "Paper", ["venue", "journal", "cites", "lic"], true],
+    ["style", "Style", ["cmap", "cycle"], true]
+  ];
+  function facetBlock(fc) {
+    var counts = {};
+    F.forEach(function (f) {
+      if (!passes(f, fc.key)) return;
+      fc.get(f).forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
     });
-    var pkeys = Object.keys(T.params || {});
-    var prows = pkeys.map(function (k) {
+    var sel = state.f[fc.key];
+    sel.forEach(function (v) { if (!counts[v]) counts[v] = 0; });
+    var keys = Object.keys(counts).sort(fc.order ? undefined : function (a, b) {
+      return (sel.indexOf(b) >= 0) - (sel.indexOf(a) >= 0) || counts[b] - counts[a] || fc.label(a).localeCompare(fc.label(b));
+    });
+    if (!keys.length) return "";
+    var limit = expanded[fc.key] ? keys.length : 5;
+    var html = '<div class="facet" data-key="' + fc.key + '"><h4>' + fc.title + "</h4><ul>";
+    keys.slice(0, limit).forEach(function (v) {
+      html += '<li><label class="opt"><input type="checkbox" value="' + esc(v) + '"' + (sel.indexOf(v) >= 0 ? " checked" : "") +
+        '><span class="name">' + esc(fc.label(v)) + '</span><span class="n">' + counts[v] + "</span></label></li>";
+    });
+    html += "</ul>";
+    if (keys.length > 5) html += '<button class="link more">' + (expanded[fc.key] ? "Show less" : "Show all " + keys.length) + "</button>";
+    return html + "</div>";
+  }
+  function paramsBlock() {
+    var prows = Object.keys(T.params || {}).map(function (k) {
       var n = 0, lo = Infinity, hi = 0;
       F.forEach(function (f) {
         var v = paramValues(f, k);
@@ -589,15 +589,28 @@
         '<span>–</span><input class="input" data-pr="' + k + '" data-end="1" inputmode="decimal" placeholder="' + (n ? +(hi / d[0]).toPrecision(2) : "max") + '" value="' + val(r[1], Infinity) + '">' +
         '<span class="unit">' + d[1] + "</span></div></div>";
     }).join("");
-    if (prows) html += section("params", "Parameters", prows, Object.keys(state.pr).length, true);
+    return prows ? '<div class="facet-plain"><h4>Parameters</h4>' + prows + "</div>" : "";
+  }
+  function yearBlock() {
     var yo = function (sel) {
       var o = '<option value="">Any</option>';
-      for (var y = maxYear; y >= minYear; y--) o += '<option' + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
+      for (var y = maxYear; y >= minYear; y--) o += "<option" + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
       return o;
     };
-    html += section("year", "Year", '<div class="years"><select class="select" id="y0" aria-label="From year">' + yo(state.y0) +
-      '</select><span>to</span><select class="select" id="y1" aria-label="To year">' + yo(state.y1) + "</select></div>", state.y0 || state.y1 ? 1 : 0, false);
-    facetsEl.innerHTML = html;
+    return '<div class="facet-plain"><h4>Year</h4><div class="years"><select class="select" id="y0" aria-label="From year">' + yo(state.y0) +
+      '</select><span>to</span><select class="select" id="y1" aria-label="To year">' + yo(state.y1) + "</select></div></div>";
+  }
+  function renderFacets() {
+    facetsEl.innerHTML = GROUPS.map(function (g) {
+      var nsel = 0, body = g[2].map(function (key) {
+        if (key === "params") { nsel += Object.keys(state.pr).length; return paramsBlock(); }
+        if (key === "year") { nsel += state.y0 || state.y1 ? 1 : 0; return yearBlock(); }
+        if (!FACET[key]) return "";
+        nsel += state.f[key].length;
+        return facetBlock(FACET[key]);
+      }).join("");
+      return body ? section(g[0], g[1], body, nsel, g[3]) : "";
+    }).join("");
   }
   facetsEl.addEventListener("change", function (e) {
     var t = e.target;
@@ -618,8 +631,8 @@
   facetsEl.addEventListener("click", function (e) {
     var h = e.target.closest(".fh");
     if (h) {
-      var sec = h.closest(".facet"), shut = !sec.classList.contains("folded");
-      folded[sec.getAttribute("data-key")] = shut;
+      var sec = h.closest(".fgroup"), shut = !sec.classList.contains("folded");
+      folded[sec.getAttribute("data-group")] = shut;
       sec.classList.toggle("folded", shut);
       h.setAttribute("aria-expanded", String(!shut));
       return;
