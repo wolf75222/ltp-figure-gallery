@@ -5,7 +5,7 @@ import json
 import shutil
 from collections import Counter
 
-from . import classify, colours, embed, feeds, graph, params, store
+from . import agents, classify, colours, embed, feeds, graph, params, store
 
 OPEN_LICENSES = ("cc", "public-domain", "pd")
 FIGURE_KEYS = ("id", "paper", "num", "label", "caption", "source", "anchor")
@@ -98,6 +98,9 @@ def llms_txt(cfg: dict, data: dict) -> str:
         "- figure: id, paper, label, caption (TeX kept), type, tags, compares, quantities, thumb, full, images, anchor",
         "- paper: title, authors, year, venue, doi, arxiv, citations, abstract, topics, methods, gases, license",
         "- anchor links to the figure in the source (arXiv HTML anchor or PDF page)",
+        "- agent.md: how a coding agent should use this gallery when it makes a figure",
+        "- data/types.json and data/types/<type>.json: compact figure records by figure type",
+        "- data/styles.json: colormaps and colour cycles most used in the field, per figure type",
         "",
         "## Values",
         "",
@@ -207,6 +210,7 @@ def run(ctx, *, public: bool = False, log=print) -> dict:
     add_graph(ctx, data, log)
     base = ctx.cfg["project"].get("url", "") if public else ""
     data["meta"]["feeds"] = feeds.write(site, data, base)
+    agents.write(site, data, base.rstrip("/") + "/" if base else "")
     store.write(site / "data" / "gallery.json", data, compact=True)
     (site / "data" / "gallery.js").write_text(
         "window.GALLERY=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

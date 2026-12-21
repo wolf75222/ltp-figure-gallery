@@ -391,22 +391,10 @@
     if (restoring || s === location.hash.replace(/^#/, "")) return;
     // each change is a step of the browser history (Back undoes it), except while typing a query
     var url = s ? "#" + s : location.pathname + location.search;
-    if (replace) history.replaceState({ i: histAt }, "", url);
-    else { histAt++; histEnd = histAt; history.pushState({ i: histAt }, "", url); }
-    renderNav();
+    if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
   }
-  // position in the history entries made here, for the back and forward buttons
-  var histAt = (history.state && history.state.i) || 0, histEnd = histAt;
-  function renderNav() {
-    byIdEl("nav-back").disabled = histAt <= 0;
-    byIdEl("nav-fwd").disabled = histAt >= histEnd;
-  }
-  byIdEl("nav-back").addEventListener("click", function () { history.back(); });
-  byIdEl("nav-fwd").addEventListener("click", function () { history.forward(); });
   var restoring = false;  // true while the state is read back from the history
-  window.addEventListener("popstate", function (e) {
-    histAt = (e.state && e.state.i) || 0;
-    renderNav();
+  window.addEventListener("popstate", function () {
     restoring = true;
     try {
       var fig = readHash();
@@ -868,6 +856,7 @@
       '<div class="menu-row"><span>Theme</span><div class="seg">' + ["light", "dark", "auto"].map(function (t) {
       return '<button data-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
     }).join("") + "</div></div>" +
+      '<button class="menu-item" data-m="agent">' + icon("spark") + "Prompt for your coding agent</button>" +
       '<button class="menu-item" data-m="help">' + icon("keyboard") + "Keyboard shortcuts<kbd>?</kbd></button>" +
       '<button class="menu-item" data-m="feeds">' + icon("rss") + "Follow new figures</button>" +
       '<a class="menu-item" href="data/gallery.json" target="_blank" rel="noopener">' + icon("download") + "Data (JSON)</a>" +
@@ -904,17 +893,19 @@
     var m = e.target.closest("[data-m]");
     if (!m) return;
     toggleMenu(false);
-    if (m.getAttribute("data-m") === "help") help.showModal(); else openFeeds();
+    var what = m.getAttribute("data-m");
+    if (what === "help") help.showModal(); else if (what === "agent") openAgent(); else openFeeds();
   });
 
   // filters panel: hidden or shown on wide screens, a drawer on narrow ones
   function toggleFilters() {
     if (matchMedia("(max-width: 900px)").matches) { document.body.classList.toggle("filters-open"); return; }
     var hidden = document.body.classList.toggle("filters-hidden");
-    store("ltp-filters", hidden ? "hidden" : "");
+    store("ltp-filters", hidden ? "hidden" : "shown");
   }
   byIdEl("toggle-filters").addEventListener("click", toggleFilters);
-  if (store("ltp-filters") === "hidden") document.body.classList.add("filters-hidden");
+  // the filters panel starts hidden; once opened, it stays open on later visits
+  if (store("ltp-filters") !== "shown") document.body.classList.add("filters-hidden");
 
   // ------------------------------------------------------------------ saved
   function toggleSave(id) {
@@ -1534,6 +1525,34 @@
   });
   shuf.addEventListener("change", function (e) { if (e.target.id === "mosaic") setMosaic(+e.target.value); });
 
+  // ------------------------------------------------------------------ coding agents
+  // One line to give to an agent (Claude Code, Codex, Cursor...): it then reads agent.md, which
+  // explains how to find similar figures and the field's colour conventions, and keeps the house style.
+  var agentDlg = byIdEl("agent-dialog");
+  function siteUrl() {
+    if (D.meta.public && D.meta.url) return D.meta.url.replace(/\/?$/, "/");
+    return location.href.split("#")[0].replace(/[^/]*$/, "");
+  }
+  function agentPrompt() {
+    return "Before you make or restyle a scientific figure, read " + siteUrl() + "agent.md and follow it: " +
+      "look at how " + (D.meta.description || "the field").replace(/^Reference figures from /i, "").replace(/ research$/i, "") +
+      " papers draw that kind of figure and which colours they use, then fit what you learn to this project's style.";
+  }
+  function openAgent() {
+    agentDlg.innerHTML = '<div class="help-head"><strong>Prompt for your coding agent</strong><button class="icon-btn" data-close aria-label="Close">' + icon("x") + "</button></div>" +
+      '<div class="agent-body"><p class="muted">Give this line to Claude Code, Codex or Cursor. When it makes a figure, it finds similar figures here, ' +
+      "reads the colour conventions of the field, and fits them to your project's style.</p>" +
+      '<p class="agent-prompt">' + esc(agentPrompt()) + "</p>" +
+      '<div class="agent-actions"><button class="btn primary" data-agent="copy" autofocus>' + icon("copy") + "Copy</button>" +
+      '<a class="btn" href="agent.md" target="_blank" rel="noopener">' + icon("ext") + "Instructions</a>" +
+      '<a class="btn" href="data/styles.json" target="_blank" rel="noopener">' + icon("palette") + "Conventions</a></div></div>";
+    agentDlg.showModal();
+  }
+  agentDlg.addEventListener("click", function (e) {
+    if (e.target === agentDlg || e.target.closest("[data-close]")) { agentDlg.close(); return; }
+    if (e.target.closest('[data-agent="copy"]')) copy(agentPrompt(), "Prompt copied");
+  });
+
   // ------------------------------------------------------------------ feeds
   var feedsDlg = byIdEl("feeds-dialog");
   function openFeeds() {
@@ -1581,8 +1600,6 @@
     else if (e.key === "r") startShuffle();
   });
   byIdEl("toggle-filters").innerHTML = icon("sidebar");
-  byIdEl("nav-back").innerHTML = icon("left");
-  byIdEl("nav-fwd").innerHTML = icon("right");
   menuBtn.innerHTML = icon("dots");
   byIdEl("scrim").addEventListener("click", function () { document.body.classList.remove("filters-open"); });
   document.querySelector(".search-icon").innerHTML = icon("search");

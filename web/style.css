@@ -618,3 +618,12 @@ body.filters-hidden .brand { width: auto; }
 .top { padding: 0 24px 0 20px; }
 @media (max-width: 900px) { .top { padding: 0 12px; } }
 .card { contain-intrinsic-size: auto var(--card-h, 330px); }
+
+/* prompt for coding agents */
+.help.agent { width: 520px; }
+.agent-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.agent-body .muted { margin: 0; line-height: 1.5; }
+.agent-prompt { margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  font: 12.5px/1.55 var(--mono); color: var(--fg); user-select: all; }
+.agent-actions { display: flex; gap: 8px; }
+.agent-actions .btn { text-decoration: none; }

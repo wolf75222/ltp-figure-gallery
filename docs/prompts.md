@@ -24,3 +24,11 @@ Pick one in the figure view; it becomes the default. Edit or add templates under
 **Terminal.** `ltpgal prompt <figure-id>`, or `ltpgal search IVDF --compare --prompt`.
 
 **Whole gallery.** `site/llms.txt` describes `site/data/gallery.json`, so an assistant given the folder or the URL can query the gallery directly.
+
+## Coding agents
+
+In the ··· menu, **Prompt for your coding agent** copies one line to give to Claude Code, Codex or Cursor:
+
+> Before you make or restyle a scientific figure, read https://wolf75222.github.io/ltp-figure-gallery/agent.md and follow it: look at how low-temperature plasma papers draw that kind of figure and which colours they use, then fit what you learn to this project's style.
+
+[`agent.md`](https://wolf75222.github.io/ltp-figure-gallery/agent.md) tells the agent to keep the project's own style first, then to read the figures of the same kind (`data/types/<type>.json`: caption, image, source, colours, colormap) and the colour conventions of the field (`data/styles.json`: colormaps and colour cycles most used per figure type), and to name the references it used. With `ltpgal serve`, the same files cover your private gallery at `http://127.0.0.1:8000/agent.md`.
