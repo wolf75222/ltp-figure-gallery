@@ -61,7 +61,7 @@
     };
     root.innerHTML = '<div class="viz-bar"><label>x <select class="select" data-axis="x">' + opts(mapAxes.x) + "</select></label>" +
       '<label>y <select class="select" data-axis="y">' + opts(mapAxes.y) + "</select></label>" + legend() +
-      '<span class="viz-note">' + ids.length + " papers quote both. Bars span the values each paper reports.</span></div>" +
+      '<span class="viz-note">' + ids.length + " papers</span></div>" +
       '<div class="viz-box" id="map-box"></div>';
     root.querySelectorAll("select[data-axis]").forEach(function (s) {
       s.addEventListener("change", function () { mapAxes[s.getAttribute("data-axis")] = s.value; renderMap(root); });
@@ -115,7 +115,7 @@
       if (!g) { hideTip(); return; }
       var p = P[g.getAttribute("data-paper")];
       showTip(paperTip(p, "<span>" + esc(PARAMS[mapAxes.x].label + ": " + p.params[mapAxes.x].map(function (v) { return fmt(v, mapAxes.x); }).join(", ")) +
-        "</span><span>" + esc(PARAMS[mapAxes.y].label + ": " + p.params[mapAxes.y].map(function (v) { return fmt(v, mapAxes.y); }).join(", ")) + "</span><em>Click to see its figures</em>"), e);
+        "</span><span>" + esc(PARAMS[mapAxes.y].label + ": " + p.params[mapAxes.y].map(function (v) { return fmt(v, mapAxes.y); }).join(", ")) + "</span>"), e);
     });
     svg.addEventListener("pointerleave", hideTip);
     svg.addEventListener("click", function (e) {
@@ -130,56 +130,112 @@
   Object.keys(P).forEach(function (id) { (P[id].cites || []).forEach(function (c) { (citedBy[c] = citedBy[c] || []).push(id); }); });
   L.citedBy = function (id) { return citedBy[id] || []; };
   var view = null, selected = "";
+  function hull(pts) {  // convex hull, monotone chain
+    pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    if (pts.length < 3) return pts;
+    var cross = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); };
+    var lo = [], up = [];
+    pts.forEach(function (p) { while (lo.length > 1 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); });
+    for (var i = pts.length - 1; i >= 0; i--) {
+      while (up.length > 1 && cross(up[up.length - 2], up[up.length - 1], pts[i]) <= 0) up.pop();
+      up.push(pts[i]);
+    }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function shortName(id) { return (P[id].authors[0] || "").split(" ").pop() + " " + P[id].year; }
   function renderGraph(root) {
     var nodes = Object.keys(P).filter(function (id) { return P[id].xy; });
     var clusters = L.D.meta.clusters || [];
-    root.innerHTML = '<div class="viz-bar">' + legend() + '<span class="viz-note">' + nodes.length +
-      " papers linked by citations. Size: citations. Scroll to zoom, drag to pan, click a paper.</span></div>" +
-      '<div class="graph-wrap"><div class="viz-box" id="graph-box"></div><aside class="graph-side" id="graph-side"></aside></div>';
+    root.innerHTML = '<div class="graph-wrap"><div class="viz-box graph-box" id="graph-box"><div class="zoom">' +
+      '<button class="icon-btn sm" data-z="1" aria-label="Zoom in" title="Zoom in">+</button>' +
+      '<button class="icon-btn sm" data-z="-1" aria-label="Zoom out" title="Zoom out">−</button>' +
+      '<button class="icon-btn sm" data-z="0" aria-label="Fit" title="Fit">' + L.icon("fit") + "</button></div></div>" +
+      '<aside class="graph-side" id="graph-side"></aside></div>';
     var box = root.querySelector("#graph-box"), side = root.querySelector("#graph-side");
     if (!nodes.length) { box.innerHTML = '<p class="empty">No citation data yet: run "ltpgal graph".</p>'; return; }
-    var W = box.clientWidth || 800, H = Math.max(460, Math.min(700, window.innerHeight - 230)), pad = 30;
+    var W = box.clientWidth || 800, H = Math.max(480, Math.min(720, window.innerHeight - 190)), pad = 40;
     var inSet = {};
     papersInList().forEach(function (id) { inSet[id] = 1; });
-    var pos = function (id) { return [pad + P[id].xy[0] * (W - 2 * pad), pad + P[id].xy[1] * (H - 2 * pad)]; };
+    var xy = {};
+    nodes.forEach(function (id) { xy[id] = [pad + P[id].xy[0] * (W - 2 * pad), pad + P[id].xy[1] * (H - 2 * pad)]; });
     view = view || { x: 0, y: 0, w: W, h: H };
     var svg = el("svg", { viewBox: [view.x, view.y, view.w, view.h].join(" "), width: W, height: H, class: "viz graph" });
-    var gEdges = el("g", {}), gNodes = el("g", {}), gLabels = el("g", {});
+    var gHull = el("g", {}), gEdges = el("g", {}), gNodes = el("g", {}), gLabels = el("g", {});
+
+    // communities: a soft area behind their papers, named at their centre
+    var members = {};
+    nodes.forEach(function (id) { if (P[id].cl >= 0) (members[P[id].cl] = members[P[id].cl] || []).push(id); });
+    var shown = clusters.filter(function (c) { return (members[c.id] || []).length >= 5; });
+    var topics = {};
+    shown.forEach(function (c) { topics[c.topic] = (topics[c.topic] || 0) + 1; });
+    var boxes = [];
+    var free = function (b) {
+      return boxes.every(function (o) { return b[0] > o[2] || b[2] < o[0] || b[1] > o[3] || b[3] < o[1]; });
+    };
+    shown.forEach(function (c) {
+      var pts = members[c.id].map(function (id) { return xy[id]; });
+      var cx = pts.reduce(function (s, p) { return s + p[0]; }, 0) / pts.length;
+      var cy = pts.reduce(function (s, p) { return s + p[1]; }, 0) / pts.length;
+      // the area follows the core of the community, not its stray papers
+      var dist = pts.map(function (p) { return Math.hypot(p[0] - cx, p[1] - cy); });
+      var med = dist.slice().sort(function (a, b) { return a - b; })[dist.length >> 1];
+      var core = pts.filter(function (p, i) { return dist[i] <= 2 * med + 10; });
+      var h = hull(core.length >= 3 ? core : pts);
+      gHull.appendChild(el("path", { d: "M" + h.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + "Z",
+        class: "hull" + (L.state.cl === c.id ? " on" : ""), "data-cl": c.id }));
+      var name = c.topic ? c.topic + (topics[c.topic] > 1 ? " · " + c.hub.split(" ")[0] : "") : c.label;
+      var t = el("text", { x: cx, y: cy, class: "clabel" });
+      t.textContent = name;
+      gLabels.appendChild(t);
+      var w = name.length * 7.4;
+      boxes.push([cx - w / 2, cy - 12, cx + w / 2, cy + 4]);
+    });
     nodes.forEach(function (id) {
       (P[id].cites || []).forEach(function (c) {
-        if (!P[c] || !P[c].xy) return;
-        var a = pos(id), b = pos(c);
-        gEdges.appendChild(el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], class: "edge" + (inSet[id] && inSet[c] ? "" : " faded"), "data-a": id, "data-b": c }));
+        if (!xy[c]) return;
+        gEdges.appendChild(el("line", { x1: xy[id][0], y1: xy[id][1], x2: xy[c][0], y2: xy[c][1], "data-a": id, "data-b": c,
+          class: "edge" + (P[id].cl === P[c].cl ? "" : " x") + (inSet[id] && inSet[c] ? "" : " faded") }));
       });
     });
+    var radius = function (id) { return 3 + Math.min(7, Math.sqrt(P[id].citations || 0) / 2.5); };
     var ranked = nodes.slice().sort(function (a, b) { return P[b].citations - P[a].citations; });
     ranked.slice().reverse().forEach(function (id) {
-      var p = P[id], xy = pos(id), r = 3.5 + Math.min(8, Math.sqrt(p.citations || 0) / 2.2);
-      gNodes.appendChild(el("circle", { cx: xy[0], cy: xy[1], r: r, fill: CATS[category(p)][1], class: "node" + (inSet[id] ? "" : " faded") + (id === selected ? " sel" : ""), "data-paper": id }));
+      gNodes.appendChild(el("circle", { cx: xy[id][0], cy: xy[id][1], r: radius(id), "data-paper": id,
+        class: "node" + (inSet[id] ? "" : " faded") + (id === selected ? " sel" : "") }));
     });
-    ranked.filter(function (id) { return inSet[id]; }).slice(0, 10).forEach(function (id) {
-      var xy = pos(id), t = el("text", { x: xy[0] + 9, y: xy[1] + 4, class: "nlabel" });
-      t.textContent = (P[id].authors[0] || "").split(" ").pop() + " " + P[id].year;
+    // the most cited papers get a name, where it does not cover another label
+    var named = 0;
+    ranked.forEach(function (id) {
+      if (named >= 14 || !inSet[id]) return;
+      var x = xy[id][0] + radius(id) + 4, y = xy[id][1] + 4, label = shortName(id), b = [x, y - 10, x + label.length * 6.2, y + 3];
+      if (!free(b)) return;
+      boxes.push(b);
+      var t = el("text", { x: x, y: y, class: "nlabel" });
+      t.textContent = label;
       gLabels.appendChild(t);
+      named++;
     });
-    svg.appendChild(gEdges); svg.appendChild(gNodes); svg.appendChild(gLabels);
+    svg.appendChild(gHull); svg.appendChild(gEdges); svg.appendChild(gNodes); svg.appendChild(gLabels);
     box.appendChild(svg);
 
     function sideHtml() {
       if (selected && P[selected]) {
         var p = P[selected];
-        var list = function (ids) {
-          return ids.length ? "<ul>" + ids.map(function (id) {
-            return '<li><button class="lnk" data-select="' + esc(id) + '">' + esc((P[id].authors[0] || "").split(" ").pop() + " " + P[id].year + " · " + P[id].title) + "</button></li>";
-          }).join("") + "</ul>" : '<p class="muted">None in the gallery.</p>';
+        var list = function (title, ids) {
+          return "<h4>" + title + ' <span class="n">' + ids.length + "</span></h4>" + (ids.length ? "<ul>" + ids.map(function (id) {
+            return '<li><button class="lnk" data-select="' + esc(id) + '">' + esc(shortName(id) + " · " + P[id].title) + "</button></li>";
+          }).join("") + "</ul>" : "");
         };
-        return '<div class="side-card"><b>' + esc(p.title) + '</b><span class="muted">' + esc((p.authors[0] || "") + (p.authors.length > 1 ? " et al." : "") + " · " + (p.venue || "arXiv") + " · " + p.year) + "</span>" +
+        return '<div class="side-card"><div class="side-top"><b>' + esc(p.title) + '</b><button class="icon-btn sm" data-select="" aria-label="Close">' + L.icon("x") + "</button></div>" +
+          '<span class="muted">' + esc((p.authors[0] || "") + (p.authors.length > 1 ? " et al." : "") + " · " + (p.venue || "arXiv") + " · " + p.year) + "</span>" +
           '<button class="btn primary" data-show="' + esc(selected) + '">Show its figures</button></div>' +
-          "<h4>Cites</h4>" + list(p.cites || []) + "<h4>Cited by</h4>" + list(citedBy[selected] || []);
+          list("Cites", p.cites || []) + list("Cited by", citedBy[selected] || []);
       }
-      return "<h4>Communities</h4>" + (clusters.length ? "<ul>" + clusters.map(function (c) {
-        return '<li><button class="lnk" data-cluster="' + c.id + '">' + esc(c.label) + '</button> <span class="muted">' + c.n + "</span></li>";
-      }).join("") + "</ul>" : '<p class="muted">No community of 3 or more papers.</p>') + '<p class="muted">Click a paper to see what it cites and what cites it.</p>';
+      return '<div class="side-head"><span>Communities</span><span class="muted">' + nodes.length + " papers</span></div>" +
+        '<ul class="cl-list">' + clusters.map(function (c) {
+          return '<li><button class="cl-row' + (L.state.cl === c.id ? " on" : "") + '" data-cluster="' + c.id + '"><span><b>' + esc(c.topic || c.label) + "</b>" +
+            (c.hub ? "<small>" + esc(c.hub) + "</small>" : "") + '</span><span class="n">' + c.n + "</span></button></li>";
+        }).join("") + "</ul>";
     }
     side.innerHTML = sideHtml();
     side.onclick = function (e) {
@@ -187,8 +243,14 @@
       if (!b) return;
       if (b.hasAttribute("data-select")) { selected = b.getAttribute("data-select"); renderGraph(root); }
       else if (b.hasAttribute("data-show")) L.showPaper(b.getAttribute("data-show"));
-      else { L.state.cl = +b.getAttribute("data-cluster"); L.apply(); }
+      else { var cl = +b.getAttribute("data-cluster"); L.state.cl = L.state.cl === cl ? -1 : cl; L.apply(true); }
     };
+    side.onpointerover = function (e) {
+      var b = e.target.closest("[data-cluster]");
+      gHull.querySelectorAll(".hull").forEach(function (h) { h.classList.toggle("hot", !!b && h.getAttribute("data-cl") === b.getAttribute("data-cluster")); });
+    };
+    side.onpointerleave = function () { gHull.querySelectorAll(".hot").forEach(function (h) { h.classList.remove("hot"); }); };
+
     function highlight(id) {
       var near = {};
       near[id] = 1;
@@ -203,13 +265,22 @@
       gNodes.querySelectorAll(".dim").forEach(function (c) { c.classList.remove("dim"); });
       gEdges.querySelectorAll(".hot").forEach(function (l) { l.classList.remove("hot"); });
     }
-    if (selected && P[selected] && P[selected].xy) highlight(selected);
+    if (selected && xy[selected]) highlight(selected);
+    function setView(v) { view = v; svg.setAttribute("viewBox", [v.x, v.y, v.w, v.h].join(" ")); }
+    function zoomAt(k, px, py) { setView({ x: px - (px - view.x) * k, y: py - (py - view.y) * k, w: view.w * k, h: view.h * k }); }
+    box.querySelector(".zoom").onclick = function (e) {
+      var b = e.target.closest("[data-z]");
+      if (!b) return;
+      var z = +b.getAttribute("data-z");
+      if (!z) setView({ x: 0, y: 0, w: W, h: H });
+      else zoomAt(z > 0 ? 0.7 : 1 / 0.7, view.x + view.w / 2, view.y + view.h / 2);
+    };
     svg.addEventListener("pointermove", function (e) {
       if (drag) return;
       var n = e.target.closest(".node");
       if (!n) { hideTip(); if (!selected) clearHighlight(); return; }
       var id = n.getAttribute("data-paper");
-      showTip(paperTip(P[id], "<span>" + (P[id].cites || []).length + " cited here · cited by " + (citedBy[id] || []).length + " here</span>"), e);
+      showTip(paperTip(P[id], "<span>Cites " + (P[id].cites || []).length + " · cited by " + (citedBy[id] || []).length + " here</span>"), e);
       if (!selected) highlight(id);
     });
     svg.addEventListener("pointerleave", function () { hideTip(); if (!selected) clearHighlight(); });
@@ -219,12 +290,11 @@
       selected = n ? n.getAttribute("data-paper") : "";
       renderGraph(root);
     });
+    svg.addEventListener("dblclick", function () { setView({ x: 0, y: 0, w: W, h: H }); });
     svg.addEventListener("wheel", function (e) {
       e.preventDefault();
-      var r = svg.getBoundingClientRect(), k = Math.pow(1.0015, e.deltaY);
-      var px = view.x + (e.clientX - r.left) / r.width * view.w, py = view.y + (e.clientY - r.top) / r.height * view.h;
-      view = { x: px - (px - view.x) * k, y: py - (py - view.y) * k, w: view.w * k, h: view.h * k };
-      svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+      var r = svg.getBoundingClientRect();
+      zoomAt(Math.pow(1.0015, e.deltaY), view.x + (e.clientX - r.left) / r.width * view.w, view.y + (e.clientY - r.top) / r.height * view.h);
     }, { passive: false });
     var drag = null, moved = false;
     svg.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, v: view }; moved = false; });
@@ -233,8 +303,7 @@
       if (!drag) return;
       var r = svg.getBoundingClientRect(), dx = (e.clientX - drag.x) / r.width * view.w, dy = (e.clientY - drag.y) / r.height * view.h;
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 3) moved = true;
-      view = { x: drag.v.x - dx, y: drag.v.y - dy, w: view.w, h: view.h };
-      svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
+      setView({ x: drag.v.x - dx, y: drag.v.y - dy, w: view.w, h: view.h });
     });
   }
 
@@ -301,7 +370,11 @@
     var b = e.target.closest("[data-c],[data-open],[data-drop]");
     if (!b) return;
     if (b.hasAttribute("data-open")) { dlg.close(); L.open(b.getAttribute("data-open")); return; }
-    if (b.hasAttribute("data-drop")) { L.toggleCompare(b.getAttribute("data-drop")); if (L.compareIds().length > 1) openCompare(L.compareIds()); else dlg.close(); return; }
+    if (b.hasAttribute("data-drop")) {
+      var rest = dlg.figs.map(function (f) { return f.id; }).filter(function (id) { return id !== b.getAttribute("data-drop"); });
+      if (rest.length > 1) openCompare(rest); else dlg.close();
+      return;
+    }
     var c = b.getAttribute("data-c");
     if (c === "close") dlg.close();
     else if (c === "reset") { tf.forEach(function (t) { t.s = 1; t.x = 0; t.y = 0; }); paint(); }

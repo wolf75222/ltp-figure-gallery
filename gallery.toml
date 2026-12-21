@@ -9,9 +9,9 @@ years = [2008, 2026]
 url = "https://wolf75222.github.io/ltp-figure-gallery/"   # public site, used in llms.txt and prompts
 
 [discovery]
-results_per_keyword = 50       # OpenAlex results per keyword (one request each)
+results_per_keyword = 100      # OpenAlex results per keyword (one request each)
 min_score = 3.0                # minimum relevance score (title + abstract)
-max_papers = 800
+max_papers = 1200
 cache_days = 14
 work_types = ["article", "preprint", "review"]
 fields = ["Physics and Astronomy", "Engineering", "Mathematics", "Computer Science", "Energy"]
@@ -335,6 +335,30 @@ turbo = ["#30123b", "#4662d7", "#36aaf9", "#1ae4b6", "#72fe5e", "#c8ef34", "#fab
 coolwarm = ["#3b4cc0", "#6282ea", "#8db0fe", "#b8d0f9", "#dddcdc", "#f5c4ad", "#f49a7b", "#e7674e", "#b40426"]
 RdBu = ["#053061", "#2166ac", "#4393c3", "#92c5de", "#d1e5f0", "#f7f7f7", "#fddbc7", "#f4a582", "#d6604d", "#b2182b", "#67001f"]
 
+# --------------------------------------------------------------------------- search
+# Typing a key also finds its expansions (in captions, titles and abstracts, and in semantic search).
+[synonyms]
+HyQMOM = ["hyperbolic quadrature method of moments", "hyperbolic quadrature"]
+CHyQMOM = ["conditional hyperbolic quadrature"]
+QBMM = ["quadrature-based moment", "quadrature based moment", "quadrature method of moments"]
+EQMOM = ["extended quadrature method of moments"]
+QMOM = ["quadrature method of moments"]
+PIC = ["particle-in-cell", "particle in cell"]
+MCC = ["monte carlo collision"]
+DSMC = ["direct simulation monte carlo"]
+BGK = ["bhatnagar-gross-krook", "bhatnagar–gross–krook"]
+VDF = ["velocity distribution function"]
+EDF = ["energy distribution function"]
+EEDF = ["electron energy distribution function"]
+EEPF = ["electron energy probability function"]
+IVDF = ["ion velocity distribution function"]
+IEDF = ["ion energy distribution function"]
+CCP = ["capacitively coupled"]
+ICP = ["inductively coupled"]
+ECDI = ["electron cyclotron drift instability"]
+ExB = ["e×b", "e x b", "crossed-field", "crossed field"]
+HET = ["hall effect thruster", "hall-effect thruster", "hall thruster"]
+
 # --------------------------------------------------------------------------- AI prompts
 # "Copy prompt" in the site and "ltpgal prompt" fill these templates, kept short on purpose.
 # Placeholders: {image} {caption} {label} {type} {title} {authors} {venue} {year} {doi} {source} {colors}.
@@ -356,17 +380,9 @@ text = """Use this figure as a design model for my own data: list what to reuse,
 label = "Extract the style"
 text = """Extract this figure's style (colours, fonts, line widths, markers, grid) as a matplotlib rcParams dict: {image}"""
 
-[prompts.critique]
-label = "Critique"
-text = """Critique this figure for a physics paper (readability, encoding, colours, labels) and list concrete fixes: {image} (caption: "{caption}")"""
-
 [prompts.layout]
 label = "Layout variants"
 text = """Propose three alternative layouts for this figure, two lines each: {image} (caption: "{caption}")"""
-
-[prompts.caption]
-label = "Rewrite the caption"
-text = """Write a concise, self-contained caption for this figure: {image} (current caption: "{caption}")"""
 
 [prompts.explain]
 label = "Explain"

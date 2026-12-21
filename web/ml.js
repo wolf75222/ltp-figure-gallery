@@ -61,7 +61,7 @@
     var ticket = ++pending;
     if (!q) { L.setRank(null); return; }
     Promise.all([textModel(), loadVectors("text")]).then(function (r) {
-      return r[0]([q], { pooling: "mean", normalize: true }).then(function (t) {
+      return r[0]([L.expand(q)], { pooling: "mean", normalize: true }).then(function (t) {
         if (ticket !== pending) return;
         L.status("");
         L.setRank(scores(t.data, r[1]), { kind: "text", mode: "meaning", label: q, sticky: true });

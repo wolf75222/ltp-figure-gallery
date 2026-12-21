@@ -63,6 +63,8 @@ def gallery(ctx, public: bool = False) -> dict:
         out_papers[pid] = {k: p[k] for k in ("title", "authors", "year", "venue", "venue_type", "doi", "arxiv",
                                               "citations", "score", "license")}
         out_papers[pid]["more_authors"] = p.get("more_authors", False)
+        if p.get("abstract"):
+            out_papers[pid]["abstract"] = p["abstract"]
         out_papers[pid].update(classify.paper(cfg, p["title"], p.get("abstract", "")))
         found = params.merge(params.extract(p["title"] + ". " + p.get("abstract", "")),
                              *(f.get("params", {}) for f in figures if f["paper"] == pid))
@@ -73,7 +75,8 @@ def gallery(ctx, public: bool = False) -> dict:
         "meta": {"title": cfg["project"]["title"], "description": cfg["project"]["description"],
                  "url": cfg["project"].get("url", ""), "built": store.now(), "figures": len(figures),
                  "papers": len(out_papers), "papers_total": len(papers), "public": public,
-                 "prompts": cfg.get("prompts", {})},
+                 "prompts": cfg.get("prompts", {}),
+                 "synonyms": {k.lower(): [v.lower() for v in vs] for k, vs in cfg.get("synonyms", {}).items()}},
         "taxonomy": _taxonomy(cfg),
         "papers": out_papers,
         "figures": figures,
@@ -93,7 +96,7 @@ def llms_txt(cfg: dict, data: dict) -> str:
         "",
         "- %s/data/gallery.json: {meta, taxonomy, papers: {id: paper}, figures: [figure]}" % (base or "."),
         "- figure: id, paper, label, caption (TeX kept), type, tags, compares, quantities, thumb, full, images, anchor",
-        "- paper: title, authors, year, venue, doi, arxiv, citations, topics, methods, gases, license",
+        "- paper: title, authors, year, venue, doi, arxiv, citations, abstract, topics, methods, gases, license",
         "- anchor links to the figure in the source (arXiv HTML anchor or PDF page)",
         "",
         "## Values",
@@ -146,6 +149,9 @@ def add_vectors(ctx, data: dict, log=print) -> None:
     log("  vectors: " + ", ".join("%s %d" % (k, m["count"]) for k, m in meta.items()))
 
 
+MIN_COMPONENT = 8
+
+
 def add_graph(ctx, data: dict, log=print) -> None:
     """Citations inside the gallery, a layout of the connected papers and their communities."""
     cites = store.read(ctx.paths.data / "citations.json", {}).get("cites", {})
@@ -153,12 +159,18 @@ def add_graph(ctx, data: dict, log=print) -> None:
     for pid, p in papers.items():
         p["cites"] = [c for c in cites.get(pid, []) if c in papers and c != pid]
     linked = sorted({pid for pid, p in papers.items() if p["cites"]} | {c for p in papers.values() for c in p["cites"]})
+    pos = {pid: i for i, pid in enumerate(linked)}
+    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"]]
+    # small islands of papers would crowd the picture: keep the connected groups of 8 or more
+    comp = graph.components(len(linked), edges)
+    size = Counter(comp)
+    linked = [pid for pid, c in zip(linked, comp) if size[c] >= MIN_COMPONENT]
     if not linked:
         return
     pos = {pid: i for i, pid in enumerate(linked)}
-    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"]]
-    xy = graph.layout(len(linked), edges)
+    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"] if b in pos]
     groups = graph.communities(len(linked), edges)
+    xy = graph.layout(len(linked), edges, groups)
     for pid, (x, y), g in zip(linked, xy, groups):
         papers[pid]["xy"] = [round(float(x), 4), round(float(y), 4)]
         if g >= 0:
@@ -176,7 +188,8 @@ def add_graph(ctx, data: dict, log=print) -> None:
         topic = max(lift, key=lambda t: (lift[t], here[t])) if lift else here.most_common(1)[0][0]
         hub = max(members, key=lambda pid: papers[pid]["citations"])
         name = (papers[hub]["authors"] or ["?"])[0].split()[-1]
-        clusters.append({"id": g, "n": len(members),
+        clusters.append({"id": g, "n": len(members), "topic": labels[topic]["label"],
+                         "hub": "%s %s" % (name, papers[hub]["year"]),
                          "label": "%s · around %s %s" % (labels[topic]["label"], name, papers[hub]["year"])})
     data["meta"]["clusters"] = sorted(clusters, key=lambda c: -c["n"])
     log("  graph: %d linked papers, %d links, %d communities" % (len(linked), len(edges), len(clusters)))

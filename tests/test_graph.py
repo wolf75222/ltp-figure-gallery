@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from ltpgal.embed import neighbours, quantise
-from ltpgal.graph import communities, layout
+from ltpgal.graph import communities, components, layout
 
 
 class GraphTest(unittest.TestCase):
@@ -13,6 +13,23 @@ class GraphTest(unittest.TestCase):
         self.assertTrue(np.allclose(a, b))
         self.assertAlmostEqual(float(a.min()), 0.0)
         self.assertAlmostEqual(float(a.max()), 1.0)
+
+    def test_layout_uses_groups(self):
+        edges = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (2, 3)]
+        xy = layout(6, edges, [0, 0, 0, 1, 1, 1])
+        inside = np.linalg.norm(xy[0] - xy[1]) + np.linalg.norm(xy[3] - xy[4])
+        across = np.linalg.norm(xy[0] - xy[4]) + np.linalg.norm(xy[1] - xy[5])
+        self.assertLess(inside, across)
+
+    def test_components(self):
+        self.assertEqual(components(6, [(0, 1), (1, 2), (3, 4)]), [0, 0, 0, 1, 1, 2])
+
+    def test_two_cliques_joined_by_one_link(self):
+        clique = lambda o: [(o + i, o + j) for i in range(4) for j in range(i + 1, 4)]
+        groups = communities(8, clique(0) + clique(4) + [(3, 4)])
+        self.assertEqual(len(set(groups[:4])), 1)
+        self.assertEqual(len(set(groups[4:])), 1)
+        self.assertNotEqual(groups[0], groups[4])
 
     def test_communities(self):
         groups = communities(7, [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3)])

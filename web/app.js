@@ -34,6 +34,9 @@
     rss: '<path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
     scatter: '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="17" cy="12" r="1.6"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+    fit: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     graph: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 7.6l7.9-1.1M7.2 8.9l3.7 6.3M16.9 7.9l-3.8 7.2"/>'
   };
   function icon(name, fill) {
@@ -174,6 +177,8 @@
   var paperRank = {};
   paperIds.forEach(function (id, k) { paperRank[id] = k; });
 
+  var SYN = D.meta.synonyms || {};
+  Object.keys(P).forEach(function (id) { P[id].absLow = (P[id].abstract || "").toLowerCase(); });
   var F = D.figures;
   var byId = {}, byPaper = {};
   F.forEach(function (f, i) {
@@ -282,7 +287,7 @@
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
     var s = { q: "", y0: "", y1: "", saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {},
-      view: "grid", vs: [], cl: -1, pr: {}, sem: false };
+      view: "grid", cl: -1, pr: {}, sem: false };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -300,7 +305,6 @@
     state.author = h.get("author") || "";
     state.sort = h.get("sort") || "relevance";
     state.ids = (h.get("ids") || "").split(",").filter(function (id) { return byId[id]; });
-    state.vs = (h.get("vs") || "").split(",").filter(function (id) { return byId[id]; }).slice(0, 4);
     state.view = /^(grid|map|graph)$/.test(h.get("view")) ? h.get("view") : "grid";
     state.cl = h.has("cl") ? +h.get("cl") : -1;
     state.sem = h.get("sem") === "1";
@@ -321,7 +325,6 @@
     if (state.paper) h.set("paper", state.paper);
     if (state.author) h.set("author", state.author);
     if (state.ids.length) h.set("ids", state.ids.join(","));
-    if (state.vs.length) h.set("vs", state.vs.join(","));
     if (state.view !== "grid") h.set("view", state.view);
     if (state.cl >= 0) h.set("cl", state.cl);
     if (state.sem) h.set("sem", "1");
@@ -348,7 +351,8 @@
       if (field === "author") out.author.push(val);
       else if (field === "type") out.types.push(val);
       else if (field === "year") { var y = val.split("-"); out.y0 = +y[0] || 0; out.y1 = +(y[1] || y[0]) || 0; }
-      else (neg ? out.not : out.must).push(field ? field + ":" + val : val);
+      else if (neg) out.not.push(field ? field + ":" + val : val);
+      else out.must.push([field ? field + ":" + val : val].concat(SYN[val] || []));  // a term and its synonyms
     }
     return out;
   }
@@ -376,8 +380,10 @@
       if (!vals || !vals.some(function (v) { return v >= rng[0] && v <= rng[1]; })) return false;
     }
     if (rank && rank.scores[f.i] < rank.min) return false;
-    var hay = f.hay;
-    for (var t = 0; t < query.must.length; t++) if (hay.indexOf(query.must[t]) < 0) return false;
+    var hay = f.hay, abs = f.p.absLow;
+    for (var t = 0; t < query.must.length; t++) {
+      if (!query.must[t].some(function (a) { return hay.indexOf(a) >= 0 || abs.indexOf(a) >= 0; })) return false;
+    }
     for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return false;
     for (t = 0; t < query.author.length; t++) if (f.authorsLow.indexOf(query.author[t]) < 0) return false;
     if (query.types.length && !query.types.some(function (x) { return f.type.indexOf(x) === 0; })) return false;
@@ -405,7 +411,10 @@
     });
     list.forEach(function (f) {
       var s = 0;
-      terms.forEach(function (t) { if (f.capLow.indexOf(t) >= 0) s += 2; if (f.p.title.toLowerCase().indexOf(t) >= 0) s += 1; });
+      terms.forEach(function (alts) {
+        if (alts.some(function (a) { return f.capLow.indexOf(a) >= 0; })) s += 2;
+        if (alts.some(function (a) { return f.p.title.toLowerCase().indexOf(a) >= 0; })) s += 1;
+      });
       f._q = s;
     });
     var byPaperOrder = function (a, b) { return (paperRank[a.paper] - paperRank[b.paper]) || (a.num - b.num); };
@@ -422,7 +431,6 @@
     renderPills();
     renderSummary();
     renderSavedBar();
-    renderTray();
     renderView();
     writeHash();
     if (!keepScroll) window.scrollTo({ top: 0 });
@@ -476,11 +484,11 @@
       var d = PARAM_DISPLAY[k], r = state.pr[k] || [0, Infinity];
       var val = function (x, inf) { return x === inf ? "" : +(x / d[0]).toPrecision(4); };
       return '<div class="prow"><span class="plabel">' + esc(T.params[k].label) + '<span class="n">' + n + "</span></span>" +
-        '<div class="pin"><input class="input" data-pr="' + k + '" data-end="0" inputmode="decimal" placeholder="' + (n ? +(lo / d[0]).toPrecision(2) : "min") + '" value="' + val(r[0], 0) + '">' +
+        '<div class="pin" title="Type a value with its unit: 10 mTorr, 13.56 MHz, 20 mT"><input class="input" data-pr="' + k + '" data-end="0" inputmode="decimal" placeholder="' + (n ? +(lo / d[0]).toPrecision(2) : "min") + '" value="' + val(r[0], 0) + '">' +
         '<span>–</span><input class="input" data-pr="' + k + '" data-end="1" inputmode="decimal" placeholder="' + (n ? +(hi / d[0]).toPrecision(2) : "max") + '" value="' + val(r[1], Infinity) + '">' +
         '<span class="unit">' + d[1] + "</span></div></div>";
     }).join("");
-    if (prows) html += '<section class="facet"><h3>Parameters</h3>' + prows + '<p class="phelp">Units accepted: 10 mTorr, 13.56 MHz, 20 mT…</p></section>';
+    if (prows) html += '<section class="facet"><h3>Parameters</h3>' + prows + "</section>";
     var yo = function (sel) {
       var o = '<option value="">Any</option>';
       for (var y = maxYear; y >= minYear; y--) o += '<option' + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
@@ -581,17 +589,30 @@
     apply();
     return true;
   }
+  // query text with the expansions of known acronyms, for semantic search
+  function expand(q) {
+    var extra = [];
+    q.toLowerCase().split(/[^\w×-]+/).forEach(function (w) { if (SYN[w]) extra.push(SYN[w][0]); });
+    return extra.length ? q + " (" + extra.join(", ") + ")" : q;
+  }
   function clearAll() {
-    var keep = { sort: state.sort, view: state.view, vs: state.vs, sem: state.sem };
+    var keep = { sort: state.sort, view: state.view, sem: state.sem };
     state = blank();
     for (var k in keep) state[k] = keep[k];
     rank = null;
     apply();
   }
-  function showPaper(pid) {
-    var vs = state.vs;
+  function goHome() {
     state = blank();
-    state.vs = vs;
+    rank = null;
+    closeDetail();
+    if (shuf.open) shuf.close();
+    document.body.classList.remove("filters-open");
+    renderSem();
+    apply();
+  }
+  function showPaper(pid) {
+    state = blank();
     state.paper = pid;
     state.sort = "paper";
     rank = null;
@@ -604,7 +625,7 @@
     return s + " " + d[1];
   }
   byIdEl("clear").addEventListener("click", clearAll);
-  byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
+  byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); goHome(); });
   byIdEl("sort").addEventListener("change", function (e) {
     state.sort = e.target.value;
     if (state.sort === "shuffle") seed = Math.floor(Math.random() * 1e9);
@@ -622,8 +643,7 @@
     var b = byIdEl("sem");
     b.classList.toggle("on", state.sem);
     b.setAttribute("aria-pressed", String(state.sem));
-    byIdEl("q").placeholder = state.sem ? "Describe the figure you need, e.g. ion VDF compared with PIC near the sheath edge"
-      : 'Search: IVDF sheath  "moment model"  -schematic  author:boeuf  year:2020-2026';
+    byIdEl("q").placeholder = state.sem ? "Describe the figure you need" : "Search figures";
   }
   byIdEl("sem").addEventListener("click", function () {
     state.sem = !state.sem;
@@ -659,35 +679,6 @@
     renderTheme();
   });
 
-  // ------------------------------------------------------------------ comparison tray
-  function toggleCompare(id) {
-    var i = state.vs.indexOf(id);
-    if (i >= 0) state.vs.splice(i, 1);
-    else if (state.vs.length >= 4) { toast("Compare up to 4 figures"); return; }
-    else state.vs.push(id);
-    document.querySelectorAll('.card[data-id="' + CSS.escape(id) + '"] .cmpb').forEach(function (b) { b.classList.toggle("on", state.vs.indexOf(id) >= 0); });
-    renderTray();
-    writeHash();
-    if (detail.open && openFig === id) open(id);
-  }
-  function renderTray() {
-    var t = byIdEl("tray");
-    t.hidden = !state.vs.length;
-    if (t.hidden) return;
-    t.innerHTML = state.vs.map(function (id) {
-      return '<button class="tray-fig" data-tray="' + esc(id) + '" title="Remove ' + esc(byId[id].label) + '"><img src="' + esc(thumbOf(byId[id])) + '" alt=""></button>';
-    }).join("") + '<span class="tray-n">' + state.vs.length + "/4</span>" +
-      '<button class="btn primary" data-tray-go' + (state.vs.length < 2 ? " disabled" : "") + ">" + icon("cols") + "Compare</button>" +
-      '<button class="btn" data-tray-clear>Clear</button>';
-  }
-  byIdEl("tray").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-tray],[data-tray-go],[data-tray-clear]");
-    if (!b) return;
-    if (b.hasAttribute("data-tray")) toggleCompare(b.getAttribute("data-tray"));
-    else if (b.hasAttribute("data-tray-go")) L.openCompare(state.vs.slice());
-    else { state.vs = []; apply(true); }
-  });
-
   // ------------------------------------------------------------------ saved
   function toggleSave(id) {
     if (saved.has(id)) saved.delete(id); else saved.add(id);
@@ -705,25 +696,34 @@
     var bar = byIdEl("saved-bar");
     bar.hidden = !state.saved && !state.ids.length;
     if (bar.hidden) return;
-    if (state.ids.length && !state.saved) {
-      bar.innerHTML = '<span class="grow">' + state.ids.length + " figures shared with you.</span>" +
+    var shared = state.ids.length && !state.saved;
+    var compare = '<button class="btn primary" data-export="compare"' + (list.length < 2 ? " disabled" : "") +
+      ' title="Side by side, up to 4 figures">' + icon("cols") + "Compare</button>";
+    if (shared) {
+      bar.innerHTML = '<span class="grow">' + state.ids.length + " shared figures</span>" + compare +
         '<button class="btn" data-export="prompt">' + icon("spark") + "Copy prompt</button>" +
         '<button class="btn" data-export="keep">' + icon("bookmark") + "Save all</button>";
       return;
     }
-    bar.innerHTML = '<span class="grow">' + saved.size + " saved figure" + (saved.size === 1 ? "" : "s") + ".</span>" +
-      '<button class="btn primary" data-export="prompt">' + icon("spark") + "Copy prompt</button>" +
-      '<button class="btn" data-export="share">' + icon("share") + "Share link</button>" +
-      '<button class="btn" data-export="bib">' + icon("quote") + "BibTeX</button>" +
-      '<button class="btn" data-export="md">' + icon("download") + "Markdown</button>" +
-      '<button class="btn" data-export="json">' + icon("download") + "JSON</button>" +
-      '<button class="btn" data-export="clear">Clear</button>';
+    bar.innerHTML = '<span class="grow">' + saved.size + " saved</span>" + compare +
+      '<button class="btn" data-export="prompt">' + icon("spark") + "Copy prompt</button>" +
+      '<button class="btn" data-export="share">' + icon("share") + "Share</button>" +
+      '<select class="select" id="export" aria-label="Export"><option value="">Export</option>' +
+      '<option value="bib">BibTeX</option><option value="md">Markdown</option><option value="json">JSON</option></select>' +
+      '<button class="icon-btn" data-export="clear" title="Clear saved figures" aria-label="Clear saved figures">' + icon("x") + "</button>";
   }
+  byIdEl("saved-bar").addEventListener("change", function (e) {
+    if (e.target.id !== "export" || !e.target.value) return;
+    exportFigs(e.target.value);
+    e.target.value = "";
+  });
   byIdEl("saved-bar").addEventListener("click", function (e) {
     var b = e.target.closest("[data-export]");
-    if (!b) return;
-    var kind = b.getAttribute("data-export");
+    if (b) exportFigs(b.getAttribute("data-export"));
+  });
+  function exportFigs(kind) {
     var figs = state.ids.length && !state.saved ? state.ids.map(function (id) { return byId[id]; }) : savedFigures();
+    if (kind === "compare") { L.openCompare(list.slice(0, 4).map(function (f) { return f.id; })); return; }
     if (kind === "keep") { figs.forEach(function (f) { saved.add(f.id); }); persistSaved(); renderSummary(); toast(figs.length + " figures saved"); return; }
     if (kind === "clear") {
       if (confirm("Remove all saved figures?")) { saved.clear(); persistSaved(); apply(); }
@@ -750,7 +750,7 @@
           authors: f.p.authors, year: f.p.year, doi: f.p.doi, arxiv: f.p.arxiv, image: imageUrl(f) };
       }), null, 1), "application/json");
     }
-  });
+  }
 
   function bibtex(p) {
     var key = (lastName(p.authors[0] || "anon").normalize("NFD").replace(/[^A-Za-z]/g, "") || "anon").toLowerCase() +
@@ -777,7 +777,6 @@
     return '<article class="card" data-id="' + esc(f.id) + '" tabindex="0">' +
       '<div class="thumb">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(f.label) + '">' : '<span class="none">No image</span>') + "</div>" +
       '<div class="quick"><button class="qbtn" data-q="prompt" aria-label="Copy AI prompt" title="Copy AI prompt">' + icon("spark") + "</button>" +
-      '<button class="qbtn cmpb' + (state.vs.indexOf(f.id) >= 0 ? " on" : "") + '" data-q="compare" aria-label="Compare" title="Add to comparison">' + icon("cols") + "</button>" +
       '<button class="qbtn save' + (on ? " on" : "") + '" data-q="save" aria-label="Save" title="Save">' + icon("bookmark", on) + "</button></div>" +
       '<div class="card-body"><div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="cap">' + tex(f.caption) + "</p>" +
@@ -833,7 +832,6 @@
     if (q) {
       var kindQ = q.getAttribute("data-q");
       if (kindQ === "save") toggleSave(c.getAttribute("data-id"));
-      else if (kindQ === "compare") toggleCompare(c.getAttribute("data-id"));
       else copyPrompt(byId[c.getAttribute("data-id")]);
       return;
     }
@@ -892,16 +890,16 @@
     openFig = id;
     var p = f.p, idx = list.indexOf(f), on = saved.has(id);
     var imgs = f.full ? [f.full] : (f.images && f.images.length ? f.images : [thumbOf(f)]);
-    var chips = [["type", f.type, lab("plots", f.type)]];
-    f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
     var links = [];
     if (f.anchor) links.push('<a href="' + esc(f.anchor) + '" target="_blank" rel="noopener">' + icon("ext") + "Open in source</a>");
     if (p.doi) links.push('<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + icon("ext") + "DOI</a>");
     if (p.arxiv) links.push('<a href="https://arxiv.org/abs/' + esc(p.arxiv) + '" target="_blank" rel="noopener">' + icon("ext") + "arXiv</a>");
     var siblings = byPaper[f.paper] || [];
-    var looks = (f.sim || []).map(function (i) { return F[i]; });
-    var related = (f.rel || []).map(function (i) { return F[i]; });
-    if (!looks.length && !related.length) related = similar(f);
+    // similar figures: by image first, then by caption; heuristics when the gallery has no vectors
+    var likeKind = f.sim && f.sim.length ? "image" : f.rel && f.rel.length ? "text" : "";
+    var near = [], seen = {};
+    (f.sim || []).concat(f.rel || []).forEach(function (i) { if (!seen[i] && near.length < 8) { seen[i] = 1; near.push(F[i]); } });
+    if (!near.length) near = similar(f);
     var cites = (p.cites || []).filter(function (c) { return P[c]; }), citedBy = L.citedBy ? L.citedBy(f.paper) : [];
     detail.innerHTML =
       '<div class="d-media" id="d-media">' + imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(f.label) + '">'; }).join("") + "</div>" +
@@ -914,52 +912,51 @@
       '<div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="d-cap">' + tex(f.caption) + "</p>" +
       (f.note ? '<div class="note">' + esc(f.note) + "</div>" : "") +
-      (chips.length ? '<div class="chips">' + chips.map(function (c) {
-        return '<button class="chip" data-filter="' + c[0] + '" data-value="' + esc(c[1]) + '">' + esc(c[2]) + "</button>";
-      }).join("") + "</div>" : "") +
       '<div class="d-paper"><button class="t" data-paper="' + esc(f.paper) + '" title="Show all figures from this paper">' + esc(p.title) + "</button>" +
       '<div class="a">' + p.authors.map(function (a) {
         return '<button class="lnk" data-author="' + esc(a) + '" title="All figures by ' + esc(a) + '">' + esc(a) + "</button>";
       }).join(", ") + (p.more_authors ? ", et al." : "") + "</div>" +
       '<div class="v">' + (p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(p.venue) + '">' + esc(p.venue) + "</button>" : "Preprint") +
       ' · <button class="lnk" data-year="' + esc(p.year) + '">' + esc(p.year) + "</button>" +
-      (p.citations ? " · " + p.citations + " citations" : "") + "</div></div>" +
+      (p.citations ? " · " + p.citations + " citations" : "") + "</div>" +
+      (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + "</div>" +
       keywords(f) +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
       '<div class="prompt-row"><button class="btn primary grow" data-act="prompt">' + icon("spark") + "Copy prompt</button>" +
       '<select class="select" id="prompt-kind" aria-label="Prompt template">' + promptKeys.map(function (k) {
         return '<option value="' + esc(k) + '"' + (k === promptKey ? " selected" : "") + ">" + esc(PROMPTS[k].label) + "</option>";
       }).join("") + "</select></div>" +
-      '<div class="d-actions">' +
-      '<button class="btn" data-act="image"' + (localImage(f) ? "" : ' title="Hosted on arXiv: the prompt carries its URL"') + ">" + icon("image") + "Copy image</button>" +
-      '<button class="btn' + (on ? " on" : "") + '" data-act="save">' + icon("bookmark", on) + (on ? "Saved" : "Save") + "</button>" +
-      '<button class="btn" data-act="bib">' + icon("quote") + "BibTeX</button>" +
-      '<button class="btn' + (state.vs.indexOf(id) >= 0 ? " on" : "") + '" data-act="compare">' + icon("cols") + "Compare</button>" +
-      '<button class="btn" data-act="link">' + icon("link") + "Link</button>" +
-      '<button class="btn" data-act="download">' + icon("download") + "Download</button></div>" +
-
+      '<div class="d-actions">' + [
+        ["save", on ? "Saved (S)" : "Save (S)", "bookmark", on],
+        ["image", localImage(f) ? "Copy image (I)" : "Image hosted on arXiv: Copy prompt carries its URL", "image"],
+        ["bib", "Copy BibTeX (B)", "quote"],
+        ["link", "Copy link (L)", "link"],
+        ["download", "Download (D)", "download"]
+      ].map(function (a) {
+        return '<button class="icon-btn' + (a[3] ? " on" : "") + '" data-act="' + a[0] + '" title="' + esc(a[1]) + '" aria-label="' + esc(a[1]) + '">' + icon(a[2], a[3]) + "</button>";
+      }).join("") +
       (f.palette && f.palette.length ? '<div class="swatches">' + f.palette.map(function (c) {
-        return '<button data-color="' + esc(c) + '" title="' + esc(c) + '" style="background:' + esc(c) + '"></button>';
-      }).join("") + '<button class="link" data-act="palette">Copy palette</button></div>' : "") +
+        return '<button data-color="' + esc(c) + '" title="Copy ' + esc(c) + '" style="background:' + esc(c) + '"></button>';
+      }).join("") + '<button class="icon-btn sm" data-act="palette" title="Copy palette" aria-label="Copy palette">' + icon("copy") + "</button></div>" : "") +
+      "</div>" +
       (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper</h4>' + strip(siblings, id) + "</div>" : "") +
-      (looks.length ? '<div class="d-sec"><h4>Looks similar<button class="link" data-like="image">Show all</button></h4>' + strip(looks.slice(0, 8), id) + "</div>" : "") +
-      (related.length ? '<div class="d-sec"><h4>Related<button class="link" data-like="text">Show all</button></h4>' + strip(related.slice(0, 8), id) + "</div>" : "") +
-      (cites.length || citedBy.length ? '<div class="d-sec"><h4>Citations in the gallery</h4>' + paperList("Cites", cites) + paperList("Cited by", citedBy) + "</div>" : "") +
+      (near.length ? '<div class="d-sec"><h4>Similar' + (likeKind ? '<button class="link" data-like="' + likeKind + '">Show all</button>' : "") + "</h4>" + strip(near, id) + "</div>" : "") +
+      (cites.length || citedBy.length ? '<details class="d-sec d-cite"><summary>Cites ' + cites.length + " · Cited by " + citedBy.length + " in the gallery</summary>" +
+        paperList("Cites", cites) + paperList("Cited by", citedBy) + "</details>" : "") +
       "</div></div>";
     if (!detail.open) detail.showModal();
     detail.querySelector(".d-side").scrollTop = 0;
     writeHash();
   }
   function closeDetail() { if (detail.open) detail.close(); }
-  function keywords(f) {
-    var groups = [["Topics", "topic", f.p.topics, "topics"], ["Methods", "method", f.p.methods, "methods"],
-      ["Quantities", "qty", f.quantities, "quantities"], ["Gases", "gas", f.p.gases, "gases"]];
-    var rows = groups.filter(function (g) { return g[2].length; }).map(function (g) {
-      return '<div class="kw"><span>' + g[0] + "</span><div>" + g[2].map(function (v) {
-        return '<button class="chip" data-filter="' + g[1] + '" data-value="' + esc(v) + '">' + esc(lab(g[3], v)) + "</button>";
-      }).join("") + "</div></div>";
-    });
-    return rows.length ? '<div class="d-sec"><h4>Detected keywords</h4>' + rows.join("") + "</div>" : "";
+  function keywords(f) {  // clickable filters: other figure types, topics, methods, quantities, gases
+    var chips = [];
+    f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
+    [["topic", f.p.topics, "topics"], ["method", f.p.methods, "methods"], ["qty", f.quantities, "quantities"], ["gas", f.p.gases, "gases"]]
+      .forEach(function (g) { g[1].forEach(function (v) { chips.push([g[0], v, lab(g[2], v)]); }); });
+    return chips.length ? '<div class="chips">' + chips.map(function (c) {
+      return '<button class="chip" data-filter="' + c[0] + '" data-value="' + esc(c[1]) + '">' + esc(c[2]) + "</button>";
+    }).join("") + "</div>" : "";
   }
   detail.addEventListener("change", function (e) {
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
@@ -975,12 +972,10 @@
     if (!f) return;
     if (name === "save") { toggleSave(f.id); open(f.id); }
     else if (name === "prompt") copyPrompt(f);
-    else if (name === "compare") toggleCompare(f.id);
     else if (name === "image") copyImage(f);
     else if (name === "download") downloadImage(f);
     else if (name === "bib") copy(bibtex(f.p), "BibTeX copied");
     else if (name === "link") copy(figUrl(f.id), "Link copied");
-    else if (name === "cap") copy(f.label + ". " + plain(f.caption), "Caption copied");
     else if (name === "palette") copy("[" + f.palette.map(function (c) { return '"' + c + '"'; }).join(", ") + "]", "Palette copied");
     else if (name === "open" && f.anchor) window.open(f.anchor, "_blank", "noopener");
   }
@@ -1000,6 +995,46 @@
     else explore(b);
   });
 
+  // ------------------------------------------------------------------ random figures
+  // One big figure at a time, drawn from the current selection. Click or Space for another one.
+  var shuf = byIdEl("shuffle"), shufHist = [], shufAt = -1;
+  function startShuffle() { shufHist = []; shufAt = -1; showShuffle(1); }
+  function showShuffle(step) {
+    var pool = list.length ? list : F;
+    if (step < 0) { if (shufAt <= 0) return; shufAt--; }
+    else if (shufAt < shufHist.length - 1) shufAt++;
+    else {
+      var g, tries = 0;
+      do { g = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && g.id === shufHist[shufAt] && ++tries < 9);
+      shufHist.push(g.id);
+      shufAt = shufHist.length - 1;
+    }
+    var f = byId[shufHist[shufAt]], on = saved.has(f.id);
+    shuf.innerHTML = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>' +
+      '<div class="sh-bar"><div class="sh-text"><div class="eyebrow">' + eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
+      '<p class="by">' + esc([authorsShort(f.p), venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
+      '<button class="icon-btn" data-sh="prev" title="Previous (←)" aria-label="Previous"' + (shufAt ? "" : " disabled") + ">" + icon("left") + "</button>" +
+      '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
+      '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>" +
+      '<button class="btn primary" data-sh="next" title="Another figure (Space)">' + icon("dice") + "Next</button>" +
+      '<button class="icon-btn" data-sh="close" aria-label="Close">' + icon("x") + "</button></div>";
+    if (!shuf.open) shuf.showModal();
+  }
+  function shuffleAct(name) {
+    var id = shufHist[shufAt];
+    if (name === "next") showShuffle(1);
+    else if (name === "prev") showShuffle(-1);
+    else if (name === "save") { toggleSave(id); shufAt--; showShuffle(1); }
+    else if (name === "open") { shuf.close(); open(id); }
+    else shuf.close();
+  }
+  byIdEl("random").addEventListener("click", startShuffle);
+  shuf.addEventListener("click", function (e) {
+    if (e.target === shuf) { shuf.close(); return; }
+    var b = e.target.closest("[data-sh]");
+    if (b && !b.disabled) shuffleAct(b.getAttribute("data-sh"));
+  });
+
   // ------------------------------------------------------------------ feeds
   var feedsDlg = byIdEl("feeds-dialog");
   byIdEl("subscribe").addEventListener("click", function () {
@@ -1011,7 +1046,7 @@
       '<div class="feeds" tabindex="-1" autofocus>' + rows.filter(function (r) { return feeds[r[0]]; }).map(function (r) {
         return '<div class="feed"><span>' + icon("rss") + esc(r[1]) + '</span><button class="link" data-feed="' + esc(abs(feeds[r[0]])) + '">Copy link</button>' +
           '<a class="link" href="' + esc(feeds[r[0]]) + '" target="_blank" rel="noopener">Open</a></div>';
-      }).join("") + '<p class="muted">Atom feeds, updated with the gallery. Select a topic or a figure type to follow it alone. Paste the link in any feed reader (Zotero, Feedly, Thunderbird…).</p></div>';
+      }).join("") + '<p class="muted">Paste a link into any feed reader. Select a topic or a figure type to follow it alone.</p></div>';
     feedsDlg.showModal();
   });
   feedsDlg.addEventListener("click", function (e) {
@@ -1029,16 +1064,22 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); closeDetail(); byIdEl("q").focus(); byIdEl("q").select(); return; }
     if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (shuf.open) {
+      var sk = { " ": function () { showShuffle(1); }, ArrowRight: function () { showShuffle(1); }, ArrowLeft: function () { showShuffle(-1); },
+        s: function () { shuffleAct("save"); }, Enter: function () { shuffleAct("open"); } };
+      if (sk[e.key]) { e.preventDefault(); sk[e.key](); }
+      return;
+    }
     if (detail.open) {
       var keys = { ArrowLeft: function () { nav(-1); }, ArrowRight: function () { nav(1); }, s: function () { act("save"); },
         b: function () { act("bib"); }, l: function () { act("link"); }, o: function () { act("open"); },
-        p: function () { act("prompt"); }, i: function () { act("image"); }, d: function () { act("download"); },
-        c: function () { act("compare"); } };
+        p: function () { act("prompt"); }, i: function () { act("image"); }, d: function () { act("download"); } };
       if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
       return;
     }
     if (e.key === "/") { e.preventDefault(); byIdEl("q").focus(); }
     else if (e.key === "?") help.showModal();
+    else if (e.key === "r") startShuffle();
   });
   byIdEl("open-filters").innerHTML = icon("sliders");
   byIdEl("open-filters").addEventListener("click", function () { document.body.classList.add("filters-open"); });
@@ -1047,6 +1088,7 @@
   byIdEl("sem").innerHTML = icon("spark");
   byIdEl("img-search").innerHTML = icon("image");
   byIdEl("subscribe").innerHTML = icon("rss");
+  byIdEl("random").innerHTML = icon("dice");
   [["grid", "grid"], ["map", "scatter"], ["graph", "graph"]].forEach(function (v) {
     byIdEl("views").querySelector('[data-view="' + v[0] + '"]').innerHTML = icon(v[1]);
   });
@@ -1055,15 +1097,12 @@
   var m = D.meta;
   byIdEl("title").textContent = m.title;
   document.title = m.title;
-  byIdEl("foot").innerHTML = "<span>" + m.figures.toLocaleString("en") + " figures from " + m.papers + " papers</span>" +
-    "<span>Built " + esc(m.built.slice(0, 10)) + "</span>" +
-    '<a href="data/gallery.json">gallery.json</a><a href="llms.txt">llms.txt</a>' +
-    "<span>Figures belong to their authors and publishers. Cite the paper.</span>";
+  byIdEl("foot").innerHTML = "<span>Figures belong to their authors and publishers.</span>" +
+    '<a href="data/gallery.json">Data</a><a href="llms.txt">llms.txt</a>';
   var L = window.LTP = {
     D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
-    authorsShort: authorsShort, boardPrompt: boardPrompt, fmtParam: fmtParam, apply: apply, open: open,
-    showPaper: showPaper, setRank: setRank, toggleCompare: toggleCompare, hooks: {},
-    compareIds: function () { return state.vs.slice(); },
+    authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, fmtParam: fmtParam, apply: apply, open: open,
+    showPaper: showPaper, setRank: setRank, hooks: {},
     status: function (msg) { byIdEl("status").textContent = msg || ""; },
     registerView: function (name, fn) { views[name] = fn; if (state.view === name) renderView(); }
   };
