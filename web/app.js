@@ -440,35 +440,43 @@
   var terms = [];
   var rank = null;  // {scores, min, info}: semantic, image or "more like this" ranking
   function paramValues(f, k) { return (f.params && f.params[k]) || (f.p.params && f.p.params[k]) || null; }
-  function passes(f, skip) {
+  // Which filters a figure fails: null when a search or scope condition fails (no filter can bring it
+  // back), else the keys of the failing facets and parameter ranges. Computed once per change.
+  function failures(f) {
+    if (state.y0 && f.p.year < +state.y0) return null;
+    if (state.y1 && f.p.year > +state.y1) return null;
+    if (state.saved && !saved.has(f.id)) return null;
+    if (state.paper && f.paper !== state.paper) return null;
+    if (state.author && f.p.authors.indexOf(state.author) < 0) return null;
+    if (state.ids.length && state.ids.indexOf(f.id) < 0) return null;
+    if (rank && rank.scores[f.i] < rank.min) return null;
+    var hay = f.hay, abs = f.p.absLow, t;
+    for (t = 0; t < query.must.length; t++) {
+      if (!query.must[t].some(function (a) { return hay.indexOf(a) >= 0 || abs.indexOf(a) >= 0; })) return null;
+    }
+    for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return null;
+    for (t = 0; t < query.author.length; t++) if (f.authorsLow.indexOf(query.author[t]) < 0) return null;
+    if (query.types.length && !query.types.some(function (x) { return f.type.indexOf(x) === 0; })) return null;
+    if (query.y0 && (f.p.year < query.y0 || f.p.year > query.y1)) return null;
+    var out = [];
     for (var k = 0; k < FACETS.length; k++) {
       var fc = FACETS[k], sel = state.f[fc.key];
-      if (fc.key === skip || !sel.length) continue;
+      if (!sel.length) continue;
       var vals = fc.get(f), ok = false;
       for (var j = 0; j < sel.length && !ok; j++) ok = vals.indexOf(sel[j]) >= 0;
-      if (!ok) return false;
+      if (!ok) out.push(fc.key);
     }
-    if (state.y0 && f.p.year < +state.y0) return false;
-    if (state.y1 && f.p.year > +state.y1) return false;
-    if (state.saved && !saved.has(f.id)) return false;
-    if (state.paper && f.paper !== state.paper) return false;
-    if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
-    if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
     for (var pk in state.pr) {
-      if (skip === "pr:" + pk) continue;
-      var rng = state.pr[pk], vals = paramValues(f, pk);
-      if (!vals || !vals.some(function (v) { return v >= rng[0] && v <= rng[1]; })) return false;
+      var rng = state.pr[pk], pv = paramValues(f, pk);
+      if (!pv || !pv.some(function (v) { return v >= rng[0] && v <= rng[1]; })) out.push("pr:" + pk);
     }
-    if (rank && rank.scores[f.i] < rank.min) return false;
-    var hay = f.hay, abs = f.p.absLow;
-    for (var t = 0; t < query.must.length; t++) {
-      if (!query.must[t].some(function (a) { return hay.indexOf(a) >= 0 || abs.indexOf(a) >= 0; })) return false;
-    }
-    for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return false;
-    for (t = 0; t < query.author.length; t++) if (f.authorsLow.indexOf(query.author[t]) < 0) return false;
-    if (query.types.length && !query.types.some(function (x) { return f.type.indexOf(x) === 0; })) return false;
-    if (query.y0 && (f.p.year < query.y0 || f.p.year > query.y1)) return false;
-    return true;
+    return out;
+  }
+  var fails = [];  // failures of each figure, by index
+  // passes all filters, or all but the one named by skip (to count the values of that filter)
+  function passes(f, skip) {
+    var fl = fails[f.i];
+    return !!fl && (fl.length === 0 || (fl.length === 1 && fl[0] === skip));
   }
 
   var list = [];
@@ -482,6 +490,7 @@
   function apply(keepScroll) {
     query = parseQuery(state.sem ? "" : state.q);
     terms = query.must;
+    fails = F.map(failures);
     list = F.filter(function (f) { return passes(f, null); });
     // within a paper, results come before schematics and unclassified figures
     var pos = {}, seen = {};
