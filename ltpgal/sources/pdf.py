@@ -11,7 +11,17 @@ import unicodedata
 from dataclasses import dataclass
 from statistics import median
 
-CAPTION = re.compile(r"^\s*(?:fig(?:ure)?|FIG(?:URE)?)\.?\s*(\d{1,3})\s*([.:|]|[-–—]\s)?", re.I)
+# "Figure 3", "Fig. 12:", and in theses and reports "Figure 3.2", "Figure A.1"
+CAPTION = re.compile(r"^\s*(?:fig(?:ure)?|FIG(?:URE)?)\.?\s*((?:\d{1,2}|[A-Z])[.\-–]\d{1,3}|\d{1,3})\s*([.:|]|[-–—]\s)?", re.I)
+
+
+def number(printed: str) -> tuple[int, str]:
+    """Sortable number and label of a printed figure number: '3.2' -> (302, 'Figure 3.2')."""
+    parts = re.split(r"[.\-–]", printed)
+    if len(parts) == 1:
+        return int(parts[0]), "Figure " + parts[0]
+    chapter = int(parts[0]) if parts[0].isdigit() else 60 + ord(parts[0].upper()) - ord("A")
+    return chapter * 1000 + int(parts[1]), "Figure %s.%s" % (parts[0], parts[1])
 MAX_PAGES = 80
 
 
@@ -50,6 +60,8 @@ def _join(lines: list[str]) -> str:
             text = text[:-1] + line
         else:
             text = (text + " " + line) if text else line
+    if text.count("þ") >= 3:  # some fonts map the space glyph to "þ"
+        text = text.replace("þ", " ")
     return " ".join(unicodedata.normalize("NFKC", text).split())
 
 
@@ -93,7 +105,7 @@ def page_figures(page, pymupdf, seen: set[int]) -> list[dict]:
         m = CAPTION.match(b.text)
         if not m or len(b.text) < 12:
             return None
-        return int(m.group(1)) if (m.group(2) or b.bold or b.size < body_size - 0.4) else None
+        return number(m.group(1)) if (m.group(2) or b.bold or b.size < body_size - 0.4) else None
 
     H = page.rect.height
 
@@ -117,7 +129,7 @@ def page_figures(page, pymupdf, seen: set[int]) -> list[dict]:
     mid = W / 2
 
     out = []
-    for cap, num in sorted(captions, key=lambda c: c[0].rect.y0):
+    for cap, (num, label) in sorted(captions, key=lambda c: c[0].rect.y0):
         if num in seen:
             continue
         r = cap.rect
@@ -163,7 +175,7 @@ def page_figures(page, pymupdf, seen: set[int]) -> list[dict]:
         if box is None or box.width < 40 or box.height < 30:
             continue
         seen.add(num)
-        out.append({"num": num, "label": "Figure %d" % num, "caption": _caption_text(cap, blocks),
+        out.append({"num": num, "label": label, "caption": _caption_text(cap, blocks),
                     "page": page.number, "bbox": [round(v, 1) for v in box]})
     return out
 

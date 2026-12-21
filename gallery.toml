@@ -13,8 +13,9 @@ results_per_keyword = 200      # OpenAlex results per keyword (one request each,
 open_access_pass = true        # a second search per keyword, restricted to open-access works
 min_score = 3.0                # minimum relevance score (title + abstract)
 max_papers = 2000
+max_theses = 150               # theses and reports among them (long PDFs, many figures each)
 cache_days = 14
-work_types = ["article", "preprint", "review"]
+work_types = ["article", "preprint", "review", "dissertation", "report"]   # dissertations and reports come from university and lab repositories worldwide
 fields = ["Physics and Astronomy", "Engineering", "Mathematics", "Computer Science", "Energy"]
 exclude = [
   "food*", "seed*", "wound*", "cancer*", "tumo*", "bacteri*", "steriliz*", "sterilis*", "agricultur*",
@@ -33,6 +34,11 @@ include_dois = []              # always included, e.g. "10.48550/arXiv.2510.1838
 enabled = true
 results_per_keyword = 200
 categories = ["physics.plasm-ph", "physics.comp-ph", "math.NA", "physics.flu-dyn"]
+
+[discovery.hal]                # theses with their full text on HAL, the French open archive
+enabled = true
+results_per_keyword = 30
+doc_types = ["THESE"]
 
 [sources]
 # Tried in this order until one returns figures.

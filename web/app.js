@@ -208,7 +208,7 @@
   // ------------------------------------------------------------------ data
   var SOURCE = { "arxiv-html": "arXiv HTML", "arxiv-pdf": "arXiv PDF", "open-access": "Open-access PDF",
     library: "Your library", tdm: "Publisher (TDM)" };
-  var VENUE = { journal: "Journal", preprint: "Preprint", conference: "Conference", other: "Other" };
+  var VENUE = { journal: "Journal", preprint: "Preprint", conference: "Conference", thesis: "Thesis", report: "Report", other: "Other" };
   var paperIds = Object.keys(P).sort(function (a, b) { return P[b].score - P[a].score; });
   var paperRank = {};
   paperIds.forEach(function (id, k) { paperRank[id] = k; });

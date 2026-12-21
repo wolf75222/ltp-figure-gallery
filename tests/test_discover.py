@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from ltpgal import config
-from ltpgal.discover import _merge, from_arxiv, parse_atom
+from ltpgal.discover import _merge, from_arxiv, from_hal, licence_from_url, parse_atom
 
 CFG = config.load(Path(__file__).resolve().parent.parent)
 
@@ -40,6 +40,23 @@ class DiscoverTest(unittest.TestCase):
         merged = _merge([pre, pub])
         self.assertEqual(len(merged), 1)
         self.assertEqual((merged[0]["id"], merged[0]["doi"], merged[0]["citations"]), ("W9", "10.1/x", 5))
+
+
+    def test_from_hal_keeps_relevant_theses_with_full_text(self):
+        doc = {"halId_s": "tel-01234567", "en_title_s": ["Particle-in-cell simulations of a Hall thruster plasma"],
+               "title_s": ["Simulations particulaires d'un propulseur de Hall"], "authFullName_s": ["A. Doe"],
+               "producedDateY_i": 2021, "en_abstract_s": ["We study electron transport in a Hall thruster with PIC simulations."],
+               "fileMain_s": "https://theses.hal.science/tel-01234567/document",
+               "licence_s": "http://creativecommons.org/licenses/by-nc/4.0/"}
+        p = from_hal(CFG, doc)
+        self.assertEqual((p["id"], p["venue_type"], p["license"]), ("HAL-tel-01234567", "thesis", "cc-by-nc"))
+        self.assertEqual(p["oa"][0]["url"], doc["fileMain_s"])
+        self.assertIsNone(from_hal(CFG, dict(doc, fileMain_s="")))
+        self.assertIsNone(from_hal(CFG, dict(doc, en_title_s=["Wine tasting"], en_abstract_s=["Grapes."])))
+
+    def test_licence_from_url(self):
+        self.assertEqual(licence_from_url("https://creativecommons.org/publicdomain/zero/1.0/"), "public-domain")
+        self.assertEqual(licence_from_url("http://hal.archives-ouvertes.fr/licences/copyright/"), "")
 
 
 if __name__ == "__main__":

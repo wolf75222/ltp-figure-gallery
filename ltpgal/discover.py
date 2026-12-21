@@ -12,7 +12,10 @@ SELECT = ("id,doi,title,publication_year,publication_date,type,cited_by_count,pr
           "locations,best_oa_location,primary_topic,authorships,abstract_inverted_index")
 ARXIV_URL = re.compile(r"arxiv\.org/(?:abs|pdf|html)/([a-z\-]+(?:\.[a-z]{2})?/\d{7}|\d{4}\.\d{4,5})", re.I)
 ARXIV_DOI = re.compile(r"^10\.48550/arxiv\.(.+)$", re.I)
-VENUE_RANK = {"journal": 0, "conference": 1, "other": 2, "preprint": 3}
+VENUE_RANK = {"journal": 0, "conference": 1, "thesis": 2, "report": 2, "other": 2, "preprint": 3}
+HAL_API = "https://api.archives-ouvertes.fr/search/"
+HAL_FIELDS = ("halId_s,title_s,en_title_s,authFullName_s,producedDateY_i,en_abstract_s,fileMain_s,licence_s,"
+              "doiId_s,uri_s")
 VERSION_RANK = {"publishedVersion": 0, "acceptedVersion": 1, "submittedVersion": 2}
 
 
@@ -90,6 +93,8 @@ def to_paper(cfg: dict, work: dict, *, filtered: bool = True, pinned: bool = Fal
     arxiv = _arxiv_id(work)
     if venue.lower() == "arxiv" or work.get("type") == "preprint":
         venue_type = "preprint"
+    elif work.get("type") in ("dissertation", "report"):
+        venue_type = "thesis" if work["type"] == "dissertation" else "report"
     else:
         venue_type = stype if stype in ("journal", "conference") else "other"
     pdfs, licence = _open_access(work)
@@ -229,6 +234,60 @@ def arxiv_licences(ctx, papers: list[dict], log=print) -> None:
         log("  licences: %d arXiv papers checked" % len(todo))
 
 
+def licence_from_url(url: str) -> str:
+    """'https://creativecommons.org/licenses/by-nc/4.0/' -> 'cc-by-nc'; other licences -> ''."""
+    m = re.search(r"creativecommons.org/(licenses|publicdomain)/([a-z-]+)", url or "", re.I)
+    if not m:
+        return ""
+    return "public-domain" if m.group(1).lower() == "publicdomain" else "cc-" + m.group(2).lower()
+
+
+def from_hal(cfg: dict, doc: dict) -> dict | None:
+    """A HAL thesis with its full text, scored on its English title and abstract."""
+    first = lambda v: (v[0] if isinstance(v, list) and v else v) or ""
+    title = clean(first(doc.get("en_title_s")) or first(doc.get("title_s")))
+    abstract = clean(first(doc.get("en_abstract_s")))
+    if len(title) < 8 or not doc.get("fileMain_s"):
+        return None
+    disc = cfg["discovery"]
+    text = norm(title + " " + abstract)
+    relevance, _ = score(cfg["topics"], title, abstract)
+    if relevance < float(disc["min_score"]) or hits(disc.get("exclude", ()), text)             or (disc.get("require") and not hits(disc["require"], text)):
+        return None
+    authors = doc.get("authFullName_s") or []
+    year = int(doc.get("producedDateY_i") or 0)
+    url = doc["fileMain_s"]
+    licence = licence_from_url(doc.get("licence_s", ""))
+    return {
+        "id": "HAL-" + doc["halId_s"], "title": title, "authors": authors[:10], "more_authors": len(authors) > 10,
+        "year": year, "date": str(year), "venue": "PhD thesis", "venue_type": "thesis",
+        "doi": (doc.get("doiId_s") or "").lower(), "arxiv": "", "citations": 0, "score": relevance,
+        "license": licence, "abstract": abstract[:2000],
+        "oa": [{"url": url, "host": urllib.parse.urlsplit(url).hostname or "", "version": "publishedVersion",
+                "license": licence}],
+    }
+
+
+def search_hal(ctx, keywords: list[str], *, refresh: bool = False, log=print) -> list[dict]:
+    """Theses deposited with their full text on HAL, the French open archive (one request per keyword)."""
+    hcfg = ctx.cfg["discovery"].get("hal", {})
+    if not hcfg.get("enabled"):
+        return []
+    y0, y1 = ctx.cfg["project"]["years"]
+    kinds = " OR ".join(hcfg.get("doc_types", ["THESE"]))
+    papers = []
+    for i, kw in enumerate(keywords, 1):
+        params = {"q": '"%s"' % kw, "fq": ["docType_s:(%s)" % kinds, "submitType_s:file", "producedDateY_i:[%d TO %d]" % (y0, y1)],
+                  "fl": HAL_FIELDS, "rows": str(hcfg.get("results_per_keyword", 30)), "wt": "json"}
+        r = ctx.http.get(HAL_API + "?" + urllib.parse.urlencode(params, doseq=True), "hal",
+                         max_age_days=ctx.cfg["discovery"]["cache_days"], refresh=refresh)
+        docs = r.json().get("response", {}).get("docs", []) if r.ok else []
+        kept = [p for p in (from_hal(ctx.cfg, d) for d in docs) if p]
+        papers += kept
+        log("  %2d/%d  HAL %-38s %3d/%d" % (i, len(keywords), kw, len(kept), len(docs)))
+    return papers
+
+
 def search_arxiv(ctx, keywords: list[str], *, refresh: bool = False, log=print) -> list[dict]:
     """Preprints from the arXiv API (one request per keyword, 3 s apart as arXiv asks)."""
     acfg = ctx.cfg["discovery"].get("arxiv", {})
@@ -290,8 +349,9 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
 
     found = [p for p in (to_paper(cfg, w) for w in works.values()) if p]
     preprints = search_arxiv(ctx, keywords, refresh=refresh, log=log)
+    theses = search_hal(ctx, keywords, refresh=refresh, log=log)
     earlier = [p for p in store.load_papers(ctx.paths.papers) if not p.get("pinned") and _still_relevant(cfg, p)]
-    papers = _merge(found + preprints + earlier)
+    papers = _merge(found + preprints + theses + earlier)
 
     # arXiv-only records: complete them from OpenAlex (citations, licence, open-access copies)
     bare = [p for p in papers if p["id"].startswith("arXiv-")]
@@ -306,6 +366,16 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
     papers = _merge(papers)
     # papers whose figures can be read legally for free (arXiv, open access) come first
     papers.sort(key=lambda p: (not (p.get("arxiv") or p.get("oa")), -p["score"], -p["citations"]))
+    # theses and reports are long documents: keep the most relevant ones only
+    cap, long_docs = int(disc.get("max_theses", 150)), 0
+    kept = []
+    for p in papers:
+        if p["venue_type"] in ("thesis", "report"):
+            long_docs += 1
+            if long_docs > cap:
+                continue
+        kept.append(p)
+    papers = kept
     papers = papers[: max_papers or int(disc["max_papers"])]
 
     previous = {p["id"]: p for p in store.load_papers(ctx.paths.papers) if p.get("pinned")}

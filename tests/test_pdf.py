@@ -50,5 +50,12 @@ class PdfExtractTest(unittest.TestCase):
         self.check(True)
 
 
+    def test_chapter_numbers(self):
+        from ltpgal.sources.pdf import CAPTION, number
+        self.assertEqual(number(CAPTION.match("Figure 3.2: Ion density").group(1)), (3002, "Figure 3.2"))
+        self.assertEqual(number(CAPTION.match("Fig. 12. Sheath").group(1)), (12, "Figure 12"))
+        self.assertEqual(number(CAPTION.match("Figure A.1 – Mesh").group(1))[1], "Figure A.1")
+
+
 if __name__ == "__main__":
     unittest.main()
