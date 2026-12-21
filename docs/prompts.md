@@ -1,5 +1,4 @@
-| [←&nbsp;Explore](explore.md) | [Home](../README.md) · [Start](start.md) · [Explore](explore.md) · Prompts · [Sources](sources.md) · [Configure](configure.md) · [Commands](commands.md) | [Sources&nbsp;→](sources.md) |
-|:--|:-:|--:|
+<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <a href="explore.md">Explore</a> · <b>Prompts</b> · <a href="sources.md">Sources</a> · <a href="configure.md">Configure</a> · <a href="commands.md">Commands</a></p>
 
 # AI prompts
 
@@ -13,9 +12,7 @@ Every figure has a **Copy prompt** button (also on each card, or `P`). It copies
 | tikz | TikZ/pgfplots |
 | adapt | use as a model for your own data |
 | style | extract the style as rcParams |
-| critique | what works, what to fix |
 | layout | layout variants |
-| caption | rewrite the caption |
 | explain | what the figure shows |
 
 Pick one in the figure view; it becomes the default. Edit or add templates under `[prompts]` in [`gallery.toml`](../gallery.toml).

@@ -1,5 +1,4 @@
-| [←&nbsp;Configure](configure.md) | [Home](../README.md) · [Start](start.md) · [Explore](explore.md) · [Prompts](prompts.md) · [Sources](sources.md) · [Configure](configure.md) · Commands | [Home&nbsp;↑](../README.md) |
-|:--|:-:|--:|
+<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <a href="explore.md">Explore</a> · <a href="prompts.md">Prompts</a> · <a href="sources.md">Sources</a> · <a href="configure.md">Configure</a> · <b>Commands</b></p>
 
 # Commands
 

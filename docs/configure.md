@@ -1,9 +1,8 @@
-| [←&nbsp;Sources](sources.md) | [Home](../README.md) · [Start](start.md) · [Explore](explore.md) · [Prompts](prompts.md) · [Sources](sources.md) · Configure · [Commands](commands.md) | [Commands&nbsp;→](commands.md) |
-|:--|:-:|--:|
+<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <a href="explore.md">Explore</a> · <a href="prompts.md">Prompts</a> · <a href="sources.md">Sources</a> · <b>Configure</b> · <a href="commands.md">Commands</a></p>
 
 # Configure
 
-Everything specific to the field lives in [`gallery.toml`](../gallery.toml): keywords and topic weights, figure types, methods, quantities, gases, colormaps, prompt templates. Edit a rule and run `ltpgal build`: figures are reclassified, nothing is downloaded again. Pointing the gallery at another field means editing this file only.
+Everything specific to the field lives in [`gallery.toml`](../gallery.toml): keywords and topic weights, figure types, methods, quantities, gases, colormaps, search synonyms, prompt templates. Edit a rule and run `ltpgal build`: figures are reclassified, nothing is downloaded again. Pointing the gallery at another field means editing this file only.
 
 ## Manual fixes
 
