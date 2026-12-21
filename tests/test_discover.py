@@ -2,7 +2,12 @@ import unittest
 from pathlib import Path
 
 from ltpgal import config
-from ltpgal.discover import _merge, select, from_arxiv, from_hal, from_ntrs, from_zenodo, licence_from_id, licence_from_url, parse_atom
+from ltpgal.catalogues.arxiv import from_arxiv, parse_atom
+from ltpgal.catalogues.common import licence_from_url
+from ltpgal.catalogues.hal import from_hal
+from ltpgal.catalogues.ntrs import from_ntrs
+from ltpgal.catalogues.zenodo import from_zenodo, licence_from_id
+from ltpgal.discover import _merge, select
 
 CFG = config.load(Path(__file__).resolve().parent.parent)
 

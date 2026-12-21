@@ -1,7 +1,7 @@
 """Rule-based labels for papers and figures (rules come from gallery.toml)."""
 from __future__ import annotations
 
-from .discover import score
+from .catalogues.common import score
 from .text import first_hit, hits, matching, norm
 
 

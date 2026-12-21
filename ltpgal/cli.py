@@ -92,14 +92,14 @@ def cmd_update(ctx, a):
 
 
 def cmd_import(ctx, a):
-    from . import discover
+    from .catalogues import openalex
     from .sources import library
     step("import")
     pdfs = library.index(ctx, [Path(d) for d in a.folders], log=log)
     if a.add:
         papers = store.load_papers(ctx.paths.papers)
         known = {p["doi"] for p in papers} | {"10.48550/arxiv." + p["arxiv"].lower() for p in papers if p["arxiv"]}
-        new = discover.fetch_dois(ctx, [d for d in pdfs if d not in known])
+        new = openalex.fetch_dois(ctx, [d for d in pdfs if d not in known])
         store.write(ctx.paths.papers, {**store.read(ctx.paths.papers, {}), "papers": papers + new})
         log("  %d papers added from the library" % len(new))
 
