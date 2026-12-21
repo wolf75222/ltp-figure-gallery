@@ -6,12 +6,12 @@
 title = "LTP Figures"
 description = "Reference figures from low-temperature plasma research"
 years = [2008, 2026]
-url = ""                       # public URL of the site, used in llms.txt
+url = "https://wolf75222.github.io/ltp-figure-gallery/"   # public site, used in llms.txt and prompts
 
 [discovery]
 results_per_keyword = 50       # OpenAlex results per keyword (one request each)
 min_score = 3.0                # minimum relevance score (title + abstract)
-max_papers = 400
+max_papers = 800
 cache_days = 14
 work_types = ["article", "preprint", "review"]
 fields = ["Physics and Astronomy", "Engineering", "Mathematics", "Computer Science", "Energy"]
@@ -26,6 +26,11 @@ require = [                    # at least one must appear in the title or abstra
 ]
 include_dois = []              # always included, e.g. "10.48550/arXiv.2510.18380"
 
+[discovery.arxiv]              # preprints from the arXiv API, same keywords and scoring
+enabled = true
+results_per_keyword = 100
+categories = ["physics.plasm-ph", "physics.comp-ph", "math.NA", "physics.flu-dyn"]
+
 [sources]
 # Tried in this order until one returns figures.
 #   arxiv-html   figures and captions from arXiv's HTML (LaTeXML) or ar5iv
@@ -35,21 +40,25 @@ include_dois = []              # always included, e.g. "10.48550/arXiv.2510.1838
 #   tdm          publisher text-and-data-mining links from Crossref (institutional access or token)
 order = ["arxiv-html", "library", "open-access", "arxiv-pdf", "tdm"]
 
-[sources.tokens]
-# Publisher TDM tokens, read from the environment. Without them, TDM links only work
-# from a network with a subscription (IP-based access).
+[http.tokens]
+# API keys read from the environment, sent only to their host. OpenAlex: free key, needed
+# beyond its small daily quota. Publisher TDM: without a token, TDM links only work from a
+# network with a subscription (IP-based access).
+"api.openalex.org" = { header = "Authorization", env = "OPENALEX_API_KEY", prefix = "Bearer " }
 "api.elsevier.com" = { header = "X-ELS-APIKey", env = "ELSEVIER_API_KEY" }
 "api.wiley.com" = { header = "Wiley-TDM-Client-Token", env = "WILEY_TDM_TOKEN" }
 
 [http.interval]                # seconds between two requests to the same host
-"arxiv.org" = 1.0
-"export.arxiv.org" = 3.0
-"ar5iv.labs.arxiv.org" = 1.0
+"arxiv.org" = 15.0             # Crawl-delay in arxiv.org/robots.txt
+"ar5iv.labs.arxiv.org" = 15.0
+"export.arxiv.org" = 3.0       # arXiv API terms
+"oaipmh.arxiv.org" = 3.0
 "api.openalex.org" = 0.1
 "api.crossref.org" = 0.2
 default = 1.0
 
 [media]
+remote_images = false          # download arXiv images for thumbnails (slow: 15 s each); off = shown from arXiv
 thumb_width = 560
 full_width = 1800
 pdf_dpi = 200
@@ -64,14 +73,15 @@ label = "Moment methods"
 weight = 3.0
 keywords = ["plasma fluid model", "moment methods", "high-order moment models", "moment closure",
   "hyperbolic moment equations", "Grad moment method", "quadrature-based moment methods", "HyQMOM",
-  "multi-fluid plasma model"]
+  "multi-fluid plasma model", "quadrature method of moments", "maximum entropy closure", "ten-moment model",
+  "13-moment equations", "Gaussian moment closure"]
 variants = ["moment method", "moment model", "moment equations", "quadrature method of moments", "QBMM",
   "CHyQMOM", "EQMOM", "13-moment", "Grad's moment", "maximum-entropy closure", "ten-moment", "multi-fluid"]
 
 [topics.ions]
 label = "Ion transport"
 weight = 2.5
-keywords = ["non-equilibrium ion transport", "ion velocity distribution function", "ion temperature anisotropy"]
+keywords = ["non-equilibrium ion transport", "ion velocity distribution function", "ion temperature anisotropy", "ion energy distribution function", "ion distribution function sheath"]
 variants = ["IVDF", "IEDF", "ion energy distribution function", "ion distribution function", "ion transport",
   "ion temperature", "anisotropy", "ion kinetics"]
 
@@ -79,7 +89,8 @@ variants = ["IVDF", "IEDF", "ion energy distribution function", "ion distributio
 label = "Kinetic / PIC-MCC"
 weight = 2.0
 keywords = ["particle-in-cell", "PIC/MCC", "Monte Carlo collisions", "hybrid fluid-kinetic model",
-  "fluid versus kinetic comparison"]
+  "fluid versus kinetic comparison", "PIC simulation capacitively coupled", "Vlasov simulation plasma sheath",
+  "direct kinetic simulation plasma"]
 variants = ["PIC simulation", "PIC-MCC", "Monte Carlo collision", "kinetic simulation", "Vlasov",
   "fluid-kinetic", "kinetic and fluid", "fluid and kinetic"]
 
@@ -87,42 +98,43 @@ variants = ["PIC simulation", "PIC-MCC", "Monte Carlo collision", "kinetic simul
 label = "Collisions & cross sections"
 weight = 2.0
 keywords = ["ion-neutral collisions", "charge exchange collisions", "electron-neutral collisions",
-  "realistic collision cross sections", "Boltzmann collision operator"]
+  "realistic collision cross sections", "Boltzmann collision operator", "ion-neutral cross sections", "null collision Monte Carlo", "electron-impact cross sections"]
 variants = ["ion-neutral collision", "charge exchange", "resonant charge transfer", "elastic collisions",
   "collision cross section", "cross sections", "LXCat", "BGK"]
 
 [topics.electrons]
 label = "Electron kinetics"
 weight = 2.0
-keywords = ["electron transport", "electron energy distribution function", "nonlocal electron kinetics"]
+keywords = ["electron transport", "electron energy distribution function", "nonlocal electron kinetics", "electron Boltzmann equation", "two-term Boltzmann solver", "electron swarm parameters"]
 variants = ["EEDF", "EEPF", "electron kinetics", "nonlocal electron", "Boltzmann equation",
   "two-term approximation", "multi-term", "electron swarm", "swarm parameters"]
 
 [topics.sheath]
 label = "Sheaths"
 weight = 1.5
-keywords = ["plasma sheath", "collisional sheath"]
+keywords = ["plasma sheath", "collisional sheath", "Bohm criterion", "presheath"]
 variants = ["sheath", "presheath", "Bohm criterion", "plasma-wall transition"]
 
 [topics.exb]
 label = "E×B & propulsion"
 weight = 1.5
 keywords = ["Hall thruster", "ExB plasma", "electron cyclotron drift instability", "anomalous electron transport",
-  "magnetized low-temperature plasma", "electric propulsion"]
+  "magnetized low-temperature plasma", "electric propulsion", "rotating spoke", "azimuthal instability Hall thruster", "breathing mode Hall thruster",
+  "Penning discharge", "magnetron discharge simulation"]
 variants = ["Hall effect thruster", "Hall-effect thruster", "E x B", "E×B", "ExB", "crossed-field", "ECDI",
   "anomalous transport", "magnetized plasma", "ion thruster", "magnetron", "Penning discharge"]
 
 [topics.rf]
 label = "RF discharges"
 weight = 1.0
-keywords = ["capacitively coupled plasma", "inductively coupled plasma", "radio-frequency discharge", "argon discharge"]
+keywords = ["capacitively coupled plasma", "inductively coupled plasma", "radio-frequency discharge", "argon discharge", "electron heating capacitive discharge", "ion energy distribution capacitive"]
 variants = ["capacitively coupled", "inductively coupled", "CCP", "RF discharge", "rf plasma",
   "radio frequency discharge", "argon plasma", "glow discharge"]
 
 [topics.ltp]
 label = "Low-temperature plasma"
 weight = 1.0
-keywords = ["low-temperature plasma", "weakly ionized plasma", "partially ionized plasma"]
+keywords = ["low-temperature plasma", "weakly ionized plasma", "partially ionized plasma", "gas discharge simulation"]
 variants = ["low temperature plasma", "weakly ionised plasma", "partially ionised plasma", "gas discharge"]
 
 # --------------------------------------------------------------------------- figure types
@@ -320,3 +332,25 @@ jet = ["#00007f", "#0000ff", "#007fff", "#00ffff", "#7fff7f", "#ffff00", "#ff7f0
 turbo = ["#30123b", "#4662d7", "#36aaf9", "#1ae4b6", "#72fe5e", "#c8ef34", "#faba39", "#f66b19", "#ca2a04", "#7a0403"]
 coolwarm = ["#3b4cc0", "#6282ea", "#8db0fe", "#b8d0f9", "#dddcdc", "#f5c4ad", "#f49a7b", "#e7674e", "#b40426"]
 RdBu = ["#053061", "#2166ac", "#4393c3", "#92c5de", "#d1e5f0", "#f7f7f7", "#fddbc7", "#f4a582", "#d6604d", "#b2182b", "#67001f"]
+
+# --------------------------------------------------------------------------- AI prompts
+# "Copy prompt" in the site and "ltpgal prompt" fill these templates. Placeholders:
+# {image} {source} {label} {type} {caption} {title} {authors} {venue} {year} {doi} {colors}
+# Board prompts (saved figures) repeat {figure} for each figure, numbered as {n}.
+
+[prompts.recreate]
+label = "Recreate in matplotlib"
+text = """Open this scientific figure and use it as a design reference: {image} (source: {source}). It is {label}, a {type} plot from "{title}" by {authors} ({venue}, {year}); caption: "{caption}". Describe its layout, panel arrangement, axes and scales, line and marker styles, colours ({colors}) and annotations, then write a self-contained matplotlib script that reproduces this design for my own data, with clear placeholders where my data goes."""
+
+[prompts.inspire]
+label = "Adapt to my figure"
+text = """I am designing a figure for a paper on low-temperature plasma physics. Open this reference figure: {image} (source: {source}); it is {label}, a {type} plot from "{title}" ({authors}, {venue}, {year}), captioned: "{caption}". Explain what makes it clear and effective, what I should borrow for my own figure (layout, encoding of the compared quantities, colours {colors}, labelling), and what to avoid, as a short, concrete checklist."""
+
+[prompts.explain]
+label = "Explain the figure"
+text = """Open this figure from "{title}" ({authors}, {venue}, {year}): {image} (source: {source}). Its caption reads: "{caption}". Explain what is plotted, how to read each panel, the physical meaning of the trends, and the main conclusion a plasma physicist should draw from it."""
+
+[prompts.board]
+label = "Compare saved figures"
+text = """Here are {count} reference figures for a figure I am designing. Open each one, compare their layouts, encodings and colour choices, and propose a design for my figure that combines their strengths, with a matplotlib skeleton."""
+figure = """{n}. {image} ({label}, {type}, from "{title}", {authors}, {year}; source: {source}). Caption: "{caption}\""""

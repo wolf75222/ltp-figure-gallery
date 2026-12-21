@@ -1,6 +1,6 @@
 import unittest
 
-from ltpgal.text import first_hit, hits, norm
+from ltpgal.text import first_hit, hits, norm, tex_to_text
 
 
 class TextTest(unittest.TestCase):
@@ -20,6 +20,12 @@ class TextTest(unittest.TestCase):
     def test_first_hit_position(self):
         text = norm("Density profiles compared with the distribution function")
         self.assertLess(first_hit(["profile*"], text), first_hit(["distribution function*"], text))
+
+
+class TexTest(unittest.TestCase):
+    def test_tex_to_text(self):
+        self.assertEqual(tex_to_text(r"Density $n_{e}$ at $t=$ 1 $\text{\,}\mathrm{\SIUnitSymbolMicro s}$ and $T_{\parallel}$"),
+                         "Density n_e at t= 1 µs and T_∥")
 
 
 if __name__ == "__main__":

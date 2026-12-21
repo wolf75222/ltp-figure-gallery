@@ -22,11 +22,10 @@ class Context:
 
 
 def context() -> Context:
-    from .sources.tdm import headers
     root = config.find_root()
     cfg = config.load(root)
     paths = config.Paths(root)
-    http = Http(paths.cache, cfg.get("http", {}).get("interval", {}), headers(cfg))
+    http = Http(paths.cache, cfg.get("http", {}).get("interval", {}), config.auth_headers(cfg))
     return Context(paths, cfg, http, store.read(paths.library, {"pdfs": {}})["pdfs"])
 
 
@@ -58,7 +57,7 @@ def cmd_harvest(ctx, a):
 def cmd_media(ctx, a):
     from . import media
     step("media")
-    media.run(ctx, limit=a.limit, force=a.force, workers=a.workers, log=log)
+    media.run(ctx, limit=a.limit, force=a.force, public=a.public, workers=a.workers, log=log)
 
 
 def cmd_build(ctx, a):
@@ -90,7 +89,12 @@ def cmd_import(ctx, a):
 def cmd_search(ctx, a):
     from . import search
     return search.run(ctx, a.query, kind=a.type, topic=a.topic, method=a.method, compare=a.compare,
-                      limit=a.limit, as_json=a.json)
+                      limit=a.limit, as_json=a.json, as_prompt=a.prompt)
+
+
+def cmd_prompt(ctx, a):
+    from . import search
+    return search.prompt(ctx, a.ids, a.template)
 
 
 def cmd_status(ctx, a):
@@ -148,6 +152,7 @@ def parser() -> argparse.ArgumentParser:
     p = add("media", cmd_media, "make thumbnails and analyse colours")
     p.add_argument("--limit", type=int, default=0, help="process at most N papers")
     p.add_argument("--force", action="store_true", help="redo existing thumbnails")
+    p.add_argument("--public", action="store_true", help="only papers under an open licence")
     p.add_argument("--workers", type=int, default=4)
     p = add("build", cmd_build, "write the static site to site/")
     p.add_argument("--public", action="store_true", help="only papers under an open licence")
@@ -165,6 +170,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--compare", action="store_true", help="figures comparing methods only")
     p.add_argument("--limit", type=int, default=10)
     p.add_argument("--json", action="store_true")
+    p.add_argument("--prompt", action="store_true", help="print an AI prompt for the results")
+    p = add("prompt", cmd_prompt, "print the AI prompt for figures (several ids: comparison prompt)")
+    p.add_argument("ids", nargs="+", help="figure ids, as shown by search")
+    p.add_argument("--template", default="", help="prompt template from gallery.toml, e.g. recreate")
     add("status", cmd_status, "coverage summary")
     p = add("serve", cmd_serve, "serve site/ on localhost")
     p.add_argument("--port", type=int, default=8000)

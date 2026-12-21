@@ -20,7 +20,7 @@
   </a>
   <label class="search">
     <span class="search-icon" aria-hidden="true"></span>
-    <input id="q" type="search" placeholder="Search captions, titles, authors" autocomplete="off" spellcheck="false" aria-label="Search">
+    <input id="q" type="search" placeholder='Search: IVDF sheath  "moment model"  -schematic  author:boeuf  year:2020-2026' autocomplete="off" spellcheck="false" aria-label="Search">
     <kbd>/</kbd>
   </label>
   <div class="top-actions">
@@ -50,6 +50,7 @@
           <option value="newest">Newest</option>
           <option value="cited">Most cited</option>
           <option value="paper">By paper</option>
+          <option value="shuffle">Shuffle</option>
         </select>
         <div class="seg" id="density" role="group" aria-label="Card size">
           <button data-d="s" aria-label="Small cards">S</button>
@@ -72,12 +73,16 @@
   <dl>
     <dt><kbd>/</kbd> <kbd>⌘K</kbd></dt><dd>Search</dd>
     <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next figure</dd>
+    <dt><kbd>P</kbd></dt><dd>Copy AI prompt</dd>
+    <dt><kbd>I</kbd></dt><dd>Copy image</dd>
     <dt><kbd>S</kbd></dt><dd>Save figure</dd>
     <dt><kbd>B</kbd></dt><dd>Copy BibTeX</dd>
     <dt><kbd>L</kbd></dt><dd>Copy link to figure</dd>
     <dt><kbd>O</kbd></dt><dd>Open in source</dd>
+    <dt><kbd>D</kbd></dt><dd>Download image</dd>
     <dt><kbd>Esc</kbd></dt><dd>Close</dd>
   </dl>
+  <p class="help-q">Search: <code>"exact phrase"</code> <code>-exclude</code> <code>author:name</code> <code>year:2018-2024</code> <code>type:vdf</code></p>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

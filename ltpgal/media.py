@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from . import store
 
 GAP = 8
+VERSION = 2          # bump to regenerate every thumbnail
 
 
 def _is_svg(url: str) -> bool:
@@ -125,6 +126,7 @@ def _pdf_bytes(ctx, url: str) -> bytes | None:
 
 def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
     mcfg = ctx.cfg.get("media", {})
+    fetch_remote = bool(mcfg.get("remote_images", False))
     thumb_w, full_w = int(mcfg.get("thumb_width", 560)), int(mcfg.get("full_width", 1800))
     dpi, quality = int(mcfg.get("pdf_dpi", 200)), int(mcfg.get("quality", 80))
     out = ctx.paths.media
@@ -135,21 +137,20 @@ def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
             full = None
             try:
                 if "images" in f:
-                    if _is_svg(f["images"][0]):
-                        # browsers render arXiv SVGs faithfully; local rasterisers do not (CSS styles)
-                        f["media"] = {"remote": True}
-                        continue
+                    # SVG: browsers render arXiv SVGs faithfully, local rasterisers do not (CSS styles).
+                    # Rasters: used from the cache, downloaded only if [media].remote_images is on.
                     panels = []
-                    for url in f["images"][:3]:
+                    for url in f["images"][:2]:
                         if _is_svg(url):
-                            continue
-                        r = ctx.http.get(url, "img")
-                        if r.ok:
+                            break
+                        r = ctx.http.get(url, "img") if fetch_remote else ctx.http.cached(url, "img")
+                        if r is not None and r.ok:
                             panels.append(_rgb(_open(r.body)))
                     if not panels:
-                        f["media"] = {"error": "image"}
+                        f["media"] = {"remote": True, "v": VERSION}
                         continue
                     im = _hstack(panels)
+                    full = _fit(im, full_w)
                 else:
                     if doc is None:
                         import pymupdf
@@ -174,7 +175,8 @@ def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
             small.thumbnail((180, 180))
             px = list(small.getdata())
             f["media"] = {"thumb": "media/%s.webp" % f["id"], "full": "media/%s.full.webp" % f["id"] if full else None,
-                          "w": thumb.width, "h": thumb.height, "palette": palette(px), "colormap": colormap(px, luts)}
+                          "w": thumb.width, "h": thumb.height, "palette": palette(px), "colormap": colormap(px, luts),
+                          "v": VERSION}
     finally:
         if doc is not None:
             doc.close()
@@ -182,14 +184,18 @@ def _render_paper(ctx, figs: list[dict], luts: dict) -> None:
 
 def _needs(ctx, f: dict, force: bool) -> bool:
     m = f.get("media")
-    if force or not m:
+    if force or not m or m.get("v") != VERSION:
         return True
+    if m.get("remote"):
+        return bool(ctx.cfg.get("media", {}).get("remote_images"))
     return "thumb" in m and not (ctx.paths.site / m["thumb"]).exists()
 
 
-def run(ctx, *, limit: int = 0, force: bool = False, workers: int = 4, log=print) -> None:
+def run(ctx, *, limit: int = 0, force: bool = False, public: bool = False, workers: int = 4, log=print) -> None:
+    """Thumbnails for the figures of current papers (only openly licensed papers when public)."""
+    from .build import is_open
     db = store.load_figures(ctx.paths.figures)
-    current = {p["id"] for p in store.load_papers(ctx.paths.papers)}
+    current = {p["id"] for p in store.load_papers(ctx.paths.papers) if not public or is_open(p)}
     luts = colormap_luts(ctx.cfg)
     groups: dict[str, list[dict]] = {}
     for f in db["figures"]:

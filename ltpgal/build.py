@@ -10,7 +10,7 @@ OPEN_LICENSES = ("cc", "public-domain", "pd")
 FIGURE_KEYS = ("id", "paper", "num", "label", "caption", "source", "anchor")
 
 
-def _is_open(paper: dict) -> bool:
+def is_open(paper: dict) -> bool:
     return (paper.get("license") or "").lower().startswith(OPEN_LICENSES)
 
 
@@ -35,11 +35,13 @@ def gallery(ctx, public: bool = False) -> dict:
         p = papers.get(f["paper"])
         if p is None or cur_paper.get(p["id"], {}).get("hidden") or cur_fig.get(f["id"], {}).get("hidden"):
             continue
-        if public and not _is_open(p):
+        if public and not is_open(p):
             continue
+        media = f.get("media") or {}
+        if not media.get("thumb") and not f.get("images"):
+            continue  # nothing to show (PDF crop not rendered yet)
         rec = {k: f[k] for k in FIGURE_KEYS if k in f}
         rec.update(classify.figure(cfg, f["caption"]))
-        media = f.get("media") or {}
         rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap") if media.get(k)})
         if f.get("images"):
             rec["images"] = f["images"]
@@ -57,8 +59,9 @@ def gallery(ctx, public: bool = False) -> dict:
 
     return {
         "meta": {"title": cfg["project"]["title"], "description": cfg["project"]["description"],
-                 "built": store.now(), "figures": len(figures), "papers": len(out_papers),
-                 "papers_total": len(papers), "public": public},
+                 "url": cfg["project"].get("url", ""), "built": store.now(), "figures": len(figures),
+                 "papers": len(out_papers), "papers_total": len(papers), "public": public,
+                 "prompts": cfg.get("prompts", {})},
         "taxonomy": _taxonomy(cfg),
         "papers": out_papers,
         "figures": figures,

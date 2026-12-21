@@ -112,6 +112,10 @@ class Http:
                 break
             except urllib.error.HTTPError as err:
                 resp = Response(err.code, b"", url, err.headers.get("Content-Type", "") if err.headers else "")
+                wait = (err.headers.get("Retry-After") or "") if err.headers else ""
+                if err.code == 429 and wait.isdigit() and int(wait) > 60:
+                    self._dead.add(host)  # quota exhausted for hours: stop asking this run
+                    break
                 if err.code in (429, 500, 502, 503, 504) and attempt < 3:
                     time.sleep(4 * 2 ** attempt)
                     continue

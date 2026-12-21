@@ -1,7 +1,7 @@
 """Publisher text-and-data-mining links registered at Crossref.
 
 Only links marked "text-mining" are used. They return a PDF when the request comes from a
-network with a subscription, or with the publisher's token (see [sources.tokens]).
+network with a subscription, or with the publisher's token (see [http.tokens]).
 Pages that answer with HTML or a bot check are skipped, never worked around.
 """
 from __future__ import annotations
@@ -13,16 +13,6 @@ from . import Found
 from .pdf import extract
 
 CROSSREF = "https://api.crossref.org/works/"
-
-
-def headers(cfg: dict) -> dict[str, dict[str, str]]:
-    """Per-host auth headers for the tokens present in the environment."""
-    out = {}
-    for host, t in cfg.get("sources", {}).get("tokens", {}).items():
-        value = os.environ.get(t["env"], "")
-        if value:
-            out[host] = {t["header"]: value}
-    return out
 
 
 def links(ctx, doi: str) -> list[str]:
@@ -47,7 +37,7 @@ def links(ctx, doi: str) -> list[str]:
 def find(ctx, paper: dict) -> Found:
     if not paper.get("doi"):
         return Found("tdm", "skip")
-    tokens = ctx.cfg.get("sources", {}).get("tokens", {})
+    tokens = ctx.cfg.get("http", {}).get("tokens", {})
     status = "none"
     for url in links(ctx, paper["doi"]):
         host = urllib.parse.urlsplit(url).hostname or ""

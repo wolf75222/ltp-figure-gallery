@@ -1,0 +1,75 @@
+name: Pages
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "0 4 1 * *"   # monthly: look for new papers
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Look for new papers before building
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Restore download cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ltp-figure-gallery
+          key: ltpgal-${{ github.run_id }}
+          restore-keys: ltpgal-
+
+      - run: uv sync --frozen
+
+      - name: Look for new papers and figures
+        if: github.event_name == 'schedule' || inputs.update
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: |
+          uv run ltpgal discover
+          uv run ltpgal harvest
+
+      - name: Commit updated data
+        if: github.event_name == 'schedule' || inputs.update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/papers.json data/figures.json
+          git diff --cached --quiet || { git commit -m "Update papers and figures" && git push; }
+
+      - name: Build the public site (open licences only)
+        run: |
+          uv run ltpgal media --public
+          uv run ltpgal build --public
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

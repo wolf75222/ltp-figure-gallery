@@ -61,3 +61,13 @@ def find_root(start: Path | None = None) -> Path:
 def load(root: Path) -> dict:
     with open(root / "gallery.toml", "rb") as fh:
         return tomllib.load(fh)
+
+
+def auth_headers(cfg: dict) -> dict[str, dict[str, str]]:
+    """Per-host auth headers for the [http.tokens] whose environment variable is set."""
+    out = {}
+    for host, t in cfg.get("http", {}).get("tokens", {}).items():
+        value = os.environ.get(t["env"], "")
+        if value:
+            out[host] = {t["header"]: t.get("prefix", "") + value}
+    return out

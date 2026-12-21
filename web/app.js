@@ -25,7 +25,12 @@
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     quote: '<path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"/>',
-    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
+    note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
+    shuffle: '<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 5-4M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>'
   };
   function icon(name, fill) {
     return '<svg class="i' + (fill ? " fill" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + "</svg>";
@@ -85,6 +90,7 @@
       if (!m) { var c = s[i++] || ""; return ",;:! ".indexOf(c) >= 0 ? " " : esc(c); }
       var name = m[0];
       i += name.length;
+      if (s[i] === " ") i++;  // TeX: a space after a command name is not printed
       if (name === "frac" || name === "tfrac" || name === "dfrac") {
         var a = arg(), b = arg();
         return (a.length > 1 ? "(" + a + ")" : a) + "/" + (b.length > 1 ? "(" + b + ")" : b);
@@ -169,6 +175,7 @@
       f.quantities.join(" "), f.compares.join(" "), p.topics.join(" "), p.methods.join(" "), p.gases.join(" "),
       f.colormap || "", f.note || "", p.doi, p.arxiv].join(" ").toLowerCase();
     f.capLow = f.caption.toLowerCase();
+    f.authorsLow = p.authors.join(" ").toLowerCase();
     byId[f.id] = f;
     (byPaper[f.paper] = byPaper[f.paper] || []).push(f);
   });
@@ -176,9 +183,84 @@
   var years = F.map(function (f) { return f.p.year; }).filter(Boolean);
   var minYear = Math.min.apply(null, years), maxYear = Math.max.apply(null, years);
 
-  var saved;
+  var saved, notes;
   try { saved = new Set(JSON.parse(store("ltp-saved") || "[]")); } catch (e) { saved = new Set(); }
+  try { notes = JSON.parse(store("ltp-notes") || "{}"); } catch (e) { notes = {}; }
   function persistSaved() { store("ltp-saved", JSON.stringify(Array.from(saved))); }
+  function setNote(id, text) {
+    if (text.trim()) notes[id] = text.trim(); else delete notes[id];
+    store("ltp-notes", JSON.stringify(notes));
+    byId[id].hayNote = (notes[id] || "").toLowerCase();
+  }
+  F.forEach(function (f) { f.hayNote = (notes[f.id] || "").toLowerCase(); });
+
+  // ------------------------------------------------------------------ AI prompts
+  var PROMPTS = D.meta.prompts || {};
+  var promptKeys = Object.keys(PROMPTS).filter(function (k) { return k !== "board"; });
+  var promptKey = promptKeys.indexOf(store("ltp-prompt")) >= 0 ? store("ltp-prompt") : promptKeys[0];
+  function siteBase() {
+    if (D.meta.public && D.meta.url) return D.meta.url.replace(/\/?$/, "/");
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    return /^https?:$/.test(location.protocol) && !local ? location.href.split("#")[0].replace(/[^/]*$/, "") : "";
+  }
+  function imageUrl(f) {
+    if (f.images && f.images.length) return f.images[0];
+    var base = siteBase();
+    if (base && (f.full || f.thumb)) return base + (f.full || f.thumb);
+    return f.anchor || "";
+  }
+  function fill(text, f, extra) {
+    var p = f.p, pal = f.palette || [];
+    var vals = {
+      image: imageUrl(f), source: f.anchor || (p.doi ? "https://doi.org/" + p.doi : ""), label: f.label,
+      type: lab("plots", f.type).toLowerCase(), caption: clip(plain(f.caption), 700),
+      title: p.title, authors: authorsShort(p), venue: p.venue || "arXiv", year: p.year, doi: p.doi || "",
+      colors: f.colormap ? f.colormap + " colormap" : (pal.length ? pal.join(", ") : "as in the image"),
+      note: notes[f.id] || ""
+    };
+    for (var k in extra || {}) vals[k] = extra[k];
+    return text.replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
+  }
+  function clip(s, n) { return s.length > n ? s.slice(0, n) + "…" : s; }
+  function promptFor(f, key) { var t = PROMPTS[key || promptKey]; return t ? fill(t.text, f) : ""; }
+  function boardPrompt(figs) {
+    var b = PROMPTS.board;
+    if (!b) return figs.map(function (f) { return promptFor(f); }).join("\n\n");
+    return fill(b.text, figs[0], { count: figs.length }) + "\n\n" +
+      figs.map(function (f, i) { return fill(b.figure, f, { n: i + 1 }) + (notes[f.id] ? " My note: " + notes[f.id] : ""); }).join("\n");
+  }
+  function copyPrompt(f, key) { copy(promptFor(f, key), "Prompt copied: " + (PROMPTS[key || promptKey] || {}).label); }
+
+  // Image to clipboard (PNG). Works for local thumbnails/crops, over http(s) or localhost.
+  function localImage(f) { return f.full || f.thumb || ""; }
+  function pngBlob(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas");
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        var g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("png")); }, "image/png");
+      };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+  function copyImage(f) {
+    var src = localImage(f);
+    if (!src) { toast("Image is hosted on arXiv: use Copy prompt, it carries the URL"); return; }
+    if (!navigator.clipboard || !window.ClipboardItem || !window.isSecureContext) { toast("Copying images needs ltpgal serve or https"); return; }
+    navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob(src) })])
+      .then(function () { toast("Image copied"); }, function () { toast("Could not copy the image"); });
+  }
+  function downloadImage(f) {
+    var src = localImage(f) || imageUrl(f);
+    if (!src) return;
+    var a = document.createElement("a");
+    a.href = src; a.download = f.id + (localImage(f) ? ".webp" : ""); a.target = "_blank"; a.rel = "noopener";
+    a.click();
+  }
 
   var FACETS = [
     { key: "type", title: "Figure type", get: function (f) { return [f.type]; }, label: function (v) { return lab("plots", v); } },
@@ -195,7 +277,7 @@
 
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
-    var s = { q: "", y0: "", y1: "", cmp: false, saved: false, paper: "", sort: "relevance", f: {} };
+    var s = { q: "", y0: "", y1: "", cmp: false, saved: false, paper: "", ids: [], sort: "relevance", f: {} };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -212,6 +294,7 @@
     state.saved = h.get("saved") === "1";
     state.paper = P[h.get("paper")] ? h.get("paper") : "";
     state.sort = h.get("sort") || "relevance";
+    state.ids = (h.get("ids") || "").split(",").filter(function (id) { return byId[id]; });
     FACETS.forEach(function (fc) { state.f[fc.key] = (h.get(fc.key) || "").split(",").filter(Boolean); });
     return h.get("fig") || "";
   }
@@ -224,6 +307,7 @@
     if (state.cmp) h.set("cmp", "1");
     if (state.saved) h.set("saved", "1");
     if (state.paper) h.set("paper", state.paper);
+    if (state.ids.length) h.set("ids", state.ids.join(","));
     if (state.sort !== "relevance") h.set("sort", state.sort);
     if (openFig) h.set("fig", openFig);
     var s = h.toString().replace(/%2C/g, ",");
@@ -232,6 +316,21 @@
   function figUrl(id) { return location.href.split("#")[0] + "#fig=" + encodeURIComponent(id); }
 
   // ------------------------------------------------------------------ filtering
+  // Query syntax: words, "exact phrase", -exclude, author:name, year:2020 or year:2018-2024, type:vdf
+  var query = { must: [], not: [], author: [], types: [], y0: 0, y1: 0 };
+  function parseQuery(q) {
+    var out = { must: [], not: [], author: [], types: [], y0: 0, y1: 0 };
+    var re = /(-?)(?:(\w+):)?(?:"([^"]+)"|(\S+))/g, m;
+    while ((m = re.exec(q))) {
+      var neg = m[1] === "-", field = (m[2] || "").toLowerCase(), val = (m[3] || m[4] || "").toLowerCase();
+      if (!val) continue;
+      if (field === "author") out.author.push(val);
+      else if (field === "type") out.types.push(val);
+      else if (field === "year") { var y = val.split("-"); out.y0 = +y[0] || 0; out.y1 = +(y[1] || y[0]) || 0; }
+      else (neg ? out.not : out.must).push(field ? field + ":" + val : val);
+    }
+    return out;
+  }
   var terms = [];
   function passes(f, skip) {
     for (var k = 0; k < FACETS.length; k++) {
@@ -246,14 +345,27 @@
     if (state.cmp && f.tags.indexOf("comparison") < 0) return false;
     if (state.saved && !saved.has(f.id)) return false;
     if (state.paper && f.paper !== state.paper) return false;
-    for (var t = 0; t < terms.length; t++) if (f.hay.indexOf(terms[t]) < 0) return false;
+    if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
+    var hay = f.hay + " " + f.hayNote;
+    for (var t = 0; t < query.must.length; t++) if (hay.indexOf(query.must[t]) < 0) return false;
+    for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return false;
+    for (t = 0; t < query.author.length; t++) if (f.authorsLow.indexOf(query.author[t]) < 0) return false;
+    if (query.types.length && !query.types.some(function (x) { return f.type.indexOf(x) === 0; })) return false;
+    if (query.y0 && (f.p.year < query.y0 || f.p.year > query.y1)) return false;
     return true;
   }
 
   var list = [];
   var LATE = { other: 1, schematic: 2 };
+  var seed = Math.floor(Math.random() * 1e9);
+  function rank(f) {  // stable pseudo-random order for one seed
+    var h = seed;
+    for (var i = 0; i < f.id.length; i++) h = Math.imul(h ^ f.id.charCodeAt(i), 2654435761);
+    return (h ^ (h >>> 15)) >>> 0;
+  }
   function apply(keepScroll) {
-    terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    query = parseQuery(state.q);
+    terms = query.must;
     list = F.filter(function (f) { return passes(f, null); });
     // within a paper, results come before schematics and unclassified figures
     var pos = {}, seen = {};
@@ -271,7 +383,8 @@
       relevance: function (a, b) { return (b._q - a._q) || (pos[a.id] - pos[b.id]) || byPaperOrder(a, b); },
       newest: function (a, b) { return ((b.p.year || 0) - (a.p.year || 0)) || byPaperOrder(a, b); },
       cited: function (a, b) { return (b.p.citations - a.p.citations) || byPaperOrder(a, b); },
-      paper: byPaperOrder
+      paper: byPaperOrder,
+      shuffle: function (a, b) { return rank(a) - rank(b); }
     };
     list.sort(sorts[state.sort] || sorts.relevance);
     renderFacets();
@@ -355,6 +468,7 @@
     };
     if (state.q) pills.push(pill("q", "", "“" + state.q + "”", "Search"));
     if (state.paper) pills.push(pill("paper", "", P[state.paper].title, "Paper"));
+    if (state.ids.length) pills.push(pill("ids", "", state.ids.length + " figures", "Shared"));
     FACETS.forEach(function (fc) {
       state.f[fc.key].forEach(function (v) { pills.push(pill("facet:" + fc.key, v, fc.label(v), fc.title)); });
     });
@@ -369,6 +483,7 @@
     var kind = b.getAttribute("data-kind"), v = b.getAttribute("data-value");
     if (kind === "q") state.q = "";
     else if (kind === "paper") state.paper = "";
+    else if (kind === "ids") state.ids = [];
     else if (kind === "years") state.y0 = state.y1 = "";
     else if (kind === "cmp") state.cmp = false;
     else if (kind === "saved") state.saved = false;
@@ -379,7 +494,11 @@
   byIdEl("clear").addEventListener("click", clearAll);
   byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
   byIdEl("cmp").addEventListener("change", function (e) { state.cmp = e.target.checked; apply(); });
-  byIdEl("sort").addEventListener("change", function (e) { state.sort = e.target.value; apply(); });
+  byIdEl("sort").addEventListener("change", function (e) {
+    state.sort = e.target.value;
+    if (state.sort === "shuffle") seed = Math.floor(Math.random() * 1e9);
+    apply();
+  });
   var qTimer = 0;
   byIdEl("q").addEventListener("input", function (e) {
     clearTimeout(qTimer);
@@ -426,9 +545,17 @@
   function savedFigures() { return F.filter(function (f) { return saved.has(f.id); }); }
   function renderSavedBar() {
     var bar = byIdEl("saved-bar");
-    bar.hidden = !state.saved;
-    if (!state.saved) return;
-    bar.innerHTML = '<span class="grow">' + saved.size + " saved figure" + (saved.size === 1 ? "" : "s") + ". Export:</span>" +
+    bar.hidden = !state.saved && !state.ids.length;
+    if (bar.hidden) return;
+    if (state.ids.length && !state.saved) {
+      bar.innerHTML = '<span class="grow">' + state.ids.length + " figures shared with you.</span>" +
+        '<button class="btn" data-export="prompt">' + icon("spark") + "Copy prompt</button>" +
+        '<button class="btn" data-export="keep">' + icon("bookmark") + "Save all</button>";
+      return;
+    }
+    bar.innerHTML = '<span class="grow">' + saved.size + " saved figure" + (saved.size === 1 ? "" : "s") + ".</span>" +
+      '<button class="btn primary" data-export="prompt">' + icon("spark") + "Copy prompt</button>" +
+      '<button class="btn" data-export="share">' + icon("share") + "Share link</button>" +
       '<button class="btn" data-export="bib">' + icon("quote") + "BibTeX</button>" +
       '<button class="btn" data-export="md">' + icon("download") + "Markdown</button>" +
       '<button class="btn" data-export="json">' + icon("download") + "JSON</button>" +
@@ -437,12 +564,19 @@
   byIdEl("saved-bar").addEventListener("click", function (e) {
     var b = e.target.closest("[data-export]");
     if (!b) return;
-    var kind = b.getAttribute("data-export"), figs = savedFigures();
+    var kind = b.getAttribute("data-export");
+    var figs = state.ids.length && !state.saved ? state.ids.map(function (id) { return byId[id]; }) : savedFigures();
+    if (kind === "keep") { figs.forEach(function (f) { saved.add(f.id); }); persistSaved(); renderSummary(); toast(figs.length + " figures saved"); return; }
     if (kind === "clear") {
       if (confirm("Remove all saved figures?")) { saved.clear(); persistSaved(); apply(); }
       return;
     }
     if (!figs.length) { toast("Nothing saved yet"); return; }
+    if (kind === "prompt") { copy(boardPrompt(figs.slice(0, 12)), "Prompt copied for " + Math.min(figs.length, 12) + " figures"); return; }
+    if (kind === "share") {
+      copy(location.href.split("#")[0] + "#ids=" + figs.map(function (f) { return f.id; }).join(","), "Share link copied");
+      return;
+    }
     if (kind === "bib") {
       var seen = {}, bibs = [];
       figs.forEach(function (f) { if (!seen[f.paper]) { seen[f.paper] = 1; bibs.push(bibtex(f.p)); } });
@@ -450,12 +584,13 @@
     } else if (kind === "md") {
       download("saved-figures.md", "# Saved figures\n\n" + figs.map(function (f) {
         return "- **" + f.label + "**, " + f.p.title + " (" + authorsShort(f.p) + ", " + f.p.year + "). " +
-          plain(f.caption).slice(0, 220) + (f.anchor ? " [source](" + f.anchor + ")" : "");
+          plain(f.caption).slice(0, 220) + (f.anchor ? " [source](" + f.anchor + ")" : "") +
+          (notes[f.id] ? "\n  - Note: " + notes[f.id] : "");
       }).join("\n") + "\n", "text/markdown");
     } else {
       download("saved-figures.json", JSON.stringify(figs.map(function (f) {
         return { id: f.id, label: f.label, type: f.type, caption: f.caption, anchor: f.anchor, title: f.p.title,
-          authors: f.p.authors, year: f.p.year, doi: f.p.doi, arxiv: f.p.arxiv };
+          authors: f.p.authors, year: f.p.year, doi: f.p.doi, arxiv: f.p.arxiv, image: imageUrl(f), note: notes[f.id] || "" };
       }), null, 1), "application/json");
     }
   });
@@ -478,13 +613,15 @@
     if (f.compares.length > 1) parts.push(esc(f.compares.map(shortMethod).join(" ↔ ")));
     if (f.colormap) parts.push(esc(f.colormap));
     if (f.pick) parts.unshift("★ Pick");
+    if (notes[f.id]) parts.push("Note");
     return parts.join('<span class="dot">·</span>');
   }
   function card(f) {
     var src = thumbOf(f), on = saved.has(f.id);
     return '<article class="card" data-id="' + esc(f.id) + '" tabindex="0">' +
       '<div class="thumb">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(f.label) + '">' : '<span class="none">No image</span>') + "</div>" +
-      '<button class="save' + (on ? " on" : "") + '" aria-label="Save">' + icon("bookmark", on) + "</button>" +
+      '<div class="quick"><button class="qbtn" data-q="prompt" aria-label="Copy AI prompt" title="Copy AI prompt">' + icon("spark") + "</button>" +
+      '<button class="qbtn save' + (on ? " on" : "") + '" data-q="save" aria-label="Save" title="Save">' + icon("bookmark", on) + "</button></div>" +
       '<div class="card-body"><div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="cap">' + tex(f.caption) + "</p>" +
       '<p class="by">' + esc(authorsShort(f.p)) + " · " + esc(venue(f.p)) + " · " + esc(f.p.year) + "</p></div></article>";
@@ -511,12 +648,18 @@
     if (e.target.id === "empty-clear") { clearAll(); return; }
     var c = e.target.closest(".card");
     if (!c) return;
-    if (e.target.closest(".save")) { toggleSave(c.getAttribute("data-id")); return; }
+    var q = e.target.closest("[data-q]");
+    if (q) {
+      if (q.getAttribute("data-q") === "save") toggleSave(c.getAttribute("data-id"));
+      else copyPrompt(byId[c.getAttribute("data-id")]);
+      return;
+    }
     open(c.getAttribute("data-id"));
   });
   grid.addEventListener("keydown", function (e) {
     var c = e.target.closest(".card");
     if (c && e.key === "Enter") open(c.getAttribute("data-id"));
+    if (c && e.key === "p") copyPrompt(byId[c.getAttribute("data-id")]);
   });
   grid.addEventListener("error", function (e) {
     var img = e.target;
@@ -586,11 +729,19 @@
       '<div class="a">' + esc(p.authors.join(", ") + (p.more_authors ? ", et al." : "")) + "</div>" +
       '<div class="v">' + esc([p.venue || "Preprint", p.year, p.citations ? p.citations + " citations" : ""].filter(Boolean).join(" · ")) + "</div></div>" +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
+      '<div class="prompt-row"><button class="btn primary grow" data-act="prompt">' + icon("spark") + "Copy prompt</button>" +
+      '<select class="select" id="prompt-kind" aria-label="Prompt template">' + promptKeys.map(function (k) {
+        return '<option value="' + esc(k) + '"' + (k === promptKey ? " selected" : "") + ">" + esc(PROMPTS[k].label) + "</option>";
+      }).join("") + "</select></div>" +
       '<div class="d-actions">' +
-      '<button class="btn' + (on ? " primary" : "") + '" data-act="save">' + icon("bookmark", on) + (on ? "Saved" : "Save") + "</button>" +
+      '<button class="btn" data-act="image"' + (localImage(f) ? "" : ' title="Hosted on arXiv: the prompt carries its URL"') + ">" + icon("image") + "Copy image</button>" +
+      '<button class="btn' + (on ? " on" : "") + '" data-act="save">' + icon("bookmark", on) + (on ? "Saved" : "Save") + "</button>" +
       '<button class="btn" data-act="bib">' + icon("quote") + "BibTeX</button>" +
       '<button class="btn" data-act="link">' + icon("link") + "Copy link</button>" +
-      '<button class="btn" data-act="cap">' + icon("copy") + "Copy caption</button></div>" +
+      '<button class="btn" data-act="cap">' + icon("copy") + "Caption</button>" +
+      '<button class="btn" data-act="download">' + icon("download") + "Download</button></div>" +
+      '<label class="d-note"><span>' + icon("note") + "Your note</span>" +
+      '<textarea id="note" rows="2" placeholder="Why this figure? Only stored in this browser.">' + esc(notes[id] || "") + "</textarea></label>" +
       (f.palette && f.palette.length ? '<div class="swatches">' + f.palette.map(function (c) {
         return '<button data-color="' + esc(c) + '" title="' + esc(c) + '" style="background:' + esc(c) + '"></button>';
       }).join("") + '<button class="link" data-act="palette">Copy palette</button></div>' : "") +
@@ -602,6 +753,12 @@
     writeHash();
   }
   function closeDetail() { if (detail.open) detail.close(); }
+  detail.addEventListener("change", function (e) {
+    if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
+  });
+  detail.addEventListener("input", function (e) {
+    if (e.target.id === "note" && openFig) setNote(openFig, e.target.value);
+  });
   detail.addEventListener("close", function () { openFig = ""; writeHash(); });
   function nav(step) {
     var idx = list.indexOf(byId[openFig]);
@@ -611,6 +768,9 @@
     var f = byId[openFig];
     if (!f) return;
     if (name === "save") { toggleSave(f.id); open(f.id); }
+    else if (name === "prompt") copyPrompt(f);
+    else if (name === "image") copyImage(f);
+    else if (name === "download") downloadImage(f);
     else if (name === "bib") copy(bibtex(f.p), "BibTeX copied");
     else if (name === "link") copy(figUrl(f.id), "Link copied");
     else if (name === "cap") copy(f.label + ". " + plain(f.caption), "Caption copied");
@@ -647,7 +807,8 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (detail.open) {
       var keys = { ArrowLeft: function () { nav(-1); }, ArrowRight: function () { nav(1); }, s: function () { act("save"); },
-        b: function () { act("bib"); }, l: function () { act("link"); }, o: function () { act("open"); } };
+        b: function () { act("bib"); }, l: function () { act("link"); }, o: function () { act("open"); },
+        p: function () { act("prompt"); }, i: function () { act("image"); }, d: function () { act("download"); } };
       if (keys[e.key]) { e.preventDefault(); keys[e.key](); }
       return;
     }
