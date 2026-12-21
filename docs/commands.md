@@ -6,7 +6,7 @@
 |---|---|
 | `ltpgal discover [--max N] [--refresh]` | find papers |
 | `ltpgal harvest [--limit N] [--retry] [--reparse] [--only SOURCES]` | collect figures |
-| `ltpgal media [--force] [--public]` | thumbnails and colours |
+| `ltpgal media [--force] [--public] [--colours]` | thumbnails and colours (`--colours`: colours only, from the saved images) |
 | `ltpgal embed [--public]` | text and image vectors (needs the `ml` extra) |
 | `ltpgal graph` | citations between gallery papers |
 | `ltpgal build [--public]` | write `site/` |

@@ -9,6 +9,7 @@
 | **Similar and related** | Each figure shows the figures that look like it (image vectors) and those about the same thing (text vectors). "Show all" ranks the whole gallery. |
 | **Parameters** | Pressure, frequency, voltage, magnetic field and power are read from captions and abstracts. Filter by range (type `10 mTorr`, `13.56 MHz`, `20 mT`) or see the **map** of what the literature covers. |
 | **Citation graph** | Papers of the gallery linked by citations, grouped in communities (Louvain) and laid out so that each community has its own area. Click a paper to see what it cites and what cites it, or a community to filter the gallery. |
+| **Colours** | Each figure shows the colours of its series (antialiased edges, black and greys left out), the colormap it uses and, on hover, the known palette it most likely follows: matplotlib, MATLAB, seaborn, ggplot, Okabe-Ito, Origin… Copy them as hex, a Python list, a matplotlib cycler, TikZ or CSS, or find figures with similar colours. Filter by colormap or colour cycle. |
 | **Compare** | Save 2 to 4 figures, open **Saved**, then **Compare**: side by side with synchronised zoom (scroll) and pan (drag). |
 | **Random** | The dice button (or `R`) shows one figure at a time, picked at random from the current selection. Click or press Space for the next one, `S` to save it. |
 | **Follow** | Atom feeds of new figures, overall, per topic and per figure type. |
