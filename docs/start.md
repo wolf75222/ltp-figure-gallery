@@ -33,9 +33,13 @@ gallery.toml ─▶ discover ─▶ harvest ─▶ media ─▶ embed ─▶ gra
 
 ```
 gallery.toml         domain profile
-ltpgal/              discover, harvest, media, embed, graph, params, feeds, build, search, cli
-ltpgal/sources/      arxiv, pdf, openaccess, library, tdm
-web/                 index.html, style.css, app.js (core), views.js (map, graph, compare), ml.js (semantic and image search)
+ltpgal/              discover, harvest, media, colours, embed, graph, params, feeds, build, agents, search, cli
+ltpgal/catalogues/   where papers are found: openalex, arxiv, hal, zenodo, ntrs
+ltpgal/sources/      where figures are read: arxiv (HTML), pdf, openaccess, library, tdm
+ltpgal/figsearch.py  stand-alone search for coding agents, served with the site
+web/js/              app (core: filters, grid, figure view, history), text (TeX), colours, random, menu,
+                     suggest, views (map, graph, compare), ml (semantic and image search)
+web/css/             base, layout, figure, views, motion
 data/                papers.json, figures.json, embeddings.npz, citations.json, curation.json
 tests/               python -m unittest
 ```
