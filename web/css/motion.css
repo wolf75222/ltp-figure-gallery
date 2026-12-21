@@ -14,15 +14,15 @@ dialog::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); trans
 dialog[open]::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 @starting-style { dialog[open]::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); } }
 
-/* content enters */
-.card { animation: rise .34s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(min(var(--i, 0), 24) * 16ms); }
-.saved-bar:not([hidden]), .empty, .focus { animation: rise .28s ease both; }
-.oops { animation: rise .25s ease both; }
-.pill { animation: pop .18s ease both; }
+/* content enters (fill "backwards": the animation is released once it has played) */
+.card { animation: rise .34s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(min(var(--i, 0), 24) * 16ms); }
+.saved-bar:not([hidden]), .empty, .focus { animation: rise .28s ease backwards; }
+.oops { animation: rise .25s ease backwards; }
+.pill { animation: pop .18s ease backwards; }
 #grid:not([hidden]), #viz:not([hidden]), .d-body, .graph-side > * { animation: fade-in .22s ease; }
-.d-media img, .sh-media img, .cmp-pane { animation: fade-in .26s ease both; }
-.viz .pt { animation: fade-in .35s ease both; }
-.mo-cell { animation: mo-in .32s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d); }
+.d-media img, .sh-media img, .cmp-pane { animation: fade-in .26s ease backwards; }
+.viz .pt { animation: fade-in .35s ease backwards; }
+.mo-cell { animation: mo-in .32s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: var(--d); }
 html.theming, html.theming * { transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease !important; }
 
 /* images load over a shimmer; a broken image says so */

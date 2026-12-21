@@ -297,9 +297,23 @@
     if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
   }
   var restoring = false;  // true while the state is read back from the history
+  // the hash without the open figure: what the grid shows. Opening or closing a figure leaves the grid,
+  // its loaded cards and the scroll position as they are
+  function viewKey(hash) {
+    var h = new URLSearchParams(String(hash).replace(/^#/, ""));
+    h.delete("fig");
+    return h.toString();
+  }
+  var shownKey = null;
   window.addEventListener("popstate", function () {
     restoring = true;
     try {
+      if (viewKey(location.hash) === shownKey) {
+        var only = new URLSearchParams(location.hash.slice(1)).get("fig") || "";
+        figStep = false;
+        if (only && byId[only]) open(only); else closeDetail();
+        return;
+      }
       var fig = readHash();
       rank = null;
       renderSem();
@@ -414,6 +428,7 @@
     renderView();
     writeHash(replaceNext);
     replaceNext = false;
+    shownKey = viewKey(location.hash);
     if (!keepScroll) window.scrollTo({ top: 0 });
   }
 

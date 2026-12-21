@@ -32,6 +32,9 @@
   }
   menuBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
   document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !menu.hidden) { toggleMenu(false); menuBtn.focus(); }
+  });
   function rangePct(v, lo, hi) { return ((v - lo) / (hi - lo) * 100).toFixed(1); }
   menu.addEventListener("input", function (e) {
     if (e.target.id !== "cols") return;
