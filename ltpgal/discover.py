@@ -354,6 +354,53 @@ def search_zenodo(ctx, keywords: list[str], *, refresh: bool = False, log=print)
     return papers
 
 
+NTRS_API = "https://ntrs.nasa.gov/api/citations/search"
+NTRS_TYPES = {"CONFERENCE_PAPER": "conference", "TECHNICAL_MEMORANDUM": "report", "TECHNICAL_PUBLICATION": "report",
+              "CONTRACTOR_REPORT": "report", "THESIS_DISSERTATION": "thesis", "JOURNAL_ARTICLE": "other"}
+
+
+def from_ntrs(cfg: dict, rec: dict) -> dict | None:
+    """A NASA Technical Reports Server record that is public, with its PDF; US government works are public domain."""
+    kind = NTRS_TYPES.get(rec.get("stiType") or "")
+    pdf = next((d for d in rec.get("downloads") or [] if d.get("mimetype") == "application/pdf"), None)
+    title, abstract = clean(rec.get("title")), clean(rec.get("abstract"))
+    if not kind or not pdf or rec.get("distribution") != "PUBLIC" or len(title) < 8:
+        return None
+    relevance = _relevant(cfg, title, abstract)
+    date = ((rec.get("publications") or [{}])[0].get("publicationDate") or rec.get("submittedDate") or "")[:10]
+    year = int(date[:4] or 0)
+    y0, y1 = cfg["project"]["years"]
+    if relevance is None or not y0 <= year <= y1:
+        return None
+    rights = (rec.get("copyright") or {}).get("determinationType") or ""
+    licence = "public-domain" if rights == "GOV_PUBLIC_USE_PERMITTED" else ""
+    url = "https://ntrs.nasa.gov" + ((pdf.get("links") or {}).get("pdf") or (pdf.get("links") or {}).get("original") or "")
+    authors = [((a.get("meta") or {}).get("author") or {}).get("name", "") for a in rec.get("authorAffiliations") or []]
+    return {
+        "id": "NTRS-%s" % rec["id"], "title": title, "authors": authors[:10], "more_authors": len(authors) > 10,
+        "year": year, "date": date, "venue": "NASA NTRS", "venue_type": kind, "doi": "", "arxiv": "", "citations": 0,
+        "score": relevance, "license": licence, "abstract": abstract[:2000],
+        "oa": [{"url": url, "host": "ntrs.nasa.gov", "version": "publishedVersion", "license": licence}],
+    }
+
+
+def search_ntrs(ctx, keywords: list[str], *, refresh: bool = False, log=print) -> list[dict]:
+    """Public records of NASA's Technical Reports Server (one request per keyword)."""
+    ncfg = ctx.cfg["discovery"].get("ntrs", {})
+    if not ncfg.get("enabled"):
+        return []
+    papers = []
+    for i, kw in enumerate(keywords, 1):
+        params = {"q": '"%s"' % kw, "page.size": str(ncfg.get("results_per_keyword", 25))}
+        r = ctx.http.get(NTRS_API + "?" + urllib.parse.urlencode(params), "ntrs",
+                         max_age_days=ctx.cfg["discovery"]["cache_days"], refresh=refresh)
+        recs = r.json().get("results", []) if r.ok else []
+        kept = [p for p in (from_ntrs(ctx.cfg, x) for x in recs) if p]
+        papers += kept
+        log("  %2d/%d  NTRS %-37s %3d/%d" % (i, len(keywords), kw, len(kept), len(recs)))
+    return papers
+
+
 def search_arxiv(ctx, keywords: list[str], *, refresh: bool = False, log=print) -> list[dict]:
     """Preprints from the arXiv API (one request per keyword, 3 s apart as arXiv asks)."""
     acfg = ctx.cfg["discovery"].get("arxiv", {})
@@ -429,7 +476,8 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
 
     found = [p for p in (to_paper(cfg, w) for w in works.values()) if p]
     preprints = search_arxiv(ctx, keywords, refresh=refresh, log=log)
-    theses = search_hal(ctx, keywords, refresh=refresh, log=log) + search_zenodo(ctx, keywords, refresh=refresh, log=log)
+    theses = (search_hal(ctx, keywords, refresh=refresh, log=log) + search_zenodo(ctx, keywords, refresh=refresh, log=log)
+              + search_ntrs(ctx, keywords, refresh=refresh, log=log))
     earlier = [p for p in store.load_papers(ctx.paths.papers) if not p.get("pinned") and _still_relevant(cfg, p)]
     papers = _merge(found + preprints + theses + earlier)
 

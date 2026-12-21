@@ -12,7 +12,7 @@ Only legal access routes. A page that answers with a bot check or a paywall is s
 | `arxiv-pdf` | arXiv submissions without HTML | open |
 | `tdm` | Publisher text-and-data-mining links registered at Crossref | open, subscription network or token |
 
-Theses come from HAL, the French open archive, with their full text and licence; theses and reports from university and lab repositories worldwide come through OpenAlex; open preprints, theses, reports, posters and author copies of journal papers come from Zenodo, with their licence. Their PDFs go through `open-access`; figures numbered by chapter (Figure 3.2) are kept apart.
+Theses come from HAL, the French open archive, with their full text and licence; theses and reports from university and lab repositories worldwide come through OpenAlex; open preprints, theses, reports, posters and author copies of journal papers come from Zenodo, with their licence; public NASA reports and conference papers come from the NASA Technical Reports Server, US government works being in the public domain. Their PDFs go through `open-access`; figures numbered by chapter (Figure 3.2) are kept apart.
 
 PDF figures are located from the page layout (caption, vector graphics, images), in one- and two-column layouts.
 

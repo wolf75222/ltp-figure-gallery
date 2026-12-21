@@ -22,7 +22,7 @@ gallery.toml ─▶ discover ─▶ harvest ─▶ media ─▶ embed ─▶ gra
 
 | Step | Does |
 |---|---|
-| `discover` | Searches OpenAlex, the arXiv API, HAL (theses) and Zenodo with your keywords, scores title and abstract, merges preprints with their journal versions, keeps the best papers. Earlier results are kept if a search fails. |
+| `discover` | Searches OpenAlex, the arXiv API, HAL (theses), Zenodo and NASA NTRS with your keywords, scores title and abstract, merges preprints with their journal versions, keeps the best papers. Earlier results are kept if a search fails. |
 | `harvest` | Tries each [source](sources.md) in order until one returns figures with their captions. |
 | `media` | Makes thumbnails, crops figures out of PDFs (arXiv figures from the arXiv PDF, one request per paper), detects palette and colormap. |
 | `embed` | Text vectors of captions (all-MiniLM-L6-v2) and image vectors of figures (CLIP ViT-B/32), stored in `data/embeddings.npz`. |

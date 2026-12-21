@@ -44,6 +44,10 @@ doc_types = ["THESE"]
 enabled = true
 results_per_keyword = 25
 
+[discovery.ntrs]               # NASA Technical Reports Server: public reports and conference papers
+enabled = true
+results_per_keyword = 25
+
 [sources]
 # Tried in this order until one returns figures.
 #   arxiv-html   figures and captions from arXiv's HTML (LaTeXML) or ar5iv

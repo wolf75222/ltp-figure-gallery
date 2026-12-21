@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 
 from ltpgal import config
-from ltpgal.discover import _merge, select, from_arxiv, from_hal, from_zenodo, licence_from_id, licence_from_url, parse_atom
+from ltpgal.discover import _merge, select, from_arxiv, from_hal, from_ntrs, from_zenodo, licence_from_id, licence_from_url, parse_atom
 
 CFG = config.load(Path(__file__).resolve().parent.parent)
 
@@ -79,6 +79,19 @@ class DiscoverTest(unittest.TestCase):
         theses = [paper(id="T%d" % i, score=5.0 - i / 10, venue_type="thesis", oa=[{"url": "t"}]) for i in range(3)]
         got = [p["id"] for p in select([closed, open_, preprint] + theses, 5, 2)]
         self.assertEqual(got, ["T0", "T1", "W2", "W3", "W1"])
+
+
+    def test_from_ntrs(self):
+        rec = {"id": 2017, "title": "Plasma oscillations of a Hall thruster measured with high-speed imaging",
+               "abstract": "Breathing mode of the Hall thruster plasma and electron transport.", "stiType": "CONFERENCE_PAPER",
+               "distribution": "PUBLIC", "copyright": {"determinationType": "GOV_PUBLIC_USE_PERMITTED"},
+               "publications": [{"publicationDate": "2016-07-25T00:00:00"}],
+               "authorAffiliations": [{"meta": {"author": {"name": "Huang, W."}}}],
+               "downloads": [{"mimetype": "application/pdf", "links": {"pdf": "/api/citations/2017/downloads/2017.pdf"}}]}
+        p = from_ntrs(CFG, rec)
+        self.assertEqual((p["id"], p["venue_type"], p["license"], p["year"]), ("NTRS-2017", "conference", "public-domain", 2016))
+        self.assertTrue(p["oa"][0]["url"].startswith("https://ntrs.nasa.gov/api/"))
+        self.assertIsNone(from_ntrs(CFG, dict(rec, distribution="LIMITED")))
 
 
 if __name__ == "__main__":
