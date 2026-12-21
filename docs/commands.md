@@ -6,7 +6,7 @@
 |---|---|
 | `ltpgal discover [--max N] [--refresh]` | find papers |
 | `ltpgal harvest [--limit N] [--retry] [--reparse] [--only SOURCES]` | collect figures |
-| `ltpgal media [--force] [--public] [--colours]` | thumbnails and colours (`--colours`: colours only, from the saved images) |
+| `ltpgal media [--force] [--public] [--colours] [--trim]` | thumbnails and colours (`--colours`: colours only; `--trim`: remove frame lines and page rules from the saved images) |
 | `ltpgal embed [--public]` | text and image vectors (needs the `ml` extra) |
 | `ltpgal graph` | citations between gallery papers |
 | `ltpgal build [--public]` | write `site/` |
@@ -23,6 +23,19 @@
 ltpgal search IVDF --type vdf --compare
 ltpgal search sheath --type profiles --json
 ltpgal harvest --retry --only tdm
+```
+
+## Tests
+
+```bash
+uv run python -m unittest discover -s tests
+```
+
+Browser tests click through the built site in Chromium, WebKit (Safari) and Firefox, at desktop and phone sizes:
+
+```bash
+uv run playwright install chromium webkit firefox
+LTPGAL_UI=1 uv run python -m unittest tests.test_ui
 ```
 
 ## Publish
