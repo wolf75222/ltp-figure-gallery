@@ -1,6 +1,6 @@
 import unittest
 
-from ltpgal.text import first_hit, hits, norm, tex_to_text, mend_ligatures, vocabulary
+from ltpgal.text import first_hit, hits, norm, tex_to_text, mend_ligatures, tidy_spacing, vocabulary
 
 
 class TextTest(unittest.TestCase):
@@ -32,6 +32,11 @@ class LigatureTest(unittest.TestCase):
         self.assertEqual(mend_ligatures("the ff unknown", vocab), "the ff unknown")
         vocab |= {"backflow", "offset", "set"}
         self.assertEqual(mend_ligatures("with backfl ow, off set", vocab), "with backflow, off set")
+
+
+    def test_tidy_spacing(self):
+        self.assertEqual(tidy_spacing("The ( a ) electric field , and ( b ) density [ 12 ] with n . The ratio 0 . 5"),
+                         "The (a) electric field, and (b) density [12] with n. The ratio 0 . 5")
 
 
 class TexTest(unittest.TestCase):

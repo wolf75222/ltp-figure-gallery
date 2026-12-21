@@ -130,3 +130,15 @@ def mend_ligatures(text: str, vocab: set[str]) -> str:
         a, b = m.group(1), m.group(2)
         return a + b if (a + b).lower() in vocab and b.lower() not in vocab else m.group(0)
     return _LIGATURE_END.sub(fix_end, _LIGATURE.sub(fix, text))
+
+
+_SPACED = ((re.compile(r"([(\[])\s+"), r"\1"), (re.compile(r"\s+([)\]])"), r"\1"),
+           (re.compile(r"(?<=[^\W_]|[)\]])\s+([,;])(?=\s|$)"), r"\1"),
+           (re.compile(r"(?<=[^\W\d_]|[)\]])\s+\.(?=\s|$)"), "."))
+
+
+def tidy_spacing(text: str) -> str:
+    """Spaces PDF extraction puts inside brackets and before punctuation: '( a ) field ,' -> '(a) field,'."""
+    for pattern, repl in _SPACED:
+        text = pattern.sub(repl, text)
+    return text
