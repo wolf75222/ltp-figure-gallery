@@ -29,7 +29,6 @@
     spark: '<path d="M11 3.5 12.8 8.7 18 10.5 12.8 12.3 11 17.5 9.2 12.3 4 10.5 9.2 8.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
-    note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
     shuffle: '<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 5-4M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>'
   };
   function icon(name, fill) {
@@ -186,16 +185,9 @@
   var years = F.map(function (f) { return f.p.year; }).filter(Boolean);
   var minYear = Math.min.apply(null, years), maxYear = Math.max.apply(null, years);
 
-  var saved, notes;
+  var saved;
   try { saved = new Set(JSON.parse(store("ltp-saved") || "[]")); } catch (e) { saved = new Set(); }
-  try { notes = JSON.parse(store("ltp-notes") || "{}"); } catch (e) { notes = {}; }
   function persistSaved() { store("ltp-saved", JSON.stringify(Array.from(saved))); }
-  function setNote(id, text) {
-    if (text.trim()) notes[id] = text.trim(); else delete notes[id];
-    store("ltp-notes", JSON.stringify(notes));
-    byId[id].hayNote = (notes[id] || "").toLowerCase();
-  }
-  F.forEach(function (f) { f.hayNote = (notes[f.id] || "").toLowerCase(); });
 
   // ------------------------------------------------------------------ AI prompts
   var PROMPTS = D.meta.prompts || {};
@@ -218,8 +210,7 @@
       image: imageUrl(f), source: f.anchor || (p.doi ? "https://doi.org/" + p.doi : ""), label: f.label,
       type: lab("plots", f.type).toLowerCase(), caption: clip(plain(f.caption), 400),
       title: p.title, authors: authorsShort(p), venue: p.venue || "arXiv", year: p.year, doi: p.doi || "",
-      colors: f.colormap ? f.colormap + " colormap" : (pal.length ? pal.join(", ") : "as in the image"),
-      note: notes[f.id] || ""
+      colors: f.colormap ? f.colormap + " colormap" : (pal.length ? pal.join(", ") : "as in the image")
     };
     for (var k in extra || {}) vals[k] = extra[k];
     return text.replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
@@ -233,7 +224,7 @@
     var b = PROMPTS.board;
     if (!b) return figs.map(function (f) { return promptFor(f); }).join("\n\n");
     return fill(b.text, figs[0], { count: figs.length }) + "\n\n" +
-      figs.map(function (f, i) { return fill(b.figure, f, { n: i + 1 }) + (notes[f.id] ? " My note: " + notes[f.id] : ""); }).join("\n");
+      figs.map(function (f, i) { return fill(b.figure, f, { n: i + 1 }); }).join("\n");
   }
   function copyPrompt(f, key) { copy(promptFor(f, key), "Prompt copied: " + (PROMPTS[key || promptKey] || {}).label); }
 
@@ -352,7 +343,7 @@
     if (state.saved && !saved.has(f.id)) return false;
     if (state.paper && f.paper !== state.paper) return false;
     if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
-    var hay = f.hay + " " + f.hayNote;
+    var hay = f.hay;
     for (var t = 0; t < query.must.length; t++) if (hay.indexOf(query.must[t]) < 0) return false;
     for (t = 0; t < query.not.length; t++) if (hay.indexOf(query.not[t]) >= 0) return false;
     for (t = 0; t < query.author.length; t++) if (f.authorsLow.indexOf(query.author[t]) < 0) return false;
@@ -590,13 +581,12 @@
     } else if (kind === "md") {
       download("saved-figures.md", "# Saved figures\n\n" + figs.map(function (f) {
         return "- **" + f.label + "**, " + f.p.title + " (" + authorsShort(f.p) + ", " + f.p.year + "). " +
-          plain(f.caption).slice(0, 220) + (f.anchor ? " [source](" + f.anchor + ")" : "") +
-          (notes[f.id] ? "\n  - Note: " + notes[f.id] : "");
+          plain(f.caption).slice(0, 220) + (f.anchor ? " [source](" + f.anchor + ")" : "");
       }).join("\n") + "\n", "text/markdown");
     } else {
       download("saved-figures.json", JSON.stringify(figs.map(function (f) {
         return { id: f.id, label: f.label, type: f.type, caption: f.caption, anchor: f.anchor, title: f.p.title,
-          authors: f.p.authors, year: f.p.year, doi: f.p.doi, arxiv: f.p.arxiv, image: imageUrl(f), note: notes[f.id] || "" };
+          authors: f.p.authors, year: f.p.year, doi: f.p.doi, arxiv: f.p.arxiv, image: imageUrl(f) };
       }), null, 1), "application/json");
     }
   });
@@ -619,7 +609,6 @@
     if (f.compares.length > 1) parts.push(esc(f.compares.map(shortMethod).join(" ↔ ")));
     if (f.colormap) parts.push(esc(f.colormap));
     if (f.pick) parts.unshift("★ Pick");
-    if (notes[f.id]) parts.push("Note");
     return parts.join('<span class="dot">·</span>');
   }
   function card(f) {
@@ -746,8 +735,7 @@
       '<button class="btn" data-act="link">' + icon("link") + "Copy link</button>" +
       '<button class="btn" data-act="cap">' + icon("copy") + "Caption</button>" +
       '<button class="btn" data-act="download">' + icon("download") + "Download</button></div>" +
-      '<label class="d-note"><span>' + icon("note") + "Your note</span>" +
-      '<textarea id="note" rows="2" placeholder="Why this figure? Only stored in this browser.">' + esc(notes[id] || "") + "</textarea></label>" +
+
       (f.palette && f.palette.length ? '<div class="swatches">' + f.palette.map(function (c) {
         return '<button data-color="' + esc(c) + '" title="' + esc(c) + '" style="background:' + esc(c) + '"></button>';
       }).join("") + '<button class="link" data-act="palette">Copy palette</button></div>' : "") +
@@ -762,9 +750,7 @@
   detail.addEventListener("change", function (e) {
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
   });
-  detail.addEventListener("input", function (e) {
-    if (e.target.id === "note" && openFig) setNote(openFig, e.target.value);
-  });
+
   detail.addEventListener("close", function () { openFig = ""; writeHash(); });
   function nav(step) {
     var idx = list.indexOf(byId[openFig]);

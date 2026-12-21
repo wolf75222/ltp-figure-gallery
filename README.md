@@ -104,7 +104,7 @@ Every figure has a **Copy prompt** button (also on each card, or `P`). It copies
 
 **Search.** Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Filters show live counts; **Comparisons** keeps figures that confront methods (PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment).
 
-**Figure view.** Caption rendered from TeX, links to the figure in the source, BibTeX, related figures, and a private note (kept in your browser, searchable, exported).
+**Figure view.** Caption rendered from TeX, links to the figure in the source, BibTeX, palette, related figures.
 
 **Collections.** Save figures, export them as BibTeX, Markdown or JSON, or share them as a link that opens exactly that selection. **Shuffle** in the sort menu browses at random. Press `?` for shortcuts.
 

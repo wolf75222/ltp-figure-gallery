@@ -177,12 +177,6 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 .d-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .d-actions .btn { justify-content: center; padding: 0 6px; }
 .d-actions .btn.on { border-color: var(--fg); }
-.d-note { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
-.d-note span { display: inline-flex; align-items: center; gap: 6px; }
-.d-note .i { width: 13px; height: 13px; }
-.d-note textarea { resize: vertical; min-height: 54px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--fg); font: 13px/1.45 var(--font); }
-.d-note textarea:focus { outline: none; border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
 .help-q { margin: 0; padding: 0 16px 16px; font-size: 12px; color: var(--muted); line-height: 2; }
 .note { font-size: 13px; padding: 10px 12px; border-left: 2px solid var(--fg); background: var(--surface); }
 .swatches { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
