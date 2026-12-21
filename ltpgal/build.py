@@ -6,6 +6,7 @@ import shutil
 from collections import Counter
 
 from . import agents, classify, colours, embed, feeds, graph, params, store
+from .text import mend_ligatures, vocabulary
 
 OPEN_LICENSES = ("cc", "public-domain", "pd")
 FIGURE_KEYS = ("id", "paper", "num", "label", "caption", "source", "anchor")
@@ -35,7 +36,9 @@ def gallery(ctx, public: bool = False) -> dict:
 
     figures, used = [], set()
     luts = colours.colormap_luts(cfg.get("colormaps", {}))
+    vocab = vocabulary([f["caption"] for f in db["figures"]] + [p.get("abstract", "") for p in papers.values()])
     for f in db["figures"]:
+        f = {**f, "caption": mend_ligatures(f["caption"], vocab)}
         p = papers.get(f["paper"])
         if p is None or cur_paper.get(p["id"], {}).get("hidden") or cur_fig.get(f["id"], {}).get("hidden"):
             continue

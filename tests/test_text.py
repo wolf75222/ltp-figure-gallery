@@ -1,6 +1,6 @@
 import unittest
 
-from ltpgal.text import first_hit, hits, norm, tex_to_text
+from ltpgal.text import first_hit, hits, norm, tex_to_text, mend_ligatures, vocabulary
 
 
 class TextTest(unittest.TestCase):
@@ -20,6 +20,18 @@ class TextTest(unittest.TestCase):
     def test_first_hit_position(self):
         text = norm("Density profiles compared with the distribution function")
         self.assertLess(first_hit(["profile*"], text), first_hit(["distribution function*"], text))
+
+
+class LigatureTest(unittest.TestCase):
+    def test_mend_ligatures(self):
+        vocab = vocabulary(["density profiles in the magnetic field", "a different effect", "the figure"])
+        self.assertEqual(mend_ligatures("Radial pro fi les in the magnetic fi eld", vocab),
+                         "Radial profiles in the magnetic field")
+        self.assertEqual(mend_ligatures("E ff ect of di ff erent gases, in fi gure 2", vocab),
+                         "Effect of different gases, in figure 2")
+        self.assertEqual(mend_ligatures("the ff unknown", vocab), "the ff unknown")
+        vocab |= {"backflow", "offset", "set"}
+        self.assertEqual(mend_ligatures("with backfl ow, off set", vocab), "with backflow, off set")
 
 
 class TexTest(unittest.TestCase):

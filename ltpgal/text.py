@@ -103,3 +103,30 @@ def tex_to_text(s: str) -> str:
     text = re.sub(r"\\[,;:! ]", " ", text)
     text = " ".join(re.sub(r"\\([A-Za-z]+) ?", lambda c: _command(c.group(1)), text).split())
     return re.sub(r"([(\[])\s+", r"\1", re.sub(r"\s+([,.;:)\]])", r"\1", text))
+
+
+_WORD = re.compile(r"[^\W\d_]{3,}")
+_LIGATURE = re.compile(r"(?:([^\W\d_]+) )?\b(ffi|ffl|fi|fl|ff) ([^\W\d_]+)")
+_LIGATURE_END = re.compile(r"\b([^\W\d_]+(?:ffi|ffl|fi|fl|ff)) ([^\W\d_]+)")
+
+
+def vocabulary(texts) -> set[str]:
+    """Lower-case words of at least 3 letters found in the texts."""
+    return {w.lower() for t in texts for w in _WORD.findall(t or "")}
+
+
+def mend_ligatures(text: str, vocab: set[str]) -> str:
+    """Undo ligature glyphs that PDF extraction left with spaces around them: 'pro fi les' -> 'profiles',
+    'magnetic fi eld' -> 'magnetic field'. A join is kept only when it gives a word found intact in vocab."""
+    def fix(m: re.Match) -> str:
+        left, lig, right = m.group(1) or "", m.group(2), m.group(3)
+        if left and (left + lig + right).lower() in vocab:
+            return left + lig + right
+        if (lig + right).lower() in vocab:
+            return (left + " " if left else "") + lig + right
+        return m.group(0)
+
+    def fix_end(m: re.Match) -> str:  # 'backfl ow' -> 'backflow', but 'off set' stays
+        a, b = m.group(1), m.group(2)
+        return a + b if (a + b).lower() in vocab and b.lower() not in vocab else m.group(0)
+    return _LIGATURE_END.sub(fix_end, _LIGATURE.sub(fix, text))
