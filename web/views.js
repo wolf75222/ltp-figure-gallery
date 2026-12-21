@@ -184,11 +184,13 @@
       gHull.appendChild(el("path", { d: "M" + h.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + "Z",
         class: "hull" + (L.state.cl === c.id ? " on" : ""), "data-cl": c.id }));
       var name = c.topic ? c.topic + (topics[c.topic] > 1 ? " · " + c.hub.split(" ")[0] : "") : c.label;
-      var t = el("text", { x: cx, y: cy, class: "clabel" });
+      var top = Math.min.apply(null, core.map(function (p) { return p[1]; }));
+      var ly = Math.max(top - 8, 14);
+      var t = el("text", { x: cx, y: ly, class: "clabel" });
       t.textContent = name;
       gLabels.appendChild(t);
       var w = name.length * 7.4;
-      boxes.push([cx - w / 2, cy - 12, cx + w / 2, cy + 4]);
+      boxes.push([cx - w / 2, ly - 12, cx + w / 2, ly + 4]);
     });
     nodes.forEach(function (id) {
       (P[id].cites || []).forEach(function (c) {
