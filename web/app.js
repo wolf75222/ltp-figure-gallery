@@ -403,9 +403,8 @@
   function renderFacets() {
     var nCmp = 0;
     F.forEach(function (f) { if (f.tags.indexOf("comparison") >= 0 && passes(f, "cmp")) nCmp++; });
-    var html = '<section class="facet"><label class="toggle"><input type="checkbox" id="cmp"' + (state.cmp ? " checked" : "") +
-      '><span class="sw"></span><span class="name">Comparisons only</span><span class="n">' + nCmp + "</span></label>" +
-      '<p class="hint">Figures confronting methods: PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment.</p></section>';
+    var html = '<section class="facet"><h3>Show</h3><ul><li><label class="opt" title="Figures confronting methods: PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment">' +
+      '<input type="checkbox" id="cmp"' + (state.cmp ? " checked" : "") + '><span class="name">Comparisons</span><span class="n">' + nCmp + "</span></label></li></ul></section>";
     FACETS.forEach(function (fc) {
       var counts = {};
       F.forEach(function (f) {
