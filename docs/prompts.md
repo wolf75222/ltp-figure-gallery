@@ -29,6 +29,15 @@ Pick one in the figure view; it becomes the default. Edit or add templates under
 
 In the ··· menu, **Prompt for your coding agent** copies one line to give to Claude Code, Codex or Cursor:
 
-> Before you make or restyle a scientific figure, read https://wolf75222.github.io/ltp-figure-gallery/agent.md and follow it: look at how low-temperature plasma papers draw that kind of figure and which colours they use, then fit what you learn to this project's style.
+> Before you make or restyle a scientific figure, read https://wolf75222.github.io/ltp-figure-gallery/agent.md and follow it. It gives you a search over figures of published low-temperature plasma papers: find figures like the one you are making, see which layouts and colours the field uses, then apply them within this project's own style.
 
-[`agent.md`](https://wolf75222.github.io/ltp-figure-gallery/agent.md) tells the agent to keep the project's own style first, then to read the figures of the same kind (`data/types/<type>.json`: caption, image, source, colours, colormap) and the colour conventions of the field (`data/styles.json`: colormaps and colour cycles most used per figure type), and to name the references it used. With `ltpgal serve`, the same files cover your private gallery at `http://127.0.0.1:8000/agent.md`.
+[`agent.md`](https://wolf75222.github.io/ltp-figure-gallery/agent.md) has the agent keep the project's own style first, then search the gallery with `figsearch.py`, a Python script served with the site (no dependency):
+
+```bash
+curl -s -o /tmp/figsearch.py https://wolf75222.github.io/ltp-figure-gallery/figsearch.py
+python3 /tmp/figsearch.py "ion velocity distribution sheath" --type vdf --top 8
+python3 /tmp/figsearch.py --like W4414798119-f3
+python3 /tmp/figsearch.py --conventions --type map-2d
+```
+
+Results give the image, source, paper, colours, colormap and named palette of each figure; `--conventions` gives the colormaps, palettes and colours most used for a kind of figure. Without Python, `data/types/<type>.json` and `data/styles.json` hold the same information.
