@@ -30,12 +30,12 @@ Default profile, December 2026:
 
 | | papers |
 |---|---:|
-| found (OpenAlex + arXiv) | 800 |
-| with figures | 441 |
-| ↳ arXiv HTML | 288 |
-| ↳ open-access PDF | 91 |
-| ↳ arXiv PDF | 60 |
-| ↳ publisher TDM | 2 |
-| figures | 4,685 |
+| found (OpenAlex + arXiv) | 1,200 |
+| with figures | 533 |
+| ↳ arXiv HTML | 282 |
+| ↳ open-access PDF | 204 |
+| ↳ arXiv PDF | 43 |
+| ↳ publisher TDM | 4 |
+| figures | 5,555 |
 
 `ltpgal status` prints the same table for your gallery, with the reason for each paper left out.
