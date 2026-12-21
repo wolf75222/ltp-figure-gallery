@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import io
 from concurrent.futures import ThreadPoolExecutor
-from . import colours, store
+from . import colours, store, trim
 
 GAP = 8
 VERSION = 3          # bump to regenerate every thumbnail
@@ -115,7 +115,6 @@ def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None
                         f["media"] = {"remote": True, "v": VERSION}
                         continue
                     im = _hstack(panels)
-                    full = _fit(im, full_w)
                 else:
                     if doc is None:
                         import pymupdf
@@ -125,7 +124,11 @@ def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None
                             continue
                         doc = pymupdf.open(stream=data, filetype="pdf")
                     im = _crop(doc, f["page"], f["bbox"], dpi)
-                    full = _fit(im, full_w)
+                im, ok = trim.clean(im)
+                if not ok:
+                    f["media"] = {"error": "empty", "v": VERSION}
+                    continue
+                full = _fit(im, full_w)
             except Exception as err:
                 f["media"] = {"error": type(err).__name__}
                 continue
@@ -134,7 +137,7 @@ def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None
             if full is not None:
                 full.save(out / (f["id"] + ".full.webp"), "WEBP", quality=quality, method=4)
             f["media"] = {"thumb": "media/%s.webp" % f["id"], "full": "media/%s.full.webp" % f["id"] if full else None,
-                          "w": thumb.width, "h": thumb.height, "v": VERSION, **colours.analyse(im, luts)}
+                          "w": thumb.width, "h": thumb.height, "v": VERSION, "trimmed": True, **colours.analyse(im, luts)}
     finally:
         if doc is not None:
             doc.close()
@@ -147,6 +150,43 @@ def _needs(ctx, f: dict, force: bool) -> bool:
     if m.get("remote"):
         return bool(ctx.cfg.get("media", {}).get("remote_images"))
     return "thumb" in m and not (ctx.paths.site / m["thumb"]).exists()
+
+
+def retrim(ctx, *, workers: int = 4, log=print) -> None:
+    """Clean the edges of the saved images (frame lines, page rules, white margins) without rendering again."""
+    from PIL import Image
+    db = store.load_figures(ctx.paths.figures)
+    luts = colours.colormap_luts(ctx.cfg.get("colormaps", {}))
+    mcfg = ctx.cfg.get("media", {})
+    thumb_w, quality = int(mcfg.get("thumb_width", 560)), int(mcfg.get("quality", 80))
+    todo = [f for f in db["figures"] if (f.get("media") or {}).get("full") and not f["media"].get("trimmed")]
+    changed = dropped = 0
+
+    def work(f: dict) -> None:
+        nonlocal changed, dropped
+        m = f["media"]
+        path = ctx.paths.site / m["full"]
+        if not path.exists():
+            return
+        with Image.open(path) as src:
+            im = src.convert("RGB")
+        out, ok = trim.clean(im)
+        if not ok:
+            f["media"] = {"error": "empty", "v": VERSION}
+            dropped += 1
+            return
+        if out.size != im.size:
+            out.save(path, "WEBP", quality=quality, method=4)
+            thumb = _fit(out, thumb_w)
+            thumb.save(ctx.paths.site / m["thumb"], "WEBP", quality=quality, method=4)
+            m.update({"w": thumb.width, "h": thumb.height, **colours.analyse(out, luts)})
+            changed += 1
+        m["trimmed"] = True
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(work, todo))
+    store.write(ctx.paths.figures, db)
+    log("  %d of %d images cleaned at their edges, %d empty crops dropped" % (changed, len(todo), dropped))
 
 
 def recolour(ctx, *, workers: int = 4, log=print) -> None:

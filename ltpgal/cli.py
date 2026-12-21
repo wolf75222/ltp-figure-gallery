@@ -59,6 +59,8 @@ def cmd_media(ctx, a):
     step("media")
     if a.colours:
         media.recolour(ctx, workers=a.workers, log=log)
+    elif a.trim:
+        media.retrim(ctx, workers=a.workers, log=log)
     else:
         media.run(ctx, limit=a.limit, force=a.force, public=a.public, workers=a.workers, log=log)
 
@@ -172,6 +174,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--force", action="store_true", help="redo existing thumbnails")
     p.add_argument("--public", action="store_true", help="only papers under an open licence")
     p.add_argument("--colours", action="store_true", help="only analyse colours again, from the saved images")
+    p.add_argument("--trim", action="store_true", help="only clean the edges of the saved images (frame lines, margins)")
     p.add_argument("--workers", type=int, default=4)
     p = add("embed", cmd_embed, "compute text and image vectors (needs: uv sync --extra ml)")
     p.add_argument("--public", action="store_true", help="only papers under an open licence")
