@@ -142,6 +142,7 @@
     }
     return lo.slice(0, -1).concat(up.slice(0, -1));
   }
+  function picked(id) { return (L.state.f.cl || []).indexOf(String(id)) >= 0; }
   function shortName(id) { return (P[id].authors[0] || "").split(" ").pop() + " " + P[id].year; }
   function renderGraph(root) {
     var nodes = Object.keys(P).filter(function (id) { return P[id].xy; });
@@ -182,7 +183,7 @@
       var core = pts.filter(function (p, i) { return dist[i] <= 2 * med + 10; });
       var h = hull(core.length >= 3 ? core : pts);
       gHull.appendChild(el("path", { d: "M" + h.map(function (p) { return p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("L") + "Z",
-        class: "hull" + (L.state.cl === c.id ? " on" : ""), "data-cl": c.id }));
+        class: "hull" + (picked(c.id) ? " on" : ""), "data-cl": c.id }));
       var name = c.topic ? c.topic + (topics[c.topic] > 1 ? " · " + c.hub.split(" ")[0] : "") : c.label;
       var top = Math.min.apply(null, core.map(function (p) { return p[1]; }));
       var ly = Math.max(top - 8, 14);
@@ -235,7 +236,7 @@
       }
       return '<div class="side-head"><span>Communities</span><span class="muted">' + nodes.length + " papers</span></div>" +
         '<ul class="cl-list">' + clusters.map(function (c) {
-          return '<li><button class="cl-row' + (L.state.cl === c.id ? " on" : "") + '" data-cluster="' + c.id + '"><span><b>' + esc(c.topic || c.label) + "</b>" +
+          return '<li><button class="cl-row' + (picked(c.id) ? " on" : "") + '" data-cluster="' + c.id + '"><span><b>' + esc(c.topic || c.label) + "</b>" +
             (c.hub ? "<small>" + esc(c.hub) + "</small>" : "") + '</span><span class="n">' + c.n + "</span></button></li>";
         }).join("") + "</ul>";
     }
@@ -245,7 +246,12 @@
       if (!b) return;
       if (b.hasAttribute("data-select")) { selected = b.getAttribute("data-select"); renderGraph(root); }
       else if (b.hasAttribute("data-show")) L.showPaper(b.getAttribute("data-show"));
-      else { var cl = +b.getAttribute("data-cluster"); L.state.cl = L.state.cl === cl ? -1 : cl; L.apply(true); }
+      else {
+        var sel = L.state.f.cl, id = b.getAttribute("data-cluster");
+        if (!sel) return;
+        if (sel.indexOf(id) >= 0) sel.splice(sel.indexOf(id), 1); else sel.push(id);
+        L.apply(true);
+      }
     };
     side.onpointerover = function (e) {
       var b = e.target.closest("[data-cluster]");

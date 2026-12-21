@@ -33,6 +33,9 @@
     palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.7-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8c0-4.2-3.8-7.4-8.5-7.4z"/><circle cx="7.6" cy="11.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.8" r="1.1" fill="currentColor" stroke="none"/>',
     cols: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/>',
     rss: '<path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14"/>',
+    sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
+    dots: '<circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
     scatter: '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="17" cy="12" r="1.6"/>',
     dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/>',
@@ -302,25 +305,44 @@
     a.click();
   }
 
+  var CLUSTER = {};
+  (D.meta.clusters || []).forEach(function (c) { CLUSTER[c.id] = c; });
+  var BUILT = Date.parse(D.meta.built) || Date.now();
+  var OPEN_LICENCE = /^(cc|public|pd)/i;
   var FACETS = [
     { key: "type", title: "Figure type", get: function (f) { return [f.type]; }, label: function (v) { return lab("plots", v); } },
     { key: "topic", title: "Topic", get: function (f) { return f.p.topics; }, label: function (v) { return lab("topics", v); } },
     { key: "method", title: "Method", get: function (f) { return f.p.methods; }, label: function (v) { return lab("methods", v); } },
+    { key: "cmp", title: "Compares", get: function (f) { return f.compares.length > 1 ? f.compares : []; }, label: function (v) { return lab("methods", v); } },
     { key: "qty", title: "Quantity", get: function (f) { return f.quantities; }, label: function (v) { return lab("quantities", v); } },
-    { key: "gas", title: "Gas", get: function (f) { return f.p.gases; }, label: function (v) { return lab("gases", v); } },
-    { key: "cmap", title: "Colormap", get: function (f) { return f.colormap ? [f.colormap] : []; }, label: function (v) { return v; } },
-    { key: "cycle", title: "Colour cycle", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; } },
-    { key: "source", title: "Source", get: function (f) { return [f.source]; }, label: function (v) { return SOURCE[v] || v; } },
-    { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; } },
-    { key: "venue", title: "Publication", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; } }
+    { key: "gas", title: "Gas", get: function (f) { return f.p.gases; }, label: function (v) { return lab("gases", v); }, folded: true },
+    { key: "cl", title: "Community", get: function (f) { return CLUSTER[f.p.cl] ? [String(f.p.cl)] : []; },
+      label: function (v) { var c = CLUSTER[v]; return c ? (c.topic || c.label) + (c.hub ? " · " + c.hub : "") : v; }, folded: true },
+    { key: "cmap", title: "Colormap", get: function (f) { return f.colormap ? [f.colormap] : []; }, label: function (v) { return v; }, folded: true },
+    { key: "cycle", title: "Colour cycle", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; }, folded: true },
+    { key: "cites", title: "Citations", get: function (f) { var c = f.p.citations || 0; return [c >= 200 ? "a" : c >= 50 ? "b" : c >= 10 ? "c" : "d"]; },
+      label: function (v) { return { a: "200 or more", b: "50 to 199", c: "10 to 49", d: "Fewer than 10" }[v]; }, order: true, folded: true },
+    { key: "added", title: "Added", get: function (f) { return [f.added && (BUILT - Date.parse(f.added)) < 31 * 864e5 ? "new" : "old"]; },
+      label: function (v) { return v === "new" ? "Last 30 days" : "Earlier"; }, order: true, folded: true },
+    { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; }, folded: true },
+    { key: "venue", title: "Publication", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; }, folded: true },
+    { key: "source", title: "Source", get: function (f) { return [f.source]; }, label: function (v) { return SOURCE[v] || v; }, folded: true },
+    { key: "lic", title: "Licence", get: function (f) { return [OPEN_LICENCE.test(f.p.license || "") ? "open" : "other"]; },
+      label: function (v) { return v === "open" ? "Open (Creative Commons, public domain)" : "Publisher or arXiv licence"; }, folded: true }
   ];
+  // a facet with a single value in the whole gallery filters nothing: leave it out
+  FACETS = FACETS.filter(function (fc) {
+    var seen = {}, n = 0;
+    for (var i = 0; i < F.length && n < 2; i++) fc.get(F[i]).forEach(function (v) { if (!seen[v]) { seen[v] = 1; n++; } });
+    return n > 1;
+  });
   var FACET = {};
   FACETS.forEach(function (fc) { FACET[fc.key] = fc; });
 
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
     var s = { q: "", y0: "", y1: "", saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {},
-      view: "grid", cl: -1, pr: {}, sem: false };
+      view: "grid", pr: {}, sem: false };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -339,7 +361,6 @@
     state.sort = h.get("sort") || "relevance";
     state.ids = (h.get("ids") || "").split(",").filter(function (id) { return byId[id]; });
     state.view = /^(grid|map|graph)$/.test(h.get("view")) ? h.get("view") : "grid";
-    state.cl = h.has("cl") ? +h.get("cl") : -1;
     state.sem = h.get("sem") === "1";
     Object.keys(T.params || {}).forEach(function (k) {
       var r = (h.get(k) || "").split("_");
@@ -359,7 +380,6 @@
     if (state.author) h.set("author", state.author);
     if (state.ids.length) h.set("ids", state.ids.join(","));
     if (state.view !== "grid") h.set("view", state.view);
-    if (state.cl >= 0) h.set("cl", state.cl);
     if (state.sem) h.set("sem", "1");
     Object.keys(state.pr).forEach(function (k) {
       var r = state.pr[k];
@@ -406,7 +426,6 @@
     if (state.paper && f.paper !== state.paper) return false;
     if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
     if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
-    if (state.cl >= 0 && f.p.cl !== state.cl) return false;
     for (var pk in state.pr) {
       if (skip === "pr:" + pk) continue;
       var rng = state.pr[pk], vals = paramValues(f, pk);
@@ -481,6 +500,11 @@
     return factor ? +m[1] * factor : null;
   }
   var facetsEl = byIdEl("facets");
+  function section(key, title, body, nsel, foldedByDefault) {
+    var shut = nsel ? false : folded[key] !== undefined ? folded[key] : foldedByDefault;
+    return '<section class="facet' + (shut ? " folded" : "") + '" data-key="' + key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' + title +
+      (nsel ? '<span class="fsel">' + nsel + "</span>" : "") + '<i class="chev"></i></button></h3><div class="fbody"><div>' + body + "</div></div></section>";
+  }
   function renderFacets() {
     var html = "";
     FACETS.forEach(function (fc) {
@@ -491,19 +515,21 @@
       });
       var sel = state.f[fc.key];
       sel.forEach(function (v) { if (!counts[v]) counts[v] = 0; });
-      var keys = Object.keys(counts).sort(function (a, b) {
+      var keys = Object.keys(counts).sort(fc.order ? undefined : function (a, b) {
         return (sel.indexOf(b) >= 0) - (sel.indexOf(a) >= 0) || counts[b] - counts[a] || fc.label(a).localeCompare(fc.label(b));
       });
       if (!keys.length) return;
       var limit = expanded[fc.key] ? keys.length : 6;
-      html += '<section class="facet" data-key="' + fc.key + '"><h3>' + fc.title + "</h3><ul>";
+      var shut = sel.length ? false : folded[fc.key] !== undefined ? folded[fc.key] : !!fc.folded;
+      html += '<section class="facet' + (shut ? " folded" : "") + '" data-key="' + fc.key + '"><h3><button class="fh" aria-expanded="' + !shut + '">' +
+        fc.title + (sel.length ? '<span class="fsel">' + sel.length + "</span>" : "") + '<i class="chev"></i></button></h3><div class="fbody"><div><ul>';
       keys.slice(0, limit).forEach(function (v) {
         html += '<li><label class="opt"><input type="checkbox" value="' + esc(v) + '"' + (sel.indexOf(v) >= 0 ? " checked" : "") +
           '><span class="name">' + esc(fc.label(v)) + '</span><span class="n">' + counts[v] + "</span></label></li>";
       });
       html += "</ul>";
       if (keys.length > 6) html += '<button class="link more">' + (expanded[fc.key] ? "Show less" : "Show all " + keys.length) + "</button>";
-      html += "</section>";
+      html += "</div></div></section>";
     });
     var pkeys = Object.keys(T.params || {});
     var prows = pkeys.map(function (k) {
@@ -521,14 +547,14 @@
         '<span>–</span><input class="input" data-pr="' + k + '" data-end="1" inputmode="decimal" placeholder="' + (n ? +(hi / d[0]).toPrecision(2) : "max") + '" value="' + val(r[1], Infinity) + '">' +
         '<span class="unit">' + d[1] + "</span></div></div>";
     }).join("");
-    if (prows) html += '<section class="facet"><h3>Parameters</h3>' + prows + "</section>";
+    if (prows) html += section("params", "Parameters", prows, Object.keys(state.pr).length, true);
     var yo = function (sel) {
       var o = '<option value="">Any</option>';
       for (var y = maxYear; y >= minYear; y--) o += '<option' + (String(y) === sel ? " selected" : "") + ">" + y + "</option>";
       return o;
     };
-    html += '<section class="facet"><h3>Year</h3><div class="years"><select class="select" id="y0" aria-label="From year">' + yo(state.y0) +
-      '</select><span>to</span><select class="select" id="y1" aria-label="To year">' + yo(state.y1) + "</select></div></section>";
+    html += section("year", "Year", '<div class="years"><select class="select" id="y0" aria-label="From year">' + yo(state.y0) +
+      '</select><span>to</span><select class="select" id="y1" aria-label="To year">' + yo(state.y1) + "</select></div>", state.y0 || state.y1 ? 1 : 0, false);
     facetsEl.innerHTML = html;
   }
   facetsEl.addEventListener("change", function (e) {
@@ -546,7 +572,16 @@
     if (t.checked) sel.push(t.value); else sel.splice(sel.indexOf(t.value), 1);
     apply();
   });
+  var folded = {};
   facetsEl.addEventListener("click", function (e) {
+    var h = e.target.closest(".fh");
+    if (h) {
+      var sec = h.closest(".facet"), shut = !sec.classList.contains("folded");
+      folded[sec.getAttribute("data-key")] = shut;
+      sec.classList.toggle("folded", shut);
+      h.setAttribute("aria-expanded", String(!shut));
+      return;
+    }
     var b = e.target.closest(".more");
     if (!b) return;
     var key = b.closest(".facet").getAttribute("data-key");
@@ -579,10 +614,6 @@
     if (rank) pills.push('<span class="pill">' + (rank.info.thumb ? '<img src="' + esc(rank.info.thumb) + '" alt="">' : "") +
       "<span><em>" + ({ meaning: "Meaning", image: "Image", like: "Similar", colours: "Colours" }[rank.info.mode] || "") + "</em> " +
       esc(rank.info.label) + '</span><button data-kind="rank" aria-label="Remove">' + icon("x") + "</button></span>");
-    if (state.cl >= 0) {
-      var cluster = (D.meta.clusters || []).filter(function (c) { return c.id === state.cl; })[0];
-      pills.push(pill("cl", "", cluster ? cluster.label : "#" + state.cl, "Community"));
-    }
     Object.keys(state.pr).forEach(function (k) {
       var r = state.pr[k], f = L.fmtParam || function (v) { return v; };
       pills.push(pill("pr", k, (r[0] ? f(r[0], k) : "…") + " – " + (r[1] !== Infinity ? f(r[1], k) : "…"), T.params[k].label));
@@ -603,7 +634,6 @@
     else if (kind === "ids") state.ids = [];
     else if (kind === "author") state.author = "";
     else if (kind === "rank") { if (rank && rank.info.sticky) state.q = ""; rank = null; }
-    else if (kind === "cl") state.cl = -1;
     else if (kind === "pr") delete state.pr[v];
     else if (kind === "years") state.y0 = state.y1 = "";
     else if (kind === "saved") state.saved = false;
@@ -616,6 +646,7 @@
     else if (el.hasAttribute("data-year")) { state.y0 = state.y1 = el.getAttribute("data-year"); }
     else if (el.hasAttribute("data-filter")) {
       var key = el.getAttribute("data-filter"), v = el.getAttribute("data-value");
+      if (!state.f[key]) return false;  // no such filter in this gallery
       if (state.f[key].indexOf(v) < 0) state.f[key].push(v);
     } else return false;
     closeDetail();
@@ -688,29 +719,66 @@
   byIdEl("img-search").addEventListener("click", function () { if (L.openImageSearch) L.openImageSearch(); });
   byIdEl("saved-toggle").addEventListener("click", function () { state.saved = !state.saved; apply(); });
 
-  var density = store("ltp-density") || "m";
-  function setDensity(d) {
-    density = d;
-    store("ltp-density", d);
-    grid.className = "grid " + d;
-    byIdEl("density").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-d") === d); });
+  // grid columns: 0 lets the width decide; from 7 columns on, cards show the figure only
+  var cols = 0;
+  function setCols(n, save) {
+    cols = Math.max(0, Math.min(16, n | 0));
+    grid.classList.toggle("fixed", cols > 0);
+    grid.classList.toggle("dense", cols >= 7);
+    grid.style.setProperty("--cols", cols || 4);
+    var out = byIdEl("cols-n");
+    if (out) out.textContent = cols ? String(cols) : "Auto";
+    if (save) store("ltp-cols", String(cols));
   }
-  byIdEl("density").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-d]");
-    if (b) setDensity(b.getAttribute("data-d"));
+  function autoCols() { return Math.max(1, Math.round((grid.clientWidth || 1100) / 280)); }
+
+  // menu of the settings used now and then
+  var menuBtn = byIdEl("menu-btn"), menu = byIdEl("menu");
+  function themeName() { return document.documentElement.dataset.theme || "auto"; }
+  function renderMenu() {
+    menu.innerHTML = '<div class="menu-row"><span>Columns</span><input type="range" id="cols" min="1" max="16" value="' + (cols || autoCols()) +
+      '" aria-label="Columns"><output id="cols-n">' + (cols || "Auto") + '</output><button class="link" data-cols-auto title="Fit to the window">Auto</button></div>' +
+      '<div class="menu-row"><span>Theme</span><div class="seg">' + ["light", "dark", "auto"].map(function (t) {
+      return '<button data-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
+    }).join("") + "</div></div>" +
+      '<button class="menu-item" data-m="help">' + icon("keyboard") + "Keyboard shortcuts<kbd>?</kbd></button>" +
+      '<button class="menu-item" data-m="feeds">' + icon("rss") + "Follow new figures</button>" +
+      '<a class="menu-item" href="data/gallery.json" target="_blank" rel="noopener">' + icon("download") + "Data (JSON)</a>" +
+      '<a class="menu-item" href="https://github.com/wolf75222/ltp-figure-gallery" target="_blank" rel="noopener">' + icon("ext") + "Source and documentation</a>";
+  }
+  function toggleMenu(open) {
+    open = open === undefined ? menu.hidden : open;
+    if (open) { renderMenu(); menu.hidden = false; requestAnimationFrame(function () { menu.classList.add("on"); }); }
+    else { menu.classList.remove("on"); setTimeout(function () { if (!menu.classList.contains("on")) menu.hidden = true; }, 150); }
+    menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  menuBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
+  document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
+  menu.addEventListener("input", function (e) { if (e.target.id === "cols") setCols(+e.target.value, true); });
+  menu.addEventListener("click", function (e) {
+    if (e.target.closest("[data-cols-auto]")) { setCols(0, true); byIdEl("cols").value = autoCols(); return; }
+    var t = e.target.closest("[data-theme]");
+    if (t) {
+      var name = t.getAttribute("data-theme");
+      if (name === "auto") { delete document.documentElement.dataset.theme; store("ltp-theme", ""); }
+      else { document.documentElement.dataset.theme = name; store("ltp-theme", name); }
+      renderMenu();
+      return;
+    }
+    var m = e.target.closest("[data-m]");
+    if (!m) return;
+    toggleMenu(false);
+    if (m.getAttribute("data-m") === "help") help.showModal(); else openFeeds();
   });
 
-  function isDark() {
-    var t = document.documentElement.dataset.theme;
-    return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  // filters panel: hidden or shown on wide screens, a drawer on narrow ones
+  function toggleFilters() {
+    if (matchMedia("(max-width: 900px)").matches) { document.body.classList.toggle("filters-open"); return; }
+    var hidden = document.body.classList.toggle("filters-hidden");
+    store("ltp-filters", hidden ? "hidden" : "");
   }
-  function renderTheme() { byIdEl("theme").innerHTML = icon(isDark() ? "sun" : "moon"); }
-  byIdEl("theme").addEventListener("click", function () {
-    var t = isDark() ? "light" : "dark";
-    document.documentElement.dataset.theme = t;
-    store("ltp-theme", t);
-    renderTheme();
-  });
+  byIdEl("toggle-filters").addEventListener("click", toggleFilters);
+  if (store("ltp-filters") === "hidden") document.body.classList.add("filters-hidden");
 
   // ------------------------------------------------------------------ saved
   function toggleSave(id) {
@@ -1129,49 +1197,93 @@
   });
 
   // ------------------------------------------------------------------ random figures
-  // One big figure at a time, drawn from the current selection. Click or Space for another one.
+  // Random figures from the current selection: one large figure, or a mosaic of n x n.
+  // Click, Space or the arrow draws a new set; the history goes back with the left arrow.
   var shuf = byIdEl("shuffle"), shufHist = [], shufAt = -1;
+  var mosaicN = Math.max(1, Math.min(20, +(store("ltp-mosaic") || 1)));
   function startShuffle() { shufHist = []; shufAt = -1; showShuffle(1); }
-  function showShuffle(step) {
-    var pool = list.length ? list : F;
-    if (step < 0) { if (shufAt <= 0) return; shufAt--; }
-    else if (shufAt < shufHist.length - 1) shufAt++;
-    else {
-      var g, tries = 0;
-      do { g = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && g.id === shufHist[shufAt] && ++tries < 9);
-      shufHist.push(g.id);
-      shufAt = shufHist.length - 1;
+  function draw(n) {
+    var pool = list.length ? list : F, ids = [], seen = {};
+    if (pool.length <= n) return pool.map(function (f) { return f.id; }).sort(function () { return Math.random() - 0.5; });
+    var last = shufHist[shufAt] || [];
+    while (ids.length < n) {
+      var f = pool[Math.floor(Math.random() * pool.length)];
+      if (seen[f.id] || (n === 1 && last[0] === f.id)) continue;
+      seen[f.id] = 1;
+      ids.push(f.id);
     }
-    var f = byId[shufHist[shufAt]], on = saved.has(f.id);
-    shuf.innerHTML = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>' +
-      '<div class="sh-bar"><div class="sh-text"><div class="eyebrow">' + eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
-      '<p class="by">' + esc([authorsShort(f.p), venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
-      '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
-      '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>" +
-      '<span class="sh-sep"></span>' +
+    return ids;
+  }
+  function showShuffle(step) {
+    if (step < 0) { if (shufAt <= 0) return; shufAt--; }
+    else if (step > 0 && shufAt < shufHist.length - 1) shufAt++;
+    else if (step > 0 || shufAt < 0) { shufHist = shufHist.slice(0, shufAt + 1); shufHist.push(draw(mosaicN * mosaicN)); shufAt = shufHist.length - 1; }
+    var ids = shufHist[shufAt], n = Math.round(Math.sqrt(ids.length)) || 1;
+    var bar = '<input type="range" class="mo-size" id="mosaic" min="1" max="20" value="' + mosaicN + '" aria-label="Figures per side" title="Figures per side">' +
+      '<span class="mo-n">' + mosaicN + "×" + mosaicN + "</span>";
+    var body, text = "";
+    if (ids.length === 1) {
+      var f = byId[ids[0]], on = saved.has(f.id);
+      body = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>';
+      text = '<div class="sh-text"><div class="eyebrow">' + eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
+        '<p class="by">' + esc([authorsShort(f.p), venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
+        '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
+        '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>";
+    } else {
+      body = '<div class="sh-mosaic" style="--n:' + n + '">' + ids.map(function (id, k) {
+        var g = byId[id], on = saved.has(id);
+        return '<div class="mo-cell" style="--d:' + Math.floor(Math.random() * 260) + 'ms"><button class="mo-open" data-mo="' + esc(id) + '" title="' + esc(g.label + " · " + g.p.title) + '">' +
+          '<img loading="eager" decoding="async" src="' + esc(thumbOf(g)) + '" alt=""></button>' +
+          (n <= 12 ? '<button class="mo-save' + (on ? " on" : "") + '" data-mo-save="' + esc(id) + '" aria-label="Save">' + icon("bookmark", on) + "</button>" : "") + "</div>";
+      }).join("") + "</div>";
+      text = '<div class="sh-text"><p class="sh-cap muted">' + ids.length + " random figures from " + (list.length || F.length).toLocaleString("en") +
+        ". Click one to open it.</p></div>";
+    }
+    shuf.innerHTML = body + '<div class="sh-bar">' + text + '<span class="sh-sep"></span>' + bar + '<span class="sh-sep"></span>' +
       '<button class="icon-btn" data-sh="prev" title="Previous (←)" aria-label="Previous"' + (shufAt ? "" : " disabled") + ">" + icon("left") + "</button>" +
-      '<button class="icon-btn" data-sh="next" title="Another figure (Space)" aria-label="Another figure">' + icon("right") + "</button>" +
+      '<button class="icon-btn" data-sh="next" title="New draw (Space)" aria-label="New draw">' + icon("right") + "</button>" +
       '<button class="icon-btn" data-sh="close" aria-label="Close">' + icon("x") + "</button></div>";
     if (!shuf.open) shuf.showModal();
   }
   function shuffleAct(name) {
-    var id = shufHist[shufAt];
+    var ids = shufHist[shufAt] || [];
     if (name === "next") showShuffle(1);
     else if (name === "prev") showShuffle(-1);
-    else if (name === "save") { toggleSave(id); shufAt--; showShuffle(1); }
-    else if (name === "open") { shuf.close(); open(id); }
-    else shuf.close();
+    else if (name === "save" && ids.length === 1) { toggleSave(ids[0]); showShuffle(0); }
+    else if (name === "open" && ids.length === 1) open(ids[0]);
+    else if (name === "close") shuf.close();
+  }
+  function setMosaic(n) {
+    mosaicN = Math.max(1, Math.min(20, n));
+    store("ltp-mosaic", String(mosaicN));
+    shufHist = shufHist.slice(0, shufAt + 1);
+    showShuffle(1);
   }
   byIdEl("random").addEventListener("click", startShuffle);
   shuf.addEventListener("click", function (e) {
     if (e.target === shuf) { shuf.close(); return; }
+    var s = e.target.closest("[data-mo-save]");
+    if (s) {
+      var sid = s.getAttribute("data-mo-save");
+      toggleSave(sid);
+      s.classList.toggle("on", saved.has(sid));
+      s.innerHTML = icon("bookmark", saved.has(sid));
+      return;
+    }
+    var m = e.target.closest("[data-mo]");
+    if (m) { open(m.getAttribute("data-mo")); return; }
     var b = e.target.closest("[data-sh]");
     if (b && !b.disabled) shuffleAct(b.getAttribute("data-sh"));
   });
+  shuf.addEventListener("input", function (e) {
+    if (e.target.id !== "mosaic") return;
+    e.target.nextElementSibling.textContent = e.target.value + "×" + e.target.value;
+  });
+  shuf.addEventListener("change", function (e) { if (e.target.id === "mosaic") setMosaic(+e.target.value); });
 
   // ------------------------------------------------------------------ feeds
   var feedsDlg = byIdEl("feeds-dialog");
-  byIdEl("subscribe").addEventListener("click", function () {
+  function openFeeds() {
     var feeds = D.meta.feeds || {}, rows = [["all", "All new figures"]];
     state.f.topic.forEach(function (t) { rows.push(["topic:" + t, lab("topics", t)]); });
     state.f.type.forEach(function (t) { rows.push(["type:" + t, lab("plots", t)]); });
@@ -1182,7 +1294,7 @@
           '<a class="link" href="' + esc(feeds[r[0]]) + '" target="_blank" rel="noopener">Open</a></div>';
       }).join("") + '<p class="muted">Paste a link into any feed reader. Select a topic or a figure type to follow it alone.</p></div>';
     feedsDlg.showModal();
-  });
+  }
   feedsDlg.addEventListener("click", function (e) {
     if (e.target === feedsDlg || e.target.closest("[data-close]")) { feedsDlg.close(); return; }
     var b = e.target.closest("[data-feed]");
@@ -1191,16 +1303,16 @@
 
   // ------------------------------------------------------------------ keyboard, mobile, help
   var help = byIdEl("help-dialog");
-  byIdEl("help").addEventListener("click", function () { help.showModal(); });
   help.addEventListener("click", function (e) { if (e.target === help || e.target.closest("[data-close]")) help.close(); });
   document.addEventListener("keydown", function (e) {
     var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); closeDetail(); byIdEl("q").focus(); byIdEl("q").select(); return; }
     if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (shuf.open) {
+    if (shuf.open && !detail.open) {
       var sk = { " ": function () { showShuffle(1); }, ArrowRight: function () { showShuffle(1); }, ArrowLeft: function () { showShuffle(-1); },
-        s: function () { shuffleAct("save"); }, Enter: function () { shuffleAct("open"); } };
+        s: function () { shuffleAct("save"); }, Enter: function () { shuffleAct("open"); },
+        "+": function () { setMosaic(mosaicN + 1); }, "-": function () { setMosaic(mosaicN - 1); } };
       if (sk[e.key]) { e.preventDefault(); sk[e.key](); }
       return;
     }
@@ -1215,13 +1327,12 @@
     else if (e.key === "?") help.showModal();
     else if (e.key === "r") startShuffle();
   });
-  byIdEl("open-filters").innerHTML = icon("sliders");
-  byIdEl("open-filters").addEventListener("click", function () { document.body.classList.add("filters-open"); });
+  byIdEl("toggle-filters").innerHTML = icon("sidebar");
+  menuBtn.innerHTML = icon("dots");
   byIdEl("scrim").addEventListener("click", function () { document.body.classList.remove("filters-open"); });
   document.querySelector(".search-icon").innerHTML = icon("search");
   byIdEl("sem").innerHTML = icon("spark");
   byIdEl("img-search").innerHTML = icon("image");
-  byIdEl("subscribe").innerHTML = icon("rss");
   byIdEl("random").innerHTML = icon("shuffle");
   [["grid", "grid"], ["map", "scatter"], ["graph", "graph"]].forEach(function (v) {
     byIdEl("views").querySelector('[data-view="' + v[0] + '"]').innerHTML = icon(v[1]);
@@ -1232,7 +1343,8 @@
   byIdEl("title").textContent = m.title;
   document.title = m.title;
   byIdEl("foot").innerHTML = "<span>Figures belong to their authors and publishers.</span>" +
-    '<a href="data/gallery.json">Data</a><a href="llms.txt">llms.txt</a>';
+    '<button class="link" id="foot-feeds">Follow new figures</button><a href="data/gallery.json">Data</a><a href="llms.txt">llms.txt</a>';
+  byIdEl("foot-feeds").addEventListener("click", function () { openFeeds(); });
   var L = window.LTP = {
     D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
     authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, fmtParam: fmtParam, apply: apply, open: open,
@@ -1242,8 +1354,7 @@
   };
   Object.defineProperty(L, "state", { get: function () { return state; } });
   Object.defineProperty(L, "list", { get: function () { return list; } });
-  setDensity(density);
-  renderTheme();
+  setCols(+(store("ltp-cols") || 0));
   var startFig = readHash();
   renderSem();
   apply(true);
