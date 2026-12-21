@@ -15,5 +15,5 @@ uv sync --extra ml && uv run ltpgal update && uv run ltpgal serve
 
 <p align="center"><b>Home</b> · <a href="docs/start.md">Start</a> · <a href="docs/explore.md">Explore</a> · <a href="docs/prompts.md">Prompts</a> · <a href="docs/sources.md">Sources</a> · <a href="docs/keywords.md">Keywords</a> · <a href="docs/configure.md">Configure</a> · <a href="docs/commands.md">Commands</a></p>
 
-<sub>The public site only shows figures from papers under an open licence (Creative Commons or public domain), each linked to its source.</sub><br>
-<sub>MIT licence · Inspired by [cns-paper-figure-gallery](https://github.com/daydayup-xq/cns-paper-figure-gallery) · Metadata from [OpenAlex](https://openalex.org) and [Crossref](https://www.crossref.org)</sub>
+<p align="center"><sub>The public site only shows figures from papers under an open licence (Creative Commons or public domain), each linked to its source.</sub><br>
+<sub>MIT licence · Inspired by <a href="https://github.com/daydayup-xq/cns-paper-figure-gallery">cns-paper-figure-gallery</a> · Metadata from <a href="https://openalex.org">OpenAlex</a> and <a href="https://www.crossref.org">Crossref</a></sub></p>
