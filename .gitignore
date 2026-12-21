@@ -1,0 +1,7 @@
+site/
+data/library.json
+__pycache__/
+*.egg-info/
+.venv/
+*.tmp
+.DS_Store

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LTP Figures</title>
+<meta name="description" content="Searchable reference figures from low-temperature plasma research.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="alternate" type="application/json" href="data/gallery.json" title="Gallery data">
+<script>try { var t = localStorage.getItem("ltp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+<header class="top">
+  <button class="icon-btn mobile-only" id="open-filters" aria-label="Filters"></button>
+  <a class="brand" href="#" id="home">
+    <img src="favicon.svg" alt="" width="22" height="22">
+    <span id="title">LTP Figures</span>
+  </a>
+  <label class="search">
+    <span class="search-icon" aria-hidden="true"></span>
+    <input id="q" type="search" placeholder="Search captions, titles, authors" autocomplete="off" spellcheck="false" aria-label="Search">
+    <kbd>/</kbd>
+  </label>
+  <div class="top-actions">
+    <button class="btn" id="saved-toggle" aria-pressed="false"></button>
+    <button class="icon-btn" id="theme" aria-label="Toggle theme"></button>
+    <button class="icon-btn" id="help" aria-label="Keyboard shortcuts">?</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Filters">
+    <div class="side-head">
+      <span>Filters</span>
+      <button class="link" id="clear">Clear all</button>
+    </div>
+    <div id="facets"></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <div class="toolbar">
+      <div class="summary" id="summary"></div>
+      <div class="tools">
+        <label class="toggle"><input type="checkbox" id="cmp"><span></span>Comparisons</label>
+        <select id="sort" class="select" aria-label="Sort">
+          <option value="relevance">Relevance</option>
+          <option value="newest">Newest</option>
+          <option value="cited">Most cited</option>
+          <option value="paper">By paper</option>
+        </select>
+        <div class="seg" id="density" role="group" aria-label="Card size">
+          <button data-d="s" aria-label="Small cards">S</button>
+          <button data-d="m" aria-label="Medium cards">M</button>
+          <button data-d="l" aria-label="Large cards">L</button>
+        </div>
+      </div>
+    </div>
+    <div class="pills" id="pills"></div>
+    <div class="saved-bar" id="saved-bar" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div id="sentinel"></div>
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+
+<dialog class="detail" id="detail" aria-label="Figure"></dialog>
+<dialog class="help" id="help-dialog" aria-label="Keyboard shortcuts">
+  <div class="help-head"><strong>Keyboard shortcuts</strong><button class="icon-btn" data-close aria-label="Close">×</button></div>
+  <dl>
+    <dt><kbd>/</kbd> <kbd>⌘K</kbd></dt><dd>Search</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next figure</dd>
+    <dt><kbd>S</kbd></dt><dd>Save figure</dd>
+    <dt><kbd>B</kbd></dt><dd>Copy BibTeX</dd>
+    <dt><kbd>L</kbd></dt><dd>Copy link to figure</dd>
+    <dt><kbd>O</kbd></dt><dd>Open in source</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close</dd>
+  </dl>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/gallery.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
