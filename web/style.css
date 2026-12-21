@@ -565,3 +565,4 @@ img.broken { display: none; }
 .lic .i { width: 13px; height: 13px; stroke-width: 1.6; }
 a.lic:hover { color: var(--fg); }
 .lic[data-tip]:hover::after { left: 0; transform: none; white-space: normal; width: max-content; max-width: 260px; }
+.card:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }

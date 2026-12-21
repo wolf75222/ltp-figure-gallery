@@ -1087,8 +1087,21 @@
   });
   grid.addEventListener("keydown", function (e) {
     var c = e.target.closest(".card");
-    if (c && e.key === "Enter") open(c.getAttribute("data-id"));
-    if (c && e.key === "p") copyPrompt(byId[c.getAttribute("data-id")]);
+    if (!c) return;
+    var id = c.getAttribute("data-id");
+    if (e.key === "Enter") open(id);
+    else if (e.key === "p") copyPrompt(byId[id]);
+    else if (e.key === "s") { e.stopPropagation(); toggleSave(id); }
+    else if (/^Arrow/.test(e.key)) {
+      // move through the grid: as many cards per row as columns
+      e.preventDefault();
+      var cards = Array.prototype.slice.call(grid.querySelectorAll(".card")), at = cards.indexOf(c);
+      var cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+      var next = cards[Math.max(0, Math.min(cards.length - 1, at + step))];
+      if (at + step >= cards.length - cols) more();
+      if (next) { next.focus(); next.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }
   });
   // images: a skeleton until they load, a fallback source, then a clear placeholder
   document.addEventListener("load", function (e) {
