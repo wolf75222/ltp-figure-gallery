@@ -19,6 +19,8 @@ exclude = [
   "food*", "seed*", "wound*", "cancer*", "tumo*", "bacteri*", "steriliz*", "sterilis*", "agricultur*",
   "germination", "plasma medicine", "plasma activated", "plasma-activated", "dental", "textile*",
   "mass spectrometry", "ICP-MS", "ICP-OES", "biofilm*", "cell viability",
+  "solar wind", "magnetospher*", "magnetosheath", "heliospher*", "ionospher*", "astrophysic*", "interstellar",
+  "coronal", "accretion",
 ]
 require = [                    # at least one must appear in the title or abstract
   "plasma*", "discharge*", "sheath*", "thruster*", "ioniz*", "ionis*", "electron*", "ion", "ions",
