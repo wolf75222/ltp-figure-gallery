@@ -516,3 +516,14 @@ img.broken { display: none; }
 .nav-cluster .icon-btn:hover:not([disabled]) { color: var(--fg); }
 .nav-cluster .icon-btn[disabled] { opacity: .3; }
 .nav-cluster + .summary { margin-left: 6px; padding-left: 12px; border-left: 1px solid var(--border); }
+
+/* scrolling panes take focus when a dialog opens: no ring around them */
+.d-side:focus-visible, .d-media:focus-visible, .sh-mosaic:focus-visible, .graph-side:focus-visible, .feeds:focus-visible { outline: none; }
+@media (max-width: 900px) {
+  #nav-back, #nav-fwd { display: none; }
+  .toolbar { flex-wrap: nowrap; gap: 8px; }
+  .nav-cluster + .summary { padding-left: 8px; margin-left: 2px; }
+  .summary .from { display: none; }
+  .tools { gap: 6px; }
+  #sort { max-width: 118px; }
+}

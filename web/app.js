@@ -622,8 +622,8 @@
   function renderSummary() {
     var papers = {};
     list.forEach(function (f) { papers[f.paper] = 1; });
-    byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figures from <b>" +
-      Object.keys(papers).length + "</b> papers";
+    byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figures" +
+      '<span class="from"> from <b>' + Object.keys(papers).length + "</b> papers</span>";
     byIdEl("sort").value = state.sort;
     byIdEl("q").value !== state.q && (byIdEl("q").value = state.q);
     var st = byIdEl("saved-toggle");
