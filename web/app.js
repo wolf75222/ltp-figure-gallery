@@ -275,7 +275,7 @@
 
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
-    var s = { q: "", y0: "", y1: "", cmp: false, saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {} };
+    var s = { q: "", y0: "", y1: "", saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {} };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -288,7 +288,6 @@
     state.q = h.get("q") || "";
     state.y0 = h.get("from") || "";
     state.y1 = h.get("to") || "";
-    state.cmp = h.get("cmp") === "1";
     state.saved = h.get("saved") === "1";
     state.paper = P[h.get("paper")] ? h.get("paper") : "";
     state.author = h.get("author") || "";
@@ -303,7 +302,6 @@
     FACETS.forEach(function (fc) { if (state.f[fc.key].length) h.set(fc.key, state.f[fc.key].join(",")); });
     if (state.y0) h.set("from", state.y0);
     if (state.y1) h.set("to", state.y1);
-    if (state.cmp) h.set("cmp", "1");
     if (state.saved) h.set("saved", "1");
     if (state.paper) h.set("paper", state.paper);
     if (state.author) h.set("author", state.author);
@@ -342,7 +340,6 @@
     }
     if (state.y0 && f.p.year < +state.y0) return false;
     if (state.y1 && f.p.year > +state.y1) return false;
-    if (state.cmp && skip !== "cmp" && f.tags.indexOf("comparison") < 0) return false;
     if (state.saved && !saved.has(f.id)) return false;
     if (state.paper && f.paper !== state.paper) return false;
     if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
@@ -401,10 +398,7 @@
   var expanded = {};
   var facetsEl = byIdEl("facets");
   function renderFacets() {
-    var nCmp = 0;
-    F.forEach(function (f) { if (f.tags.indexOf("comparison") >= 0 && passes(f, "cmp")) nCmp++; });
-    var html = '<section class="facet"><h3>Show</h3><ul><li><label class="opt" title="Figures confronting methods: PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment">' +
-      '<input type="checkbox" id="cmp"' + (state.cmp ? " checked" : "") + '><span class="name">Comparisons</span><span class="n">' + nCmp + "</span></label></li></ul></section>";
+    var html = "";
     FACETS.forEach(function (fc) {
       var counts = {};
       F.forEach(function (f) {
@@ -438,7 +432,6 @@
   }
   facetsEl.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.id === "cmp") { state.cmp = t.checked; apply(); return; }
     if (t.id === "y0" || t.id === "y1") { state[t.id] = t.value; apply(); return; }
     var key = t.closest(".facet").getAttribute("data-key"), sel = state.f[key];
     if (t.checked) sel.push(t.value); else sel.splice(sel.indexOf(t.value), 1);
@@ -478,7 +471,6 @@
       state.f[fc.key].forEach(function (v) { pills.push(pill("facet:" + fc.key, v, fc.label(v), fc.title)); });
     });
     if (state.y0 || state.y1) pills.push(pill("years", "", (state.y0 || minYear) + "–" + (state.y1 || maxYear), "Year"));
-    if (state.cmp) pills.push(pill("cmp", "", "Comparisons"));
     if (state.saved) pills.push(pill("saved", "", "Saved"));
     byIdEl("pills").innerHTML = pills.join("");
   }
@@ -491,7 +483,6 @@
     else if (kind === "ids") state.ids = [];
     else if (kind === "author") state.author = "";
     else if (kind === "years") state.y0 = state.y1 = "";
-    else if (kind === "cmp") state.cmp = false;
     else if (kind === "saved") state.saved = false;
     else { var sel = state.f[kind.slice(6)]; sel.splice(sel.indexOf(v), 1); }
     apply();
@@ -723,7 +714,6 @@
     var imgs = f.full ? [f.full] : (f.images && f.images.length ? f.images : [thumbOf(f)]);
     var chips = [["type", f.type, lab("plots", f.type)]];
     f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
-    if (f.tags.indexOf("comparison") >= 0) chips.push(["cmp", "1", "Comparison"]);
     var links = [];
     if (f.anchor) links.push('<a href="' + esc(f.anchor) + '" target="_blank" rel="noopener">' + icon("ext") + "Open in source</a>");
     if (p.doi) links.push('<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + icon("ext") + "DOI</a>");
@@ -819,7 +809,6 @@
     else if (b.hasAttribute("data-open")) open(b.getAttribute("data-open"));
     else if (b.hasAttribute("data-color")) copy(b.getAttribute("data-color"), b.getAttribute("data-color") + " copied");
     else if (b.hasAttribute("data-paper")) { closeDetail(); state = blank(); state.paper = b.getAttribute("data-paper"); state.sort = "paper"; apply(); }
-    else if (b.getAttribute("data-filter") === "cmp") { closeDetail(); state.cmp = true; apply(); }
     else explore(b);
   });
 

@@ -102,7 +102,7 @@ Every figure has a **Copy prompt** button (also on each card, or `P`). It copies
 
 ## Use
 
-**Search.** Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Filters show live counts; **Comparisons** keeps figures that confront methods (PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment).
+**Search.** Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf`. Filters show live counts.
 
 **Figure view.** Caption rendered from TeX, links to the figure in the source, BibTeX, palette, related figures.
 
