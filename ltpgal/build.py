@@ -37,9 +37,11 @@ def gallery(ctx, public: bool = False) -> dict:
             continue
         if public and not is_open(p):
             continue
-        media = f.get("media") or {}
+        media = dict(f.get("media") or {})
+        if media.get("thumb") and not (ctx.paths.site / media["thumb"]).exists():
+            media.pop("thumb"), media.pop("full", None)  # file missing: run "ltpgal media"
         if not media.get("thumb") and not f.get("images"):
-            continue  # nothing to show (PDF crop not rendered yet)
+            continue  # nothing to show yet
         rec = {k: f[k] for k in FIGURE_KEYS if k in f}
         rec.update(classify.figure(cfg, f["caption"]))
         rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap") if media.get(k)})

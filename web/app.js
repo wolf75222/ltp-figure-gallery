@@ -342,7 +342,7 @@
     }
     if (state.y0 && f.p.year < +state.y0) return false;
     if (state.y1 && f.p.year > +state.y1) return false;
-    if (state.cmp && f.tags.indexOf("comparison") < 0) return false;
+    if (state.cmp && skip !== "cmp" && f.tags.indexOf("comparison") < 0) return false;
     if (state.saved && !saved.has(f.id)) return false;
     if (state.paper && f.paper !== state.paper) return false;
     if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
@@ -401,7 +401,11 @@
   var expanded = {};
   var facetsEl = byIdEl("facets");
   function renderFacets() {
-    var html = "";
+    var nCmp = 0;
+    F.forEach(function (f) { if (f.tags.indexOf("comparison") >= 0 && passes(f, "cmp")) nCmp++; });
+    var html = '<section class="facet"><label class="toggle"><input type="checkbox" id="cmp"' + (state.cmp ? " checked" : "") +
+      '><span class="sw"></span><span class="name">Comparisons only</span><span class="n">' + nCmp + "</span></label>" +
+      '<p class="hint">Figures confronting methods: PIC ↔ moments, fluid ↔ kinetic, simulation ↔ experiment.</p></section>';
     FACETS.forEach(function (fc) {
       var counts = {};
       F.forEach(function (f) {
@@ -435,6 +439,7 @@
   }
   facetsEl.addEventListener("change", function (e) {
     var t = e.target;
+    if (t.id === "cmp") { state.cmp = t.checked; apply(); return; }
     if (t.id === "y0" || t.id === "y1") { state[t.id] = t.value; apply(); return; }
     var key = t.closest(".facet").getAttribute("data-key"), sel = state.f[key];
     if (t.checked) sel.push(t.value); else sel.splice(sel.indexOf(t.value), 1);
@@ -454,7 +459,6 @@
     list.forEach(function (f) { papers[f.paper] = 1; });
     byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figures from <b>" +
       Object.keys(papers).length + "</b> papers";
-    byIdEl("cmp").checked = state.cmp;
     byIdEl("sort").value = state.sort;
     byIdEl("q").value !== state.q && (byIdEl("q").value = state.q);
     var st = byIdEl("saved-toggle");
@@ -508,7 +512,6 @@
   function clearAll() { var keepSort = state.sort; state = blank(); state.sort = keepSort; apply(); }
   byIdEl("clear").addEventListener("click", clearAll);
   byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
-  byIdEl("cmp").addEventListener("change", function (e) { state.cmp = e.target.checked; apply(); });
   byIdEl("sort").addEventListener("change", function (e) {
     state.sort = e.target.value;
     if (state.sort === "shuffle") seed = Math.floor(Math.random() * 1e9);
