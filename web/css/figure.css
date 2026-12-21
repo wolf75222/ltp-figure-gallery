@@ -28,7 +28,6 @@ dialog { padding: 0; border: 1px solid var(--border); background: var(--bg); col
 .lic { margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--subtle); text-decoration: none; width: fit-content; }
 .lic .i { width: 13px; height: 13px; stroke-width: 1.6; }
 a.lic:hover { color: var(--fg); }
-.lic[data-tip]:hover::after { left: 0; transform: none; white-space: normal; width: max-content; max-width: 260px; }
 .d-abs summary, .d-cite summary { cursor: pointer; list-style: none; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
 .d-abs summary { margin-top: 6px; display: inline-flex; }
 .d-abs summary::-webkit-details-marker, .d-cite summary::-webkit-details-marker { display: none; }

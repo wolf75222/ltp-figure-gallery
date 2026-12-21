@@ -23,6 +23,28 @@ ON_TOP = """sel => [...document.querySelectorAll(sel)].every(el => {
   const b = el.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
   return !!e && (e === el || el.contains(e)); })"""
 RECT = "sel => { const b = document.querySelector(sel).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }"
+# elements that stick out of the window (or of a dialog): those clipped on purpose by a box of theirs
+# ("…" captions, scrolling panes) and the hidden filters panel do not count
+OVERFLOW = """sel => {
+  const root = sel ? document.querySelector(sel) : document.body;
+  const R = sel ? root.getBoundingClientRect() : {left: 0, right: innerWidth};
+  const name = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\\s+/)[0] : '');
+  const out = [];
+  for (const el of root.querySelectorAll('*')) {
+    if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+    if (el.closest('#sidebar') && !document.body.classList.contains('filters-open') && document.body.classList.contains('filters-hidden')) continue;
+    if (el.closest('#sidebar') && innerWidth <= 900 && !document.body.classList.contains('filters-open')) continue;
+    const b = el.getBoundingClientRect();
+    if (!b.width || !b.height || getComputedStyle(el).visibility === 'hidden') continue;
+    if (b.left >= R.left - 1 && b.right <= R.right + 1) continue;
+    let a = el.parentElement, clipped = false;
+    for (; a && a !== root; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') { clipped = true; break; }
+    if (!clipped) out.push(name(el));
+  }
+  for (const el of root.querySelectorAll('.d-side, .menu, .sh-bar, .toolbar, .top, .chips, .pal-row, .d-actions, .prompt-row, .saved-bar, .cmp-bar, .agent-body'))
+    if (el.offsetParent !== null && el.scrollWidth > el.clientWidth + 1) out.push(name(el) + ' scrolls sideways');
+  return [...new Set(out)];
+}"""
 
 
 def setUpModule():
@@ -93,6 +115,43 @@ class UI:
 
     def no_overflow(self):
         return self.pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+
+    def overflowing(self, sel=None):
+        return self.pg.evaluate(OVERFLOW, sel)
+
+    def check_overflow_everywhere(self):
+        self.assertEqual(self.overflowing(), [], "home")
+        self.pg.click("#menu-btn")
+        self.wait(300)
+        self.assertEqual(self.overflowing(), [], "menu")
+        self.pg.keyboard.press("Escape")
+        self.open_card(0)
+        for i in range(6):
+            self.assertEqual(self.overflowing("#detail"), [], "figure %d" % i)
+            tips = self.pg.locator("#detail [data-tip]")
+            for k in range(tips.count()):
+                tips.nth(k).hover()
+                t = self.pg.evaluate("(() => { const b = document.querySelector('.tip').getBoundingClientRect(); return [b.left, b.right, innerWidth]; })()")
+                self.assertTrue(t[0] >= 0 and t[1] <= t[2], "tooltip out of the window %s" % t)
+            self.pg.keyboard.press("ArrowRight")
+            self.wait(300)
+        self.pg.keyboard.press("Escape")
+        self.wait(400)
+        self.pg.click("#random")
+        self.wait(600)
+        self.assertEqual(self.overflowing("#shuffle"), [], "random")
+        self.pg.keyboard.press("Escape")
+        self.wait(400)
+        for i in range(2):
+            card = self.pg.locator("#grid .card").nth(i)
+            card.hover()
+            card.locator(".qbtn.save").click()
+        self.pg.click("#saved-toggle")
+        self.wait(500)
+        self.assertEqual(self.overflowing(), [], "saved")
+        self.pg.locator('#saved-bar [data-export="compare"]').click()
+        self.wait(700)
+        self.assertEqual(self.overflowing("dialog.compare"), [], "compare")
 
     def open_card(self, n=0):
         self.pg.locator("#grid .card").nth(n).click()
@@ -290,9 +349,25 @@ class Desktop(UI):
     def test_dark_theme(self):
         self.pg.click("#menu-btn")
         self.wait()
-        self.pg.locator('#menu [data-theme="dark"]').click()
+        self.pg.locator('#menu [data-pick-theme="dark"]').click()
         self.wait()
         self.assertEqual(self.pg.evaluate("document.documentElement.dataset.theme"), "dark")
+
+    def test_menu_items_work_with_a_chosen_theme(self):  # <html data-theme> once a theme is picked
+        self.pg.evaluate("localStorage.setItem('ltp-theme', 'light')")
+        self.pg.reload(wait_until="domcontentloaded")
+        self.pg.wait_for_selector("#grid .card")
+        for item, dialog in (("agent", "agent-dialog"), ("help", "help-dialog"), ("feeds", "feeds-dialog")):
+            self.pg.click("#menu-btn")
+            self.wait()
+            self.pg.locator('[data-m="%s"]' % item).click()
+            self.wait()
+            self.assertEqual(self.state()["open"], [dialog], item)
+            self.pg.keyboard.press("Escape")
+            self.wait()
+
+    def test_nothing_sticks_out(self):
+        self.check_overflow_everywhere()
 
     def test_404_page(self):  # served by GitHub Pages for unknown paths
         self.pg.goto(BASE + "404.html", wait_until="domcontentloaded")
@@ -323,6 +398,9 @@ class Phone(UI):
         self.pg.keyboard.press("Escape")
         self.wait(500)
         self.assertEqual(self.state()["open"], [])
+
+    def test_nothing_sticks_out(self):
+        self.check_overflow_everywhere()
 
     def test_random_bar_fits(self):
         self.pg.click("#random")

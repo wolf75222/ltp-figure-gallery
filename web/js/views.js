@@ -28,8 +28,8 @@
   function showTip(html, ev) {
     tip.innerHTML = html;
     tip.hidden = false;
-    var x = Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8);
-    var y = Math.min(ev.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+    var x = Math.max(8, Math.min(ev.clientX + 14, window.innerWidth - tip.offsetWidth - 8));
+    var y = Math.max(8, Math.min(ev.clientY + 14, window.innerHeight - tip.offsetHeight - 8));
     tip.style.transform = "translate(" + x + "px," + y + "px)";
   }
   function hideTip() { tip.hidden = true; }
@@ -66,27 +66,29 @@
 
   function renderMap(root) {
     var keys = Object.keys(PARAMS);
-    var ids = papersInList().filter(function (id) {
-      var pr = P[id].params || {};
-      return pr[mapAxes.x] && pr[mapAxes.y];
-    });
+    var all = papersInList(), has = function (id, k) { return !!(P[id].params || {})[k]; };
+    var ids = all.filter(function (id) { return has(id, mapAxes.x) && has(id, mapAxes.y); });
+    // papers that quote only one of the two: a mark along that axis, so that they are not left out
+    var onlyX = all.filter(function (id) { return has(id, mapAxes.x) && !has(id, mapAxes.y); });
+    var onlyY = all.filter(function (id) { return has(id, mapAxes.y) && !has(id, mapAxes.x); });
     var opts = function (sel) {
       return keys.map(function (k) { return '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(PARAMS[k].label) + "</option>"; }).join("");
     };
     root.innerHTML = '<div class="viz-bar"><label>x <select class="select" data-axis="x">' + opts(mapAxes.x) + "</select></label>" +
       '<label>y <select class="select" data-axis="y">' + opts(mapAxes.y) + "</select></label>" + legend() +
-      '<span class="viz-note">' + ids.length + " papers</span></div>" +
+      '<span class="viz-note">' + ids.length + " papers" + (onlyX.length + onlyY.length ? ", " + (onlyX.length + onlyY.length) + " more with one value (marks along the axes)" : "") + "</span></div>" +
       '<div class="viz-box" id="map-box"></div>';
     root.querySelectorAll("select[data-axis]").forEach(function (s) {
       s.addEventListener("change", function () { mapAxes[s.getAttribute("data-axis")] = s.value; renderMap(root); });
     });
     var box = root.querySelector("#map-box");
-    if (!ids.length) { box.innerHTML = L.empty("scatter", "No paper quotes both parameters", "Choose other axes, or remove a filter."); return; }
+    if (!ids.length && !onlyX.length && !onlyY.length) { box.innerHTML = L.empty("scatter", "No paper quotes these parameters", "Choose other axes, or remove a filter."); return; }
     var W = box.clientWidth || 900, H = Math.max(420, Math.min(640, window.innerHeight - 240));
     var m = { l: 72, r: 44, t: 14, b: 46 };
     var ext = function (axis) {
       var lo = Infinity, hi = -Infinity;
-      ids.forEach(function (id) { var v = P[id].params[mapAxes[axis]]; lo = Math.min(lo, v[0]); hi = Math.max(hi, v[v.length - 1]); });
+      ids.concat(axis === "x" ? onlyX : onlyY).forEach(function (id) { var v = P[id].params[mapAxes[axis]]; lo = Math.min(lo, v[0]); hi = Math.max(hi, v[v.length - 1]); });
+      if (lo === Infinity) { lo = 1; hi = 10; }
       lo = Math.floor(Math.log10(lo)); hi = Math.ceil(Math.log10(hi));
       if (hi === lo) hi = lo + 1;
       return [lo, hi];
@@ -124,12 +126,26 @@
       g.appendChild(el("circle", { cx: cx, cy: cy, r: 12, class: "hit" }));
       svg.appendChild(g);
     });
+    onlyX.forEach(function (id) {
+      var p = P[id], c = sx(geo(p.params[mapAxes.x])), y0 = H - m.b;
+      var g = el("g", { class: "pt rug", "data-paper": id });
+      g.appendChild(el("line", { x1: c, x2: c, y1: y0 - 12, y2: y0 - 2, stroke: CATS[category(p)][1], class: "rug-mark" }));
+      g.appendChild(el("rect", { x: c - 4, y: y0 - 14, width: 8, height: 14, class: "hit" }));
+      svg.appendChild(g);
+    });
+    onlyY.forEach(function (id) {
+      var p = P[id], c = sy(geo(p.params[mapAxes.y])), x0 = m.l;
+      var g = el("g", { class: "pt rug", "data-paper": id });
+      g.appendChild(el("line", { x1: x0 + 2, x2: x0 + 12, y1: c, y2: c, stroke: CATS[category(p)][1], class: "rug-mark" }));
+      g.appendChild(el("rect", { x: x0, y: c - 4, width: 14, height: 8, class: "hit" }));
+      svg.appendChild(g);
+    });
     svg.addEventListener("pointermove", function (e) {
       var g = e.target.closest(".pt");
       if (!g) { hideTip(); return; }
       var p = P[g.getAttribute("data-paper")];
-      showTip(paperTip(p, "<span>" + esc(PARAMS[mapAxes.x].label + ": " + p.params[mapAxes.x].map(function (v) { return fmt(v, mapAxes.x); }).join(", ")) +
-        "</span><span>" + esc(PARAMS[mapAxes.y].label + ": " + p.params[mapAxes.y].map(function (v) { return fmt(v, mapAxes.y); }).join(", ")) + "</span>"), e);
+      var line = function (k) { return p.params[k] ? "<span>" + esc(PARAMS[k].label + ": " + p.params[k].map(function (v) { return fmt(v, k); }).join(", ")) + "</span>" : ""; };
+      showTip(paperTip(p, line(mapAxes.x) + line(mapAxes.y)), e);
     });
     svg.addEventListener("pointerleave", hideTip);
     svg.addEventListener("click", function (e) {
@@ -143,6 +159,8 @@
   var citedBy = {};
   Object.keys(P).forEach(function (id) { (P[id].cites || []).forEach(function (c) { (citedBy[c] = citedBy[c] || []).push(id); }); });
   L.citedBy = function (id) { return citedBy[id] || []; };
+  var nearBy = {};
+  Object.keys(P).forEach(function (id) { (P[id].near || []).forEach(function (c) { (nearBy[c] = nearBy[c] || []).push(id); }); });
   var view = null, selected = "";
   function hull(pts) {  // convex hull, monotone chain
     pts = pts.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
@@ -213,6 +231,11 @@
         gEdges.appendChild(el("line", { x1: xy[id][0], y1: xy[id][1], x2: xy[c][0], y2: xy[c][1], "data-a": id, "data-b": c,
           class: "edge" + (P[id].cl === P[c].cl ? "" : " x") + (inSet[id] && inSet[c] ? "" : " faded") }));
       });
+      (P[id].near || []).forEach(function (c) {  // no citation in the gallery: placed by topic
+        if (!xy[c]) return;
+        gEdges.appendChild(el("line", { x1: xy[id][0], y1: xy[id][1], x2: xy[c][0], y2: xy[c][1], "data-a": id, "data-b": c,
+          class: "edge near" + (inSet[id] && inSet[c] ? "" : " faded") }));
+      });
     });
     var radius = function (id) { return 3 + Math.min(7, Math.sqrt(P[id].citations || 0) / 2.5); };
     var ranked = nodes.slice().sort(function (a, b) { return P[b].citations - P[a].citations; });
@@ -246,9 +269,10 @@
         return '<div class="side-card"><div class="side-top"><b>' + esc(p.title) + '</b><button class="icon-btn sm" data-select="" aria-label="Close">' + L.icon("x") + "</button></div>" +
           '<span class="muted">' + esc((p.authors[0] || "") + (p.authors.length > 1 ? " et al." : "") + " · " + (p.venue || "arXiv") + " · " + p.year) + "</span>" +
           '<button class="btn primary" data-show="' + esc(selected) + '">Show its figures</button></div>' +
-          list("Cites", p.cites || []) + list("Cited by", citedBy[selected] || []);
+          list("Cites", p.cites || []) + list("Cited by", citedBy[selected] || []) +
+          list("Close in topic", (p.near || []).concat(nearBy[selected] || []));
       }
-      return '<div class="side-head"><span>Communities</span><span class="muted">' + nodes.length + " papers</span></div>" +
+      return '<div class="side-head"><span>Communities</span><span class="muted">' + nodes.length.toLocaleString("en") + " papers</span></div>" +
         '<ul class="cl-list">' + clusters.map(function (c) {
           return '<li><button class="cl-row' + (picked(c.id) ? " on" : "") + '" data-cluster="' + c.id + '"><span><b>' + esc(c.topic || c.label) + "</b>" +
             (c.hub ? "<small>" + esc(c.hub) + "</small>" : "") + '</span><span class="n">' + c.n + "</span></button></li>";
@@ -276,8 +300,7 @@
     function highlight(id) {
       var near = {};
       near[id] = 1;
-      (P[id].cites || []).forEach(function (c) { near[c] = 1; });
-      (citedBy[id] || []).forEach(function (c) { near[c] = 1; });
+      (P[id].cites || []).concat(citedBy[id] || [], P[id].near || [], nearBy[id] || []).forEach(function (c) { near[c] = 1; });
       gNodes.querySelectorAll("circle").forEach(function (c) { c.classList.toggle("dim", !near[c.getAttribute("data-paper")]); });
       gEdges.querySelectorAll("line").forEach(function (l) {
         l.classList.toggle("hot", l.getAttribute("data-a") === id || l.getAttribute("data-b") === id);

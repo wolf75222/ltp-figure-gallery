@@ -557,7 +557,7 @@
     var papers = {};
     list.forEach(function (f) { papers[f.paper] = 1; });
     byIdEl("summary").innerHTML = "<b>" + list.length.toLocaleString("en") + "</b> figure" + (list.length === 1 ? "" : "s") +
-      '<span class="from"> from <b>' + Object.keys(papers).length + "</b> paper" + (Object.keys(papers).length === 1 ? "" : "s") + "</span>";
+      '<span class="from"> from <b>' + Object.keys(papers).length.toLocaleString("en") + "</b> paper" + (Object.keys(papers).length === 1 ? "" : "s") + "</span>";
     byIdEl("sort").value = state.sort;
     byIdEl("q").value !== state.q && (byIdEl("q").value = state.q);
     var st = byIdEl("saved-toggle");

@@ -16,7 +16,7 @@
       '<output id="cols-n">' + (L.cols() || "") + '</output><button class="pill-btn' + (L.cols() ? "" : " on") + '" data-cols-auto title="Fit to the window">Auto</button></span></div>' +
       '<input type="range" class="range" id="cols" min="1" max="16" value="' + c + '" style="--p:' + rangePct(c, 1, 16) + '%" aria-label="Columns"></div>' +
       '<div class="menu-row"><span>Theme</span><div class="seg">' + ["light", "dark", "auto"].map(function (t) {
-      return '<button data-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
+      return '<button data-pick-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
     }).join("") + "</div></div>" +
       '<button class="menu-item" data-m="agent">' + icon("spark") + "Prompt for your coding agent</button>" +
       '<button class="menu-item" data-m="help">' + icon("keyboard") + "Keyboard shortcuts<kbd>?</kbd></button>" +
@@ -45,9 +45,9 @@
   });
   menu.addEventListener("click", function (e) {
     if (e.target.closest("[data-cols-auto]")) { L.setCols(0, true); renderMenu(); return; }
-    var t = e.target.closest("[data-theme]");
+    var t = e.target.closest("[data-pick-theme]");  // not [data-theme]: <html> carries that one
     if (t) {
-      var name = t.getAttribute("data-theme");
+      var name = t.getAttribute("data-pick-theme");
       document.documentElement.classList.add("theming");
       setTimeout(function () { document.documentElement.classList.remove("theming"); }, 320);
       if (name === "auto") { delete document.documentElement.dataset.theme; store("ltp-theme", ""); }

@@ -163,25 +163,76 @@ def add_vectors(ctx, data: dict, log=print) -> None:
 
 
 MIN_COMPONENT = 8
+NEAR, NEAR_MIN = 2, 0.6   # a paper outside the citation groups joins its 2 closest papers by topic (cosine)
+
+
+def paper_vectors(ctx, data: dict) -> dict:
+    """Unit text vector per paper: the mean of the vectors of its figures (caption and title)."""
+    path = ctx.paths.data / "embeddings.npz"
+    if not path.exists():
+        return {}
+    import numpy as np
+    e = embed.load(path)
+    index = {fid: i for i, fid in enumerate(e["ids"])}
+    rows: dict[str, list[int]] = {}
+    for f in data["figures"]:
+        j = index.get(f["id"])
+        if j is not None and not np.isnan(e["text"][j][0]):
+            rows.setdefault(f["paper"], []).append(j)
+    out = {}
+    for pid, js in rows.items():
+        v = e["text"][js].astype(np.float32).mean(0)
+        n = float(np.linalg.norm(v))
+        if n:
+            out[pid] = v / n
+    return out
+
+
+def _components(nodes: list[str], links: dict[str, list[str]], least: int) -> list[str]:
+    pos = {pid: i for i, pid in enumerate(nodes)}
+    comp = graph.components(len(nodes), [(pos[a], pos[b]) for a in nodes for b in links.get(a, []) if b in pos])
+    size = Counter(comp)
+    return [pid for pid, c in zip(nodes, comp) if size[c] >= least]
 
 
 def add_graph(ctx, data: dict, log=print) -> None:
-    """Citations inside the gallery, a layout of the connected papers and their communities."""
+    """Citations inside the gallery, a layout of the connected papers and their communities. Papers in no
+    citation group are placed by topic: linked to their closest papers ("near")."""
     cites = store.read(ctx.paths.data / "citations.json", {}).get("cites", {})
     papers = data["papers"]
     for pid, p in papers.items():
         p["cites"] = [c for c in cites.get(pid, []) if c in papers and c != pid]
-    linked = sorted({pid for pid, p in papers.items() if p["cites"]} | {c for p in papers.values() for c in p["cites"]})
-    pos = {pid: i for i, pid in enumerate(linked)}
-    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"]]
+    cited = sorted({pid for pid, p in papers.items() if p["cites"]} | {c for p in papers.values() for c in p["cites"]})
     # small islands of papers would crowd the picture: keep the connected groups of 8 or more
-    comp = graph.components(len(linked), edges)
-    size = Counter(comp)
-    linked = [pid for pid, c in zip(linked, comp) if size[c] >= MIN_COMPONENT]
+    core = set(_components(cited, {pid: papers[pid]["cites"] for pid in cited}, MIN_COMPONENT))
+    vec = paper_vectors(ctx, data)
+    pool = sorted(vec)
+    if pool:
+        import numpy as np
+        M = np.stack([vec[pid] for pid in pool])
+        at = {pid: i for i, pid in enumerate(pool)}
+        for pid in pool:
+            if pid in core:
+                continue
+            s = M @ vec[pid]
+            s[at[pid]] = -1
+            best = [pool[j] for j in np.argsort(-s)[:NEAR] if s[j] >= NEAR_MIN]
+            if best:
+                papers[pid]["near"] = best
+    links = {pid: papers[pid]["cites"] + papers[pid].get("near", []) for pid in papers}
+    nodes = sorted(core | {pid for pid in papers if papers[pid].get("near")}
+                   | {q for pid in papers for q in papers[pid].get("near", [])})
+    linked = _components(nodes, links, MIN_COMPONENT)
     if not linked:
         return
+    keep = set(linked)
+    for pid in papers:  # links to papers left out are not drawn
+        if papers[pid].get("near"):
+            papers[pid]["near"] = [q for q in papers[pid]["near"] if q in keep] if pid in keep else []
+            if not papers[pid]["near"]:
+                del papers[pid]["near"]
     pos = {pid: i for i, pid in enumerate(linked)}
-    edges = [(pos[a], pos[b]) for a in linked for b in papers[a]["cites"] if b in pos]
+    edges = [(pos[a], pos[b]) for a in linked for b in links[a] if b in pos]
     groups = graph.communities(len(linked), edges)
     xy = graph.layout(len(linked), edges, groups)
     for pid, (x, y), g in zip(linked, xy, groups):
@@ -205,7 +256,8 @@ def add_graph(ctx, data: dict, log=print) -> None:
                          "hub": "%s %s" % (name, papers[hub]["year"]),
                          "label": "%s · around %s %s" % (labels[topic]["label"], name, papers[hub]["year"])})
     data["meta"]["clusters"] = sorted(clusters, key=lambda c: -c["n"])
-    log("  graph: %d linked papers, %d links, %d communities" % (len(linked), len(edges), len(clusters)))
+    log("  graph: %d papers (%d by citations, %d by topic), %d links, %d communities"
+        % (len(linked), len(core & keep), len(keep - core), len(edges), len(clusters)))
 
 
 def run(ctx, *, public: bool = False, log=print) -> dict:
