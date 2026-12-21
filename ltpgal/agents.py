@@ -7,6 +7,7 @@ learnt to the user's own style.
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from statistics import median
@@ -49,39 +50,49 @@ def styles(figures: list[dict]) -> dict:
     return {"all": summary(figures), **{t: summary(fs) for t, fs in sorted(by_type.items(), key=lambda kv: -len(kv[1]))}}
 
 
-def guide(data: dict, types: list[dict], base: str) -> str:
+def guide(data: dict, types: list[dict], url: str) -> str:
     m = data["meta"]
     kinds = ", ".join("%s (%s)" % (t["type"], t["label"]) for t in types[:12])
-    where = "at %s" % base if base else "next to this file (same folder as index.html)"
+    tool = "python3 /tmp/figsearch.py"
     return "\n".join([
         "# %s: references for scientific figures" % m["title"],
         "",
-        "Read this before you make or restyle a scientific figure. It points to %d figures from %d papers of the field,"
+        "Read this before you make or restyle a scientific figure. It gives you a search over %d figures from %d papers"
         % (m["figures"], m["papers"]),
-        "sorted by kind, and to the colour conventions they follow. Files are %s." % where,
+        "of the field, with their images, sources and colours, and the colour conventions they follow.",
+        "",
+        "Get the search tool once (Python 3, no dependency; it downloads the gallery and caches it a day):",
+        "",
+        "    curl -s -o /tmp/figsearch.py %sfigsearch.py" % url,
         "",
         "1. House style first. Look for the project's own figures and style files (*.mplstyle, matplotlibrc, rcParams",
         "   in notebooks or scripts): fonts, sizes, colours, line widths. Keep them; what you borrow below must fit them.",
-        "2. Kind of figure. Pick its type in data/types.json: " + kinds + ".",
-        "3. References. Download data/types/<type>.json (curl, then jq or Python) and keep 5 to 10 records whose",
-        "   caption, quantities or methods match what you plot. Fields: id, label, caption, image, source, paper,",
-        "   topics, methods, quantities, colors, colormap, cycle, license.",
-        "4. Look. Open their image URLs. Note layout (panels, shared axes, insets), scales (log axes), legends,",
-        "   line styles, markers, annotations and units.",
-        "5. Conventions. Read data/styles.json: per type, the colormaps and colour cycles most used in the field, with",
-        "   their shares. Use them where the house style says nothing: a perceptual sequential colormap for",
-        "   magnitudes, a diverging one centred on zero for signed fields, a colour-blind-safe cycle for lines.",
-        "6. Make it. Plot the user's data in the house style. Borrow conventions and layout ideas only, never data,",
+        "2. Search. Describe what you plot with the field's words, and filter by figure type:",
+        "       %s \"ion velocity distribution sheath\" --type vdf --top 8" % tool,
+        "       %s \"electron density profile\" --method pic --years 2015-2026" % tool,
+        "   Types: " + kinds + ". Run --types for topics and methods. Acronyms expand (IVDF, EEDF, PIC, HyQMOM...).",
+        "3. Look. Open 5 to 10 of the image URLs. Note layout (panels, shared axes, insets), scales (log axes),",
+        "   legends, line styles, markers, annotations and units. --like ID finds figures close to a good one.",
+        "4. Conventions. Ask which colours the field uses for this kind of figure:",
+        "       %s --conventions --type map-2d" % tool,
+        "   It gives the colormaps, named palettes (tab10, MATLAB lines, seaborn deep, Okabe-Ito...) and colours most",
+        "   used. Follow them where the house style says nothing: a perceptual sequential colormap for magnitudes,",
+        "   a diverging one centred on zero for signed fields, a colour-blind-safe palette for lines.",
+        "5. Make it. Plot the user's data in the house style. Borrow conventions and layout ideas only, never data,",
         "   images or captions.",
-        "7. Report. In one line, list the references that shaped the figure (their source links).",
+        "6. Report. In one line, list the references that shaped the figure (their source links).",
         "",
-        "Browse the gallery: %s. Data for scripts: data/gallery.json, described in llms.txt." % (base or "index.html"),
+        "Without Python: data/types.json lists the types, data/types/<type>.json holds compact records of each type,",
+        "data/styles.json the conventions per type. Browse the gallery: %s" % url,
         "",
     ])
 
 
-def write(site: Path, data: dict, base: str) -> None:
-    """site/agent.md, site/data/types.json, site/data/types/<type>.json and site/data/styles.json."""
+def write(site: Path, data: dict, base: str, url: str = "") -> None:
+    """site/agent.md, site/figsearch.py, site/data/types.json, site/data/types/<type>.json and site/data/styles.json.
+
+    base prefixes the links of the records ("" for a private build); url is the public site the
+    instructions and the search tool point to."""
     folder = site / "data" / "types"
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.json"):
@@ -93,4 +104,9 @@ def write(site: Path, data: dict, base: str) -> None:
                       "file": "data/types/%s.json" % kind})
     (site / "data" / "types.json").write_text(json.dumps(types, ensure_ascii=False, indent=1), encoding="utf-8")
     (site / "data" / "styles.json").write_text(json.dumps(styles(data["figures"]), ensure_ascii=False, indent=1), encoding="utf-8")
-    (site / "agent.md").write_text(guide(data, types, base), encoding="utf-8")
+    url = url or base
+    (site / "agent.md").write_text(guide(data, types, url), encoding="utf-8")
+    tool = Path(__file__).with_name("figsearch.py").read_text(encoding="utf-8")
+    if url:
+        tool = re.sub(r'^SITE = ".*?"', 'SITE = "%s"' % url, tool, count=1, flags=re.M)
+    (site / "figsearch.py").write_text(tool, encoding="utf-8")

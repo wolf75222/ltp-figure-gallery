@@ -36,10 +36,11 @@ class AgentsTest(unittest.TestCase):
 
     def test_write(self):
         with tempfile.TemporaryDirectory() as d:
-            agents.write(Path(d), DATA, "https://site/")
+            agents.write(Path(d), DATA, "", "https://site/")
             types = json.loads((Path(d) / "data" / "types.json").read_text())
             self.assertEqual([t["type"] for t in types], ["map-2d", "vdf"])
-            self.assertIn("https://site/", (Path(d) / "agent.md").read_text())
+            self.assertIn("curl -s -o /tmp/figsearch.py https://site/figsearch.py", (Path(d) / "agent.md").read_text())
+            self.assertIn('SITE = "https://site/"', (Path(d) / "figsearch.py").read_text())
 
 
 if __name__ == "__main__":

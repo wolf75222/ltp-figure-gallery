@@ -1,0 +1,507 @@
+{
+ "tab10": {
+  "label": "tab10 (matplotlib default)",
+  "tool": "matplotlib",
+  "colors": [
+   "#1f77b4",
+   "#ff7f0e",
+   "#2ca02c",
+   "#d62728",
+   "#9467bd",
+   "#8c564b",
+   "#e377c2",
+   "#bcbd22",
+   "#17becf"
+  ]
+ },
+ "tab20": {
+  "label": "tab20",
+  "tool": "matplotlib",
+  "colors": [
+   "#1f77b4",
+   "#aec7e8",
+   "#ff7f0e",
+   "#ffbb78",
+   "#2ca02c",
+   "#98df8a",
+   "#d62728",
+   "#ff9896",
+   "#9467bd",
+   "#c5b0d5",
+   "#8c564b",
+   "#c49c94",
+   "#e377c2",
+   "#f7b6d2",
+   "#bcbd22",
+   "#dbdb8d",
+   "#17becf",
+   "#9edae5"
+  ]
+ },
+ "tab20b": {
+  "label": "tab20b",
+  "tool": "matplotlib",
+  "colors": [
+   "#393b79",
+   "#5254a3",
+   "#6b6ecf",
+   "#9c9ede",
+   "#637939",
+   "#8ca252",
+   "#b5cf6b",
+   "#cedb9c",
+   "#8c6d31",
+   "#bd9e39",
+   "#e7ba52",
+   "#e7cb94",
+   "#843c39",
+   "#ad494a",
+   "#d6616b",
+   "#e7969c",
+   "#7b4173",
+   "#a55194",
+   "#ce6dbd",
+   "#de9ed6"
+  ]
+ },
+ "tab20c": {
+  "label": "tab20c",
+  "tool": "matplotlib",
+  "colors": [
+   "#3182bd",
+   "#6baed6",
+   "#9ecae1",
+   "#c6dbef",
+   "#e6550d",
+   "#fd8d3c",
+   "#fdae6b",
+   "#fdd0a2",
+   "#31a354",
+   "#74c476",
+   "#a1d99b",
+   "#c7e9c0",
+   "#756bb1",
+   "#9e9ac8",
+   "#bcbddc",
+   "#dadaeb"
+  ]
+ },
+ "Set1": {
+  "label": "ColorBrewer Set1",
+  "tool": "matplotlib",
+  "colors": [
+   "#e41a1c",
+   "#377eb8",
+   "#4daf4a",
+   "#984ea3",
+   "#ff7f00",
+   "#ffff33",
+   "#a65628",
+   "#f781bf"
+  ]
+ },
+ "Set2": {
+  "label": "ColorBrewer Set2",
+  "tool": "matplotlib",
+  "colors": [
+   "#66c2a5",
+   "#fc8d62",
+   "#8da0cb",
+   "#e78ac3",
+   "#a6d854",
+   "#ffd92f",
+   "#e5c494"
+  ]
+ },
+ "Set3": {
+  "label": "ColorBrewer Set3",
+  "tool": "matplotlib",
+  "colors": [
+   "#8dd3c7",
+   "#ffffb3",
+   "#bebada",
+   "#fb8072",
+   "#80b1d3",
+   "#fdb462",
+   "#b3de69",
+   "#fccde5",
+   "#bc80bd",
+   "#ccebc5",
+   "#ffed6f"
+  ]
+ },
+ "Pastel1": {
+  "label": "ColorBrewer Pastel1",
+  "tool": "matplotlib",
+  "colors": [
+   "#fbb4ae",
+   "#b3cde3",
+   "#ccebc5",
+   "#decbe4",
+   "#fed9a6",
+   "#ffffcc",
+   "#e5d8bd",
+   "#fddaec"
+  ]
+ },
+ "Pastel2": {
+  "label": "ColorBrewer Pastel2",
+  "tool": "matplotlib",
+  "colors": [
+   "#b3e2cd",
+   "#fdcdac",
+   "#cbd5e8",
+   "#f4cae4",
+   "#e6f5c9",
+   "#fff2ae",
+   "#f1e2cc"
+  ]
+ },
+ "Dark2": {
+  "label": "ColorBrewer Dark2",
+  "tool": "matplotlib",
+  "colors": [
+   "#1b9e77",
+   "#d95f02",
+   "#7570b3",
+   "#e7298a",
+   "#66a61e",
+   "#e6ab02",
+   "#a6761d"
+  ]
+ },
+ "Accent": {
+  "label": "ColorBrewer Accent",
+  "tool": "matplotlib",
+  "colors": [
+   "#7fc97f",
+   "#beaed4",
+   "#fdc086",
+   "#ffff99",
+   "#386cb0",
+   "#f0027f",
+   "#bf5b17"
+  ]
+ },
+ "Paired": {
+  "label": "ColorBrewer Paired",
+  "tool": "matplotlib",
+  "colors": [
+   "#a6cee3",
+   "#1f78b4",
+   "#b2df8a",
+   "#33a02c",
+   "#fb9a99",
+   "#e31a1c",
+   "#fdbf6f",
+   "#ff7f00",
+   "#cab2d6",
+   "#6a3d9a",
+   "#ffff99",
+   "#b15928"
+  ]
+ },
+ "seaborn-deep": {
+  "label": "seaborn deep (seaborn default)",
+  "tool": "seaborn",
+  "colors": [
+   "#4c72b0",
+   "#dd8452",
+   "#55a868",
+   "#c44e52",
+   "#8172b3",
+   "#937860",
+   "#da8bc3",
+   "#ccb974",
+   "#64b5cd"
+  ]
+ },
+ "seaborn-muted": {
+  "label": "seaborn muted",
+  "tool": "seaborn",
+  "colors": [
+   "#4878d0",
+   "#ee854a",
+   "#6acc64",
+   "#d65f5f",
+   "#956cb4",
+   "#8c613c",
+   "#dc7ec0",
+   "#d5bb67",
+   "#82c6e2"
+  ]
+ },
+ "seaborn-bright": {
+  "label": "seaborn bright",
+  "tool": "seaborn",
+  "colors": [
+   "#023eff",
+   "#ff7c00",
+   "#1ac938",
+   "#e8000b",
+   "#8b2be2",
+   "#9f4800",
+   "#f14cc1",
+   "#ffc400",
+   "#00d7ff"
+  ]
+ },
+ "seaborn-pastel": {
+  "label": "seaborn pastel",
+  "tool": "seaborn",
+  "colors": [
+   "#a1c9f4",
+   "#ffb482",
+   "#8de5a1",
+   "#ff9f9b",
+   "#d0bbff",
+   "#debb9b",
+   "#fab0e4",
+   "#fffea3",
+   "#b9f2f0"
+  ]
+ },
+ "seaborn-dark": {
+  "label": "seaborn dark",
+  "tool": "seaborn",
+  "colors": [
+   "#001c7f",
+   "#b1400d",
+   "#12711c",
+   "#8c0800",
+   "#591e71",
+   "#592f0d",
+   "#a23582",
+   "#b8850a",
+   "#006374"
+  ]
+ },
+ "seaborn-colorblind": {
+  "label": "seaborn colorblind",
+  "tool": "seaborn",
+  "colors": [
+   "#0173b2",
+   "#de8f05",
+   "#029e73",
+   "#d55e00",
+   "#cc78bc",
+   "#ca9161",
+   "#fbafe4",
+   "#ece133",
+   "#56b4e9"
+  ]
+ },
+ "matlab": {
+  "label": "MATLAB lines (default since R2014b)",
+  "tool": "MATLAB",
+  "colors": [
+   "#0072bd",
+   "#d95319",
+   "#edb120",
+   "#7e2f8e",
+   "#77ac30",
+   "#4dbeee",
+   "#a2142f"
+  ]
+ },
+ "bgrcmyk": {
+  "label": "bgrcmyk (MATLAB before R2014b, matplotlib before 2.0)",
+  "tool": "MATLAB, matplotlib",
+  "colors": [
+   "#0000ff",
+   "#008000",
+   "#ff0000",
+   "#00bfbf",
+   "#bf00bf",
+   "#bfbf00"
+  ]
+ },
+ "rgb": {
+  "label": "pure RGB",
+  "tool": "Origin, gnuplot, Igor, Excel",
+  "colors": [
+   "#ff0000",
+   "#00ff00",
+   "#0000ff",
+   "#ff00ff",
+   "#00ffff",
+   "#ffff00"
+  ]
+ },
+ "origin": {
+  "label": "Origin default",
+  "tool": "Origin",
+  "colors": [
+   "#ff0000",
+   "#0000ff",
+   "#ff00ff",
+   "#808000",
+   "#000080",
+   "#8000ff",
+   "#008080",
+   "#800000"
+  ]
+ },
+ "gnuplot": {
+  "label": "gnuplot default",
+  "tool": "gnuplot",
+  "colors": [
+   "#9400d3",
+   "#009e73",
+   "#56b4e9",
+   "#e69f00",
+   "#f0e442",
+   "#0072b2",
+   "#e51e10"
+  ]
+ },
+ "mathematica": {
+  "label": "Mathematica default (97)",
+  "tool": "Mathematica",
+  "colors": [
+   "#5e81b5",
+   "#e19c24",
+   "#8fb032",
+   "#eb6235",
+   "#8778b3",
+   "#c56e1a",
+   "#5d9ec7",
+   "#ffbf00",
+   "#a5609d",
+   "#929600"
+  ]
+ },
+ "excel": {
+  "label": "Excel and Office default",
+  "tool": "Excel",
+  "colors": [
+   "#4472c4",
+   "#ed7d31",
+   "#ffc000",
+   "#5b9bd5",
+   "#70ad47"
+  ]
+ },
+ "plotly": {
+  "label": "Plotly default",
+  "tool": "Plotly",
+  "colors": [
+   "#636efa",
+   "#ef553b",
+   "#00cc96",
+   "#ab63fa",
+   "#ffa15a",
+   "#19d3f3",
+   "#ff6692",
+   "#b6e880",
+   "#ff97ff",
+   "#fecb52"
+  ]
+ },
+ "tableau10": {
+  "label": "Tableau 10 (2016)",
+  "tool": "Tableau, Vega",
+  "colors": [
+   "#4e79a7",
+   "#f28e2b",
+   "#e15759",
+   "#76b7b2",
+   "#59a14f",
+   "#edc948",
+   "#b07aa1",
+   "#ff9da7",
+   "#9c755f"
+  ]
+ },
+ "ggplot": {
+  "label": "ggplot2 hue (default)",
+  "tool": "ggplot2",
+  "colors": [
+   "#f8766d",
+   "#00ba38",
+   "#619cff",
+   "#7cae00",
+   "#00bfc4",
+   "#c77cff",
+   "#a3a500",
+   "#00bf7d",
+   "#00b0f6",
+   "#e76bf3",
+   "#b79f00",
+   "#f564e3"
+  ]
+ },
+ "r-base": {
+  "label": "R base palette (R 4)",
+  "tool": "R",
+  "colors": [
+   "#df536b",
+   "#61d04f",
+   "#2297e6",
+   "#28e2e5",
+   "#cd0bbc",
+   "#f5c710"
+  ]
+ },
+ "okabe-ito": {
+  "label": "Okabe-Ito (colour-blind safe)",
+  "tool": "Okabe & Ito",
+  "colors": [
+   "#e69f00",
+   "#56b4e9",
+   "#009e73",
+   "#f0e442",
+   "#0072b2",
+   "#d55e00",
+   "#cc79a7"
+  ]
+ },
+ "tol-bright": {
+  "label": "Paul Tol bright",
+  "tool": "Paul Tol",
+  "colors": [
+   "#4477aa",
+   "#ee6677",
+   "#228833",
+   "#ccbb44",
+   "#66ccee",
+   "#aa3377"
+  ]
+ },
+ "tol-vibrant": {
+  "label": "Paul Tol vibrant",
+  "tool": "Paul Tol",
+  "colors": [
+   "#ee7733",
+   "#0077bb",
+   "#33bbee",
+   "#ee3377",
+   "#cc3311",
+   "#009988"
+  ]
+ },
+ "tol-muted": {
+  "label": "Paul Tol muted",
+  "tool": "Paul Tol",
+  "colors": [
+   "#cc6677",
+   "#332288",
+   "#ddcc77",
+   "#117733",
+   "#88ccee",
+   "#882255",
+   "#44aa99",
+   "#999933",
+   "#aa4499"
+  ]
+ },
+ "tol-high-contrast": {
+  "label": "Paul Tol high contrast",
+  "tool": "Paul Tol",
+  "colors": [
+   "#004488",
+   "#ddaa33",
+   "#bb5566"
+  ]
+ }
+}

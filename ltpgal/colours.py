@@ -1,28 +1,21 @@
-"""Colours of a figure: the palette of its series, its colormap and the colour cycle it uses.
+"""Colours of a figure: the colours of its series, its colormap and the known palette they come from.
 
 Work is done in OKLab, where distances follow perceived differences. Thin antialiased lines
 are paler than their colour at their edges, so each hue keeps only its most saturated pixels.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import numpy as np
 
-# Default colour cycles of plotting tools and common qualitative palettes, in their order (greys left out).
-CYCLES = {
-    "matplotlib": ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#bcbd22", "#17becf"],
-    "MATLAB": ["#0072bd", "#d95319", "#edb120", "#7e2f8e", "#77ac30", "#4dbeee", "#a2142f"],
-    "MATLAB classic": ["#0000ff", "#008000", "#ff0000", "#00bfbf", "#bf00bf", "#bfbf00"],
-    "Origin": ["#ff0000", "#0000ff", "#ff00ff", "#808000", "#000080", "#800080", "#008080", "#800000"],
-    "pure RGB": ["#ff0000", "#00ff00", "#0000ff", "#ff00ff", "#00ffff", "#ffff00"],
-    "seaborn": ["#4c72b0", "#dd8452", "#55a868", "#c44e52", "#8172b3", "#937860", "#da8bc3", "#ccb974", "#64b5cd"],
-    "ggplot": ["#e24a33", "#348abd", "#988ed5", "#fbc15e", "#8eba42", "#ffb5b8"],
-    "Okabe-Ito": ["#e69f00", "#56b4e9", "#009e73", "#f0e442", "#0072b2", "#d55e00", "#cc79a7"],
-    "Paul Tol bright": ["#4477aa", "#ee6677", "#228833", "#ccbb44", "#66ccee", "#aa3377"],
-    "Mathematica": ["#5e81b5", "#e19c24", "#8fb032", "#eb6235", "#8778b3", "#c56e1a", "#5d9ec7", "#ffbf00", "#a5609d", "#929600"],
-    "gnuplot": ["#9400d3", "#009e73", "#56b4e9", "#e69f00", "#f0e442", "#0072b2", "#e51e10"],
-    "Set1": ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#ffff33", "#a65628", "#f781bf"],
-    "Dark2": ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d"],
-}
+# Qualitative palettes of plotting tools and colour schemes (palettes.json), tried in this order:
+# on a tie, the palette listed first wins (pure primaries are "pure RGB" rather than "bgrcmyk").
+PALETTES = json.loads((Path(__file__).with_name("palettes.json")).read_text(encoding="utf-8"))
+ORDER = ["tab10", "matlab", "rgb", "bgrcmyk", "seaborn-deep", "ggplot", "okabe-ito", "tol-bright", "Set1", "Dark2",
+         "tableau10", "plotly", "excel", "origin", "gnuplot", "mathematica", "r-base"]
+ORDER += [k for k in PALETTES if k not in ORDER]
 _M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929],
                 [0.2119034982, 0.6806995451, 0.1073969566],
                 [0.0883024619, 0.2817188376, 0.6299787005]])
@@ -145,27 +138,64 @@ def colormap(px: np.ndarray, luts: dict[str, np.ndarray]) -> str | None:
     return best
 
 
-def cycle(pal: list[str]) -> str | None:
-    """Plotting tool whose default colour cycle the palette follows, if any."""
+_PALETTE_LAB: dict[str, np.ndarray] = {}
+DIVERGING_OR_CYCLIC = {"seismic", "bwr", "RdBu", "RdYlBu", "RdYlGn", "coolwarm", "Spectral", "PiYG", "PRGn", "BrBG",
+                       "PuOr", "RdGy", "hsv", "twilight", "gist_rainbow", "nipy_spectral"}
+
+
+def palette_name(pal: list[str], luts: dict[str, np.ndarray] | None = None, has_colormap: bool = False) -> str | None:
+    """Known palette the series colours come from, or the colormap they were sampled from.
+
+    A qualitative palette matches when at least two of its colours, and most of the figure's colours,
+    are found in it. Otherwise colours spread along one colormap ("viridis (sampled)") are recognised,
+    as in parameter sweeps where each curve takes its colour from a colormap.
+    """
     if len(pal) < 2:
         return None
+    if not _PALETTE_LAB:
+        _PALETTE_LAB.update({k: oklab(rgb(PALETTES[k]["colors"])) for k in ORDER})
     p = oklab(rgb(pal))
-    best, best_hits = None, 0
-    for name, ref in CYCLES.items():
-        d = np.linalg.norm(p[:, None, :] - oklab(rgb(ref))[None], axis=2).min(1)
-        hits = int((d < 0.05).sum())
-        if hits >= 2 and hits >= 0.6 * len(pal) and hits > best_hits:
-            best, best_hits = name, hits
-    return best
+    best, best_score = None, None
+    for key in ORDER:
+        ref = _PALETTE_LAB[key]
+        d = np.linalg.norm(p[:, None, :] - ref[None], axis=2)
+        near = d.min(1) < 0.05
+        distinct = len(set(d.argmin(1)[near].tolist()))
+        big = len(ref) > 10  # tab20, Paired...: they contain smaller palettes, ask for more evidence
+        if distinct < (4 if big else 2) or near.sum() < 0.6 * len(pal):
+            continue
+        # colours found (an exact colour counts 1, a near one 1/2), a little less in large palettes,
+        # then the closer match
+        exact = d.min(1)[near] < 0.015
+        found = float(exact.sum() + 0.5 * (~exact).sum())
+        score = (round(found - 0.1 * max(0, len(ref) - 10), 3), -round(float(d.min(1)[near].mean()), 3))
+        if best_score is None or score > best_score:
+            best, best_score = key, score
+    if best:
+        return PALETTES[best]["label"]
+    if has_colormap or not luts or len(pal) < 4:
+        return None
+    sampled, s_best = None, None
+    for name, lut in luts.items():
+        if name in DIVERGING_OR_CYCLIC:  # red and blue curves would look sampled from them
+            continue
+        d = np.linalg.norm(p[:, None, :] - lut[None], axis=2)
+        j = d.argmin(1)
+        ok = d[np.arange(len(j)), j] < 0.045
+        if ok.mean() < 0.8:
+            continue
+        span = (j[ok].max() - j[ok].min()) / (len(lut) - 1)
+        if span >= 0.5 and (s_best is None or (ok.mean(), span) > s_best):
+            sampled, s_best = name, (ok.mean(), span)
+    return "%s (sampled)" % sampled if sampled else None
 
 
 def analyse(im, luts: dict[str, np.ndarray]) -> dict:
-    """Palette, colormap and colour cycle of a PIL image."""
+    """Series colours and colormap of a PIL image (the palette's name is given at build time)."""
     from PIL import Image
     im = im.convert("RGB")
     scale = 900 / max(im.size)
     if scale < 1:  # nearest neighbour keeps pure colours, a filter would blend them
         im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.NEAREST)
     px = np.asarray(im).reshape(-1, 3)
-    pal = palette(px)
-    return {"palette": pal, "colormap": colormap(px, luts), "cycle": cycle(pal)}
+    return {"palette": palette(px), "colormap": colormap(px, luts)}

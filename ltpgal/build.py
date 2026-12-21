@@ -21,7 +21,8 @@ def _taxonomy(cfg: dict) -> dict:
     plots["other"] = {"label": "Other"}
     return {"plots": plots, "topics": pick(cfg["topics"]), "methods": pick(cfg["methods"]),
             "gases": pick(cfg["gases"]), "tags": pick(cfg.get("tags", {})),
-            "quantities": pick(cfg.get("quantities", {})), "colormaps": dict(sorted(cfg.get("colormaps", {}).items())), "cycles": colours.CYCLES,
+            "quantities": pick(cfg.get("quantities", {})), "colormaps": dict(sorted(cfg.get("colormaps", {}).items())),
+            "cycles": {v["label"]: v["colors"] for v in colours.PALETTES.values()},
             "params": {k: {"label": v[0], "unit": v[1]} for k, v in params.NAMES.items()}}
 
 
@@ -33,6 +34,7 @@ def gallery(ctx, public: bool = False) -> dict:
     cur_fig, cur_paper = cur.get("figures", {}), cur.get("papers", {})
 
     figures, used = [], set()
+    luts = colours.colormap_luts(cfg.get("colormaps", {}))
     for f in db["figures"]:
         p = papers.get(f["paper"])
         if p is None or cur_paper.get(p["id"], {}).get("hidden") or cur_fig.get(f["id"], {}).get("hidden"):
@@ -46,7 +48,11 @@ def gallery(ctx, public: bool = False) -> dict:
             continue  # nothing to show yet
         rec = {k: f[k] for k in FIGURE_KEYS if k in f}
         rec.update(classify.figure(cfg, f["caption"]))
-        rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap", "cycle") if media.get(k)})
+        rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap") if media.get(k)})
+        if media.get("palette"):
+            name = colours.palette_name(media["palette"], luts, bool(media.get("colormap")))
+            if name:
+                rec["cycle"] = name
         if f.get("images"):
             rec["images"] = f["images"]
         rec["added"] = (db["papers"].get(p["id"], {}).get("at") or "")[:10]
@@ -210,7 +216,8 @@ def run(ctx, *, public: bool = False, log=print) -> dict:
     add_graph(ctx, data, log)
     base = ctx.cfg["project"].get("url", "") if public else ""
     data["meta"]["feeds"] = feeds.write(site, data, base)
-    agents.write(site, data, base.rstrip("/") + "/" if base else "")
+    url = (ctx.cfg["project"].get("url") or "").rstrip("/")
+    agents.write(site, data, base.rstrip("/") + "/" if base else "", url + "/" if url else "")
     store.write(site / "data" / "gallery.json", data, compact=True)
     (site / "data" / "gallery.js").write_text(
         "window.GALLERY=" + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")

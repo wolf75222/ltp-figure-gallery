@@ -322,7 +322,7 @@
     { key: "cl", title: "Community", get: function (f) { return CLUSTER[f.p.cl] ? [String(f.p.cl)] : []; },
       label: function (v) { var c = CLUSTER[v]; return c ? (c.topic || c.label) + (c.hub ? " · " + c.hub : "") : v; }, folded: true },
     { key: "cmap", title: "Colormap", get: function (f) { return f.colormap ? [f.colormap] : []; }, label: function (v) { return v; }, folded: true },
-    { key: "cycle", title: "Colour cycle", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; }, folded: true },
+    { key: "cycle", title: "Palette", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; }, folded: true },
     { key: "cites", title: "Citations", get: function (f) { var c = f.p.citations || 0; return [c >= 200 ? "a" : c >= 50 ? "b" : c >= 10 ? "c" : "d"]; },
       label: function (v) { return { a: "200 or more", b: "50 to 199", c: "10 to 49", d: "Fewer than 10" }[v]; }, order: true, folded: true },
     { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; }, folded: true },
@@ -757,7 +757,7 @@
   // Filter values and authors whose name contains what is typed, most used first
   var SUGGEST = null, sgEl = byIdEl("suggest"), sgAt = -1;
   var SG_KIND = { type: "Figure type", topic: "Topic", method: "Method", qty: "Quantity", gas: "Gas", journal: "Journal",
-    cmap: "Colormap", cycle: "Colour cycle", author: "Author" };
+    cmap: "Colormap", cycle: "Palette", author: "Author" };
   function suggestIndex() {
     var counts = {};
     F.forEach(function (f) {
@@ -1196,7 +1196,7 @@
     if (!ref) return "";
     var k = -1, d = 0.05;
     ref.forEach(function (r, i) { var x = dE(c, r); if (x < d) { d = x; k = i; } });
-    return k < 0 ? "" : f.cycle === "matplotlib" ? "C" + k : "#" + (k + 1) + " in " + f.cycle;
+    return k < 0 ? "" : /^tab10/.test(f.cycle) ? "C" + k : "#" + (k + 1) + " in " + f.cycle;
   }
   var PAL_FORMATS = { hex: "Hex", python: "Python list", cycler: "Matplotlib cycler", tikz: "TikZ colours", css: "CSS variables", cmap: "Colormap" };
   var MPL_MAPS = /^(viridis|plasma|inferno|magma|cividis|twilight|turbo|jet|rainbow|gist_rainbow|nipy_spectral|hsv|coolwarm|bwr|seismic|RdBu|RdYlBu|RdYlGn|Spectral|PiYG|PRGn|BrBG|PuOr|hot|afmhot|gist_heat|copper|cool|spring|summer|autumn|winter|bone|pink|YlOrRd|YlGnBu|ocean|terrain|gnuplot|gnuplot2|CMRmap|cubehelix|Wistia)$/;
@@ -1217,7 +1217,7 @@
     var g = paletteGuess(f), tip;
     if (!g) tip = "No known palette: custom colours";
     else if (g.kind === "cmap") tip = "Probably the " + g.name + " colormap";
-    else if (g.sure) tip = "Probably the " + g.name + " colour cycle";
+    else if (g.sure) tip = / \(sampled\)$/.test(g.name) ? "Probably colours sampled from " + g.name.replace(/ \(sampled\)$/, "") : "Probably " + g.name;
     else tip = "Closest known palette: " + g.name + " (" + g.hits + " of " + pal.length + " colours)";
     var html = '<div class="d-sec d-colours"><h4>Colours<button class="link" data-like="colour">Similar colours</button></h4><div class="pal-row">';
     if (cm) html += '<button class="cmap" data-filter="cmap" data-value="' + esc(cm) + '" title="All figures with ' + esc(cm) + '"><i style="background:linear-gradient(90deg,' +
@@ -1529,14 +1529,15 @@
   // One line to give to an agent (Claude Code, Codex, Cursor...): it then reads agent.md, which
   // explains how to find similar figures and the field's colour conventions, and keeps the house style.
   var agentDlg = byIdEl("agent-dialog");
-  function siteUrl() {
-    if (D.meta.public && D.meta.url) return D.meta.url.replace(/\/?$/, "/");
+  function siteUrl() {  // the public site: an address any agent can reach
+    if (D.meta.url) return D.meta.url.replace(/\/?$/, "/");
     return location.href.split("#")[0].replace(/[^/]*$/, "");
   }
   function agentPrompt() {
-    return "Before you make or restyle a scientific figure, read " + siteUrl() + "agent.md and follow it: " +
-      "look at how " + (D.meta.description || "the field").replace(/^Reference figures from /i, "").replace(/ research$/i, "") +
-      " papers draw that kind of figure and which colours they use, then fit what you learn to this project's style.";
+    var field = (D.meta.description || "the field").replace(/^Reference figures from /i, "").replace(/ research$/i, "");
+    return "Before you make or restyle a scientific figure, read " + siteUrl() + "agent.md and follow it. " +
+      "It gives you a search over figures of published " + field + " papers: find figures like the one you are making, " +
+      "see which layouts and colours the field uses, then apply them within this project's own style.";
   }
   function openAgent() {
     agentDlg.innerHTML = '<div class="help-head"><strong>Prompt for your coding agent</strong><button class="icon-btn" data-close aria-label="Close">' + icon("x") + "</button></div>" +
