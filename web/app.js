@@ -392,10 +392,22 @@
     if (restoring || s === location.hash.replace(/^#/, "")) return;
     // each change is a step of the browser history (Back undoes it), except while typing a query
     var url = s ? "#" + s : location.pathname + location.search;
-    if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
+    if (replace) history.replaceState({ i: histAt }, "", url);
+    else { histAt++; histEnd = histAt; history.pushState({ i: histAt }, "", url); }
+    renderNav();
   }
+  // position in the history entries made here, for the back and forward buttons
+  var histAt = (history.state && history.state.i) || 0, histEnd = histAt;
+  function renderNav() {
+    byIdEl("nav-back").disabled = histAt <= 0;
+    byIdEl("nav-fwd").disabled = histAt >= histEnd;
+  }
+  byIdEl("nav-back").addEventListener("click", function () { history.back(); });
+  byIdEl("nav-fwd").addEventListener("click", function () { history.forward(); });
   var restoring = false;  // true while the state is read back from the history
-  window.addEventListener("popstate", function () {
+  window.addEventListener("popstate", function (e) {
+    histAt = (e.state && e.state.i) || 0;
+    renderNav();
     restoring = true;
     try {
       var fig = readHash();
@@ -1378,6 +1390,8 @@
     else if (e.key === "r") startShuffle();
   });
   byIdEl("toggle-filters").innerHTML = icon("sidebar");
+  byIdEl("nav-back").innerHTML = icon("left");
+  byIdEl("nav-fwd").innerHTML = icon("right");
   menuBtn.innerHTML = icon("dots");
   byIdEl("scrim").addEventListener("click", function () { document.body.classList.remove("filters-open"); });
   document.querySelector(".search-icon").innerHTML = icon("search");
