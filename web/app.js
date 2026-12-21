@@ -848,7 +848,7 @@
     grid.classList.toggle("dense", cols >= 7);
     grid.style.setProperty("--cols", cols || 4);
     var out = byIdEl("cols-n");
-    if (out) out.textContent = cols ? String(cols) : "Auto";
+    if (out) out.textContent = cols ? String(cols) : "";
     if (save) store("ltp-cols", String(cols));
   }
   function autoCols() { return Math.max(1, Math.round((grid.clientWidth || 1100) / 280)); }
@@ -857,8 +857,10 @@
   var menuBtn = byIdEl("menu-btn"), menu = byIdEl("menu");
   function themeName() { return document.documentElement.dataset.theme || "auto"; }
   function renderMenu() {
-    menu.innerHTML = '<div class="menu-row"><span>Columns</span><input type="range" id="cols" min="1" max="16" value="' + (cols || autoCols()) +
-      '" aria-label="Columns"><output id="cols-n">' + (cols || "Auto") + '</output><button class="link" data-cols-auto title="Fit to the window">Auto</button></div>' +
+    var c = cols || autoCols();
+    menu.innerHTML = '<div class="menu-block"><div class="menu-head"><span>Columns</span><span class="menu-val">' +
+      '<output id="cols-n">' + (cols || "") + '</output><button class="pill-btn' + (cols ? "" : " on") + '" data-cols-auto title="Fit to the window">Auto</button></span></div>' +
+      '<input type="range" class="range" id="cols" min="1" max="16" value="' + c + '" style="--p:' + rangePct(c, 1, 16) + '%" aria-label="Columns"></div>' +
       '<div class="menu-row"><span>Theme</span><div class="seg">' + ["light", "dark", "auto"].map(function (t) {
       return '<button data-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
     }).join("") + "</div></div>" +
@@ -875,9 +877,16 @@
   }
   menuBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
   document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
-  menu.addEventListener("input", function (e) { if (e.target.id === "cols") setCols(+e.target.value, true); });
+  function rangePct(v, lo, hi) { return ((v - lo) / (hi - lo) * 100).toFixed(1); }
+  menu.addEventListener("input", function (e) {
+    if (e.target.id !== "cols") return;
+    setCols(+e.target.value, true);
+    e.target.style.setProperty("--p", rangePct(+e.target.value, 1, 16) + "%");
+    var auto = menu.querySelector("[data-cols-auto]");
+    if (auto) auto.classList.remove("on");
+  });
   menu.addEventListener("click", function (e) {
-    if (e.target.closest("[data-cols-auto]")) { setCols(0, true); byIdEl("cols").value = autoCols(); return; }
+    if (e.target.closest("[data-cols-auto]")) { setCols(0, true); renderMenu(); return; }
     var t = e.target.closest("[data-theme]");
     if (t) {
       var name = t.getAttribute("data-theme");
@@ -1125,6 +1134,12 @@
     if (img.tagName !== "IMG") return;
     var alt = img.getAttribute("data-alt");
     if (alt) { img.removeAttribute("data-alt"); img.src = alt; return; }
+    if (!img.hasAttribute("data-retried")) {  // a busy server or a network hiccup: try once more
+      img.setAttribute("data-retried", "");
+      var src = img.getAttribute("src");
+      setTimeout(function () { img.src = src + (src.indexOf("?") < 0 ? "?" : "&") + "retry=1"; }, 1200);
+      return;
+    }
     img.classList.add("broken");
     if (img.parentNode) img.parentNode.classList.add("img-broken");
   }, true);
@@ -1436,7 +1451,7 @@
     else if (step > 0 && shufAt < shufHist.length - 1) shufAt++;
     else if (step > 0 || shufAt < 0) { shufHist = shufHist.slice(0, shufAt + 1); shufHist.push(draw(mosaicN * mosaicN)); shufAt = shufHist.length - 1; }
     var ids = shufHist[shufAt], n = Math.round(Math.sqrt(ids.length)) || 1;
-    var bar = '<input type="range" class="mo-size" id="mosaic" min="1" max="20" value="' + mosaicN + '" aria-label="Figures per side" title="Figures per side">' +
+    var bar = '<input type="range" class="range mo-size" id="mosaic" min="1" max="20" value="' + mosaicN + '" style="--p:' + rangePct(mosaicN, 1, 20) + '%" aria-label="Figures per side" title="Figures per side">' +
       '<span class="mo-n">' + mosaicN + "×" + mosaicN + "</span>";
     var body, text = "";
     if (ids.length === 1) {
@@ -1495,6 +1510,7 @@
   shuf.addEventListener("input", function (e) {
     if (e.target.id !== "mosaic") return;
     e.target.nextElementSibling.textContent = e.target.value + "×" + e.target.value;
+    e.target.style.setProperty("--p", rangePct(+e.target.value, 1, 20) + "%");
   });
   shuf.addEventListener("change", function (e) { if (e.target.id === "mosaic") setMosaic(+e.target.value); });
 
