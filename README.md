@@ -68,13 +68,13 @@ Coverage of the default profile, December 2026:
 
 | | papers |
 |---|---:|
-| found | 400 |
-| with figures | 145 |
-| ↳ open-access PDF | 72 |
-| ↳ arXiv HTML | 59 |
-| ↳ arXiv PDF | 9 |
-| ↳ publisher TDM | 5 |
-| figures | 1,482 |
+| found (OpenAlex + arXiv) | 800 |
+| with figures | 441 |
+| ↳ arXiv HTML | 288 |
+| ↳ open-access PDF | 91 |
+| ↳ arXiv PDF | 60 |
+| ↳ publisher TDM | 2 |
+| figures | 4,685 |
 
 `ltpgal status` prints the same table for your gallery, with the reason for each paper left out.
 
