@@ -606,3 +606,15 @@ a.lic:hover { color: var(--fg); }
 .nav-cluster + .summary { margin-left: 12px; padding-left: 0; border-left: 0; }
 .toolbar .summary { font-size: 13.5px; }
 @media (max-width: 900px) { .nav-cluster + .summary { margin-left: 8px; } }
+
+/* alignment: the search starts where the content starts, controls share one height, the filters
+   heading sits on the toolbar's line */
+.top { gap: 12px; padding: 0 20px; }
+.brand { width: 260px; flex: none; }
+.top .search { margin-left: 0; height: 34px; max-width: 600px; }
+body.filters-hidden .brand { width: auto; }
+.side-head { height: 34px; margin-bottom: 8px; }
+@media (max-width: 900px) { .brand { width: auto; } }
+.top { padding: 0 24px 0 20px; }
+@media (max-width: 900px) { .top { padding: 0 12px; } }
+.card { contain-intrinsic-size: auto var(--card-h, 330px); }

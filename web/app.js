@@ -852,6 +852,8 @@
     var out = byIdEl("cols-n");
     if (out) out.textContent = cols ? String(cols) : "";
     if (save) store("ltp-cols", String(cols));
+    cardHeight();
+    if (typeof sentinel !== "undefined") more();  // more columns: fill the screen
   }
   function autoCols() { return Math.max(1, Math.round((grid.clientWidth || 1100) / 280)); }
 
@@ -1051,6 +1053,7 @@
     grid.hidden = !!v;
     viz.hidden = !v;
     byIdEl("views").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === state.view); });
+    byIdEl("sort").hidden = !!v;  // sorting only applies to the grid
     try { if (v) v(viz); else renderGrid(); }
     catch (err) {
       console.error(err);
@@ -1084,15 +1087,29 @@
     grid.innerHTML = "";
     more();
   }
+  // cards are added by batches of about eight rows, as long as the end of the grid is in view
+  // (the observer only fires when the end comes into view: fill until it is out of view)
   function more() {
-    if (shown >= list.length) return;
-    var first = shown === 0;
-    grid.insertAdjacentHTML("beforeend", list.slice(shown, shown + BATCH).map(function (f, k) { return card(f, first ? k : 0); }).join(""));
-    shown += BATCH;
+    for (var guard = 0; guard < 30; guard++) {
+      if (shown >= list.length || grid.hidden) return;
+      var first = shown === 0, n = Math.max(BATCH, columns() * 8);
+      grid.insertAdjacentHTML("beforeend", list.slice(shown, shown + n).map(function (f, k) { return card(f, first ? k : 0); }).join(""));
+      shown += n;
+      if (sentinel.getBoundingClientRect().top > window.innerHeight + 1200) return;
+    }
   }
+  function columns() { return getComputedStyle(grid).gridTemplateColumns.split(" ").length || 4; }
+  // off-screen cards are not laid out (content-visibility): tell the browser their likely height
+  function cardHeight() {
+    var n = columns(), gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
+    var w = (grid.clientWidth - gap * (n - 1)) / n;
+    grid.style.setProperty("--card-h", Math.round(w * 0.75 + (grid.classList.contains("dense") ? 2 : 132)) + "px");
+  }
+  window.addEventListener("resize", function () { cardHeight(); });
+  var sentinel = byIdEl("sentinel");
   new IntersectionObserver(function (entries) {
     if (entries[0].isIntersecting) more();
-  }, { rootMargin: "1200px" }).observe(byIdEl("sentinel"));
+  }, { rootMargin: "1200px" }).observe(sentinel);
 
   grid.addEventListener("click", function (e) {
     if (e.target.id === "empty-clear") { clearAll(); return; }
