@@ -91,11 +91,11 @@ Manual fixes go in `data/curation.json`:
 
 ## AI prompts
 
-Every figure has a **Copy prompt** button (also on each card, or `P`). It copies one paragraph with the figure's URL, its caption, the paper and its colours, ready to paste into any AI assistant that can open links:
+Every figure has a **Copy prompt** button (also on each card, or `P`). It copies one short line with the figure's URL, its caption and an instruction, ready to paste into any AI assistant that can open links:
 
-> Open this scientific figure and use it as a design reference: https://arxiv.org/html/2607.20278v1/figure09.png (source: https://arxiv.org/html/2607.20278#S4.F9). It is Figure 9, a distribution function plot from "A low-temperature plasma collisional framework for quadrature-based moment methods" by Taunay (arXiv, 2026); caption: "Moments of the electron VDF in the x-direction as computed with PIC and QBMM for t = 1–3 µs. (a–c) Density (M_0), (d–f) momentum (M_1), (g–i) energy (M_2), (j–l) skewness (M_3), and (m–o) kurtosis (M_4).". Describe its layout, panel arrangement, axes and scales, line and marker styles, colours (as in the image) and annotations, then write a self-contained matplotlib script that reproduces this design for my own data, with clear placeholders where my data goes.
+> Recreate this figure in matplotlib with placeholder data, matching its layout, axes, styles and colours: https://arxiv.org/html/2607.20278v1/figure09.png (caption: "Moments of the electron VDF in the x-direction as computed with PIC and QBMM for t = 1–3 µs. (a–c) Density (M_0), (d–f) momentum (M_1), …")
 
-- Templates: *Recreate in matplotlib*, *Adapt to my figure*, *Explain the figure*. Edit or add them under `[prompts]` in `gallery.toml`.
+- Templates: recreate in matplotlib, recreate in TikZ/pgfplots, use as a model, extract the style (rcParams), critique, layout variants, rewrite the caption, explain. Pick one in the figure view; it becomes the default. Edit or add templates under `[prompts]` in `gallery.toml`.
 - **Copy image** puts the figure itself on the clipboard (PNG), for assistants that take pasted images.
 - Saved figures: **Copy prompt** writes one comparison prompt for all of them.
 - Terminal: `ltpgal prompt <figure-id>`, or `ltpgal search IVDF --compare --prompt`.

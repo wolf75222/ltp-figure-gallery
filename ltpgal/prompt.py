@@ -34,7 +34,7 @@ def values(meta: dict, taxonomy: dict, fig: dict, paper: dict, **extra) -> dict:
         "source": fig.get("anchor") or ("https://doi.org/" + paper["doi"] if paper.get("doi") else ""),
         "label": fig["label"],
         "type": taxonomy["plots"].get(fig["type"], {}).get("label", fig["type"]).lower(),
-        "caption": caption if len(caption) <= 700 else caption[:700] + "…",
+        "caption": caption if len(caption) <= 400 else caption[:400] + "…",
         "title": paper["title"], "authors": authors_short(paper), "venue": paper.get("venue") or "arXiv",
         "year": paper.get("year", ""), "doi": paper.get("doi", ""),
         "colors": fig["colormap"] + " colormap" if fig.get("colormap") else (", ".join(palette) or "as in the image"),

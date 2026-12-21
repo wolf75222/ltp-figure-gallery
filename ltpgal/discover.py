@@ -236,12 +236,16 @@ def search_arxiv(ctx, keywords: list[str], *, refresh: bool = False, log=print) 
         return []
     cats = " OR ".join("cat:" + c for c in acfg.get("categories", ["physics.plasm-ph"]))
     papers = []
-    for i, kw in enumerate(keywords, 1):
-        q = 'all:"%s" AND (%s)' % (kw, cats)
+    def query(q: str) -> list[dict]:
         url = ARXIV_API + "?" + urllib.parse.urlencode(
             {"search_query": q, "sortBy": "relevance", "max_results": str(acfg.get("results_per_keyword", 100))})
         r = ctx.http.get(url, "arxiv-api", max_age_days=ctx.cfg["discovery"]["cache_days"], refresh=refresh)
-        entries = parse_atom(r.text) if r.ok else []
+        return parse_atom(r.text) if r.ok else []
+
+    for i, kw in enumerate(keywords, 1):
+        entries = query('all:"%s" AND (%s)' % (kw, cats))
+        if not entries and " " in kw:  # exact phrase too strict: all words instead
+            entries = query(" AND ".join("all:" + w for w in re.findall(r"[A-Za-z0-9]+", kw)) + " AND (%s)" % cats)
         kept = [p for p in (from_arxiv(ctx.cfg, e) for e in entries) if p]
         papers += kept
         log("  %2d/%d  arXiv %-36s %3d/%d" % (i, len(keywords), kw, len(kept), len(entries)))

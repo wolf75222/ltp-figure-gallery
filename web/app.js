@@ -26,7 +26,7 @@
     sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     quote: '<path d="M7 7h4v4H7zM7 11c0 3-1 5-3 6M15 7h4v4h-4zM15 11c0 3-1 5-3 6"/>',
     download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
-    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    spark: '<path d="M11 3.5 12.8 8.7 18 10.5 12.8 12.3 11 17.5 9.2 12.3 4 10.5 9.2 8.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
     note: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/>',
@@ -128,6 +128,9 @@
   var toastTimer = 0;
   function toast(msg) {
     var t = byIdEl("toast");
+    // a modal dialog sits in the top layer: show the toast inside it, or it would appear behind
+    var host = document.querySelector("dialog[open]") || document.body;
+    if (t.parentNode !== host) host.appendChild(t);
     t.textContent = msg;
     t.classList.add("on");
     clearTimeout(toastTimer);
@@ -213,7 +216,7 @@
     var p = f.p, pal = f.palette || [];
     var vals = {
       image: imageUrl(f), source: f.anchor || (p.doi ? "https://doi.org/" + p.doi : ""), label: f.label,
-      type: lab("plots", f.type).toLowerCase(), caption: clip(plain(f.caption), 700),
+      type: lab("plots", f.type).toLowerCase(), caption: clip(plain(f.caption), 400),
       title: p.title, authors: authorsShort(p), venue: p.venue || "arXiv", year: p.year, doi: p.doi || "",
       colors: f.colormap ? f.colormap + " colormap" : (pal.length ? pal.join(", ") : "as in the image"),
       note: notes[f.id] || ""
@@ -221,7 +224,10 @@
     for (var k in extra || {}) vals[k] = extra[k];
     return text.replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
   }
-  function clip(s, n) { return s.length > n ? s.slice(0, n) + "…" : s; }
+  function clip(s, n) {
+    s = s.replace(/\s+([,.;:)\]])/g, "$1").replace(/([(\[])\s+/g, "$1");
+    return s.length > n ? s.slice(0, n) + "…" : s;
+  }
   function promptFor(f, key) { var t = PROMPTS[key || promptKey]; return t ? fill(t.text, f) : ""; }
   function boardPrompt(figs) {
     var b = PROMPTS.board;

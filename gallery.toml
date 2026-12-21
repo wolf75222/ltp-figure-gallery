@@ -334,23 +334,43 @@ coolwarm = ["#3b4cc0", "#6282ea", "#8db0fe", "#b8d0f9", "#dddcdc", "#f5c4ad", "#
 RdBu = ["#053061", "#2166ac", "#4393c3", "#92c5de", "#d1e5f0", "#f7f7f7", "#fddbc7", "#f4a582", "#d6604d", "#b2182b", "#67001f"]
 
 # --------------------------------------------------------------------------- AI prompts
-# "Copy prompt" in the site and "ltpgal prompt" fill these templates. Placeholders:
-# {image} {source} {label} {type} {caption} {title} {authors} {venue} {year} {doi} {colors}
-# Board prompts (saved figures) repeat {figure} for each figure, numbered as {n}.
+# "Copy prompt" in the site and "ltpgal prompt" fill these templates, kept short on purpose.
+# Placeholders: {image} {caption} {label} {type} {title} {authors} {venue} {year} {doi} {source} {colors}.
+# The board prompt (saved figures) lists each figure with "figure", numbered {n}.
 
 [prompts.recreate]
-label = "Recreate in matplotlib"
-text = """Open this scientific figure and use it as a design reference: {image} (source: {source}). It is {label}, a {type} plot from "{title}" by {authors} ({venue}, {year}); caption: "{caption}". Describe its layout, panel arrangement, axes and scales, line and marker styles, colours ({colors}) and annotations, then write a self-contained matplotlib script that reproduces this design for my own data, with clear placeholders where my data goes."""
+label = "Recreate (matplotlib)"
+text = """Recreate this figure in matplotlib with placeholder data, matching its layout, axes, styles and colours: {image} (caption: "{caption}")"""
 
-[prompts.inspire]
-label = "Adapt to my figure"
-text = """I am designing a figure for a paper on low-temperature plasma physics. Open this reference figure: {image} (source: {source}); it is {label}, a {type} plot from "{title}" ({authors}, {venue}, {year}), captioned: "{caption}". Explain what makes it clear and effective, what I should borrow for my own figure (layout, encoding of the compared quantities, colours {colors}, labelling), and what to avoid, as a short, concrete checklist."""
+[prompts.tikz]
+label = "Recreate (TikZ/pgfplots)"
+text = """Recreate this figure in TikZ/pgfplots with placeholder data, matching its layout and styles: {image} (caption: "{caption}")"""
+
+[prompts.adapt]
+label = "Use as a model"
+text = """Use this figure as a design model for my own data: list what to reuse, then give a matplotlib skeleton. {image} (caption: "{caption}")"""
+
+[prompts.style]
+label = "Extract the style"
+text = """Extract this figure's style (colours, fonts, line widths, markers, grid) as a matplotlib rcParams dict: {image}"""
+
+[prompts.critique]
+label = "Critique"
+text = """Critique this figure for a physics paper (readability, encoding, colours, labels) and list concrete fixes: {image} (caption: "{caption}")"""
+
+[prompts.layout]
+label = "Layout variants"
+text = """Propose three alternative layouts for this figure, two lines each: {image} (caption: "{caption}")"""
+
+[prompts.caption]
+label = "Rewrite the caption"
+text = """Write a concise, self-contained caption for this figure: {image} (current caption: "{caption}")"""
 
 [prompts.explain]
-label = "Explain the figure"
-text = """Open this figure from "{title}" ({authors}, {venue}, {year}): {image} (source: {source}). Its caption reads: "{caption}". Explain what is plotted, how to read each panel, the physical meaning of the trends, and the main conclusion a plasma physicist should draw from it."""
+label = "Explain"
+text = """Explain what this figure shows and its main conclusion, in five lines: {image} (caption: "{caption}")"""
 
 [prompts.board]
 label = "Compare saved figures"
-text = """Here are {count} reference figures for a figure I am designing. Open each one, compare their layouts, encodings and colour choices, and propose a design for my figure that combines their strengths, with a matplotlib skeleton."""
-figure = """{n}. {image} ({label}, {type}, from "{title}", {authors}, {year}; source: {source}). Caption: "{caption}\""""
+text = """Compare these figures and propose a design combining their strengths, with a matplotlib skeleton:"""
+figure = """{n}. {image} ("{caption}")"""

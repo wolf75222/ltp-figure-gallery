@@ -63,4 +63,5 @@ def tex_to_text(s: str) -> str:
         t = re.sub(r"\\[,;:! ]", " ", t)
         t = re.sub(r"([_^])\{([^{}]*)\}", lambda c: c.group(1) + (c.group(2) if len(c.group(2)) == 1 else "(" + c.group(2) + ")"), t)
         return " ".join(t.replace("{", "").replace("}", "").split())
-    return " ".join(re.sub(r"\$([^$]{1,400})\$", math, s or "").split())
+    text = " ".join(re.sub(r"\$([^$]{1,400})\$", math, s or "").split())
+    return re.sub(r"([(\[])\s+", r"\1", re.sub(r"\s+([,.;:)\]])", r"\1", text))
