@@ -269,6 +269,7 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 .graph-side h4:first-child { margin-top: 0; }
 .graph-side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .graph-side .lnk { text-align: left; line-height: 1.35; }
+.graph-side li { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .side-card { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 .side-card .btn { justify-content: center; margin-top: 4px; }
 .muted { color: var(--muted); font-size: 12px; }

@@ -164,13 +164,20 @@ def add_graph(ctx, data: dict, log=print) -> None:
         if g >= 0:
             papers[pid]["cl"] = g
     labels = data["taxonomy"]["topics"]
+    overall = Counter(t for pid in linked for t in papers[pid]["topics"])
     clusters = []
     for g in sorted(set(groups) - {-1}):
         members = [pid for pid, gg in zip(linked, groups) if gg == g]
         if len(members) < 3:
             continue
-        top = Counter(t for pid in members for t in papers[pid]["topics"]).most_common(2)
-        clusters.append({"id": g, "n": len(members), "label": " · ".join(labels[t]["label"] for t, _ in top)})
+        # most distinctive topic (lift over the whole graph), named after its most cited paper
+        here = Counter(t for pid in members for t in papers[pid]["topics"])
+        lift = {t: here[t] / len(members) / (overall[t] / len(linked)) for t in here if here[t] >= 2}
+        topic = max(lift, key=lambda t: (lift[t], here[t])) if lift else here.most_common(1)[0][0]
+        hub = max(members, key=lambda pid: papers[pid]["citations"])
+        name = (papers[hub]["authors"] or ["?"])[0].split()[-1]
+        clusters.append({"id": g, "n": len(members),
+                         "label": "%s · around %s %s" % (labels[topic]["label"], name, papers[hub]["year"])})
     data["meta"]["clusters"] = sorted(clusters, key=lambda c: -c["n"])
     log("  graph: %d linked papers, %d links, %d communities" % (len(linked), len(edges), len(clusters)))
 
