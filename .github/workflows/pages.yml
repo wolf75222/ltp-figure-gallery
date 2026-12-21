@@ -37,6 +37,13 @@ jobs:
           key: ltpgal-${{ github.run_id }}
           restore-keys: ltpgal-
 
+      - name: Restore thumbnails
+        uses: actions/cache@v4
+        with:
+          path: site/media
+          key: media-v3-${{ hashFiles('data/figures.json') }}
+          restore-keys: media-v3-
+
       - run: uv sync --frozen --extra ml
 
       - name: Look for new papers and figures
