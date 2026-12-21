@@ -1,4 +1,4 @@
-<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <b>Explore</b> · <a href="prompts.md">Prompts</a> · <a href="sources.md">Sources</a> · <a href="configure.md">Configure</a> · <a href="commands.md">Commands</a></p>
+<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <b>Explore</b> · <a href="prompts.md">Prompts</a> · <a href="sources.md">Sources</a> · <a href="keywords.md">Keywords</a> · <a href="configure.md">Configure</a> · <a href="commands.md">Commands</a></p>
 
 # Explore
 
@@ -11,7 +11,7 @@
 | **Citation graph** | Papers of the gallery linked by citations, grouped in communities (Louvain) and laid out so that each community has its own area. Click a paper to see what it cites and what cites it, or a community to filter the gallery. |
 | **Colours** | Each figure shows the colours of its series (antialiased edges, black and greys left out), the colormap it uses and, on hover, the known palette it most likely follows: matplotlib, MATLAB, seaborn, ggplot, Okabe-Ito, Origin… Copy them as hex, a Python list, a matplotlib cycler, TikZ or CSS, or find figures with similar colours. Filter by colormap or colour cycle. |
 | **Compare** | Save 2 to 4 figures, open **Saved**, then **Compare**: side by side with synchronised zoom (scroll) and pan (drag). |
-| **Random** | The dice button (or `R`) shows one figure at a time, picked at random from the current selection. Click or press Space for the next one, `S` to save it. |
+| **Random** | The shuffle button (or `R`) shows figures picked at random from the current selection, one at a time or as a mosaic up to 20 × 20. Space draws again, the left arrow goes back, a click opens a figure. |
 | **Follow** | Atom feeds of new figures, overall, per topic and per figure type. |
 
 The language model (23 MB) and the image model (90 MB) load on first use from a CDN, then stay in the browser cache. They need the site served over http (`ltpgal serve` or the live site).
@@ -23,6 +23,10 @@ Words, `"exact phrase"`, `-exclude`, `author:boeuf`, `year:2018-2026`, `type:vdf
 ## Figure view
 
 Caption rendered from TeX, clickable authors, journal, year and detected keywords, links to the figure in the source, BibTeX, palette, similar figures, citations inside the gallery.
+
+## Navigation
+
+The browser's Back button undoes the last change: a filter, a view, an opened figure. Settings used once (columns, theme, feeds, shortcuts) are in the ··· menu; the filters panel hides with the button at the top left.
 
 ## Collections
 

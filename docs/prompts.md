@@ -1,4 +1,4 @@
-<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <a href="explore.md">Explore</a> · <b>Prompts</b> · <a href="sources.md">Sources</a> · <a href="configure.md">Configure</a> · <a href="commands.md">Commands</a></p>
+<p align="center"><a href="../README.md">Home</a> · <a href="start.md">Start</a> · <a href="explore.md">Explore</a> · <b>Prompts</b> · <a href="sources.md">Sources</a> · <a href="keywords.md">Keywords</a> · <a href="configure.md">Configure</a> · <a href="commands.md">Commands</a></p>
 
 # AI prompts
 

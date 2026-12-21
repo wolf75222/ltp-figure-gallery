@@ -268,18 +268,22 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
     keywords = [kw for t in cfg["topics"].values() for kw in t.get("keywords", ())]
     works: dict[str, dict] = {}
     failed = 0
-    for i, kw in enumerate(keywords, 1):
-        params = {"search": '"%s"' % kw, "filter": flt, "per-page": str(disc["results_per_keyword"]), "select": SELECT}
+    # one pass by relevance, and with open_access_pass a second one restricted to open-access works,
+    # which are the only ones whose figures can be read without a subscription
+    passes = [flt] + ([flt + ",open_access.is_oa:true"] if disc.get("open_access_pass") else [])
+    searches = [(kw, f) for f in passes for kw in keywords]
+    for i, (kw, f) in enumerate(searches, 1):
+        params = {"search": '"%s"' % kw, "filter": f, "per-page": str(disc["results_per_keyword"]), "select": SELECT}
         r = ctx.http.get(API + "?" + urllib.parse.urlencode(params), "openalex",
                          max_age_days=disc["cache_days"], refresh=refresh)
         if not r.ok:
             failed += 1
-            log("  %2d/%d  %-42s HTTP %s" % (i, len(keywords), kw, r.status))
+            log("  %3d/%d  %-42s HTTP %s" % (i, len(searches), kw, r.status))
             continue
         results = r.json().get("results", [])
         for w in results:
             works.setdefault(w["id"], w)
-        log("  %2d/%d  %-42s %3d" % (i, len(keywords), kw, len(results)))
+        log("  %3d/%d  %-42s %3d" % (i, len(searches), kw, len(results)))
     if failed:
         log("  OpenAlex: %d searches failed (daily quota?). Set OPENALEX_API_KEY or rerun later;"
             " papers found earlier are kept." % failed)
@@ -300,7 +304,8 @@ def run(ctx, *, refresh: bool = False, max_papers: int = 0, log=print) -> list[d
             _combine(p, q)
             p["id"], p["score"] = q["id"], max(score_, q["score"])
     papers = _merge(papers)
-    papers.sort(key=lambda p: (-p["score"], -p["citations"]))
+    # papers whose figures can be read legally for free (arXiv, open access) come first
+    papers.sort(key=lambda p: (not (p.get("arxiv") or p.get("oa")), -p["score"], -p["citations"]))
     papers = papers[: max_papers or int(disc["max_papers"])]
 
     previous = {p["id"]: p for p in store.load_papers(ctx.paths.papers) if p.get("pinned")}

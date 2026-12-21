@@ -9,9 +9,10 @@ years = [2008, 2026]
 url = "https://wolf75222.github.io/ltp-figure-gallery/"   # public site, used in llms.txt and prompts
 
 [discovery]
-results_per_keyword = 100      # OpenAlex results per keyword (one request each)
+results_per_keyword = 200      # OpenAlex results per keyword (one request each, 200 at most)
+open_access_pass = true        # a second search per keyword, restricted to open-access works
 min_score = 3.0                # minimum relevance score (title + abstract)
-max_papers = 1200
+max_papers = 2000
 cache_days = 14
 work_types = ["article", "preprint", "review"]
 fields = ["Physics and Astronomy", "Engineering", "Mathematics", "Computer Science", "Energy"]
@@ -30,7 +31,7 @@ include_dois = []              # always included, e.g. "10.48550/arXiv.2510.1838
 
 [discovery.arxiv]              # preprints from the arXiv API, same keywords and scoring
 enabled = true
-results_per_keyword = 100
+results_per_keyword = 200
 categories = ["physics.plasm-ph", "physics.comp-ph", "math.NA", "physics.flu-dyn"]
 
 [sources]
