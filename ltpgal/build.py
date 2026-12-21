@@ -5,7 +5,7 @@ import json
 import shutil
 from collections import Counter
 
-from . import classify, embed, feeds, graph, params, store
+from . import classify, colours, embed, feeds, graph, params, store
 
 OPEN_LICENSES = ("cc", "public-domain", "pd")
 FIGURE_KEYS = ("id", "paper", "num", "label", "caption", "source", "anchor")
@@ -21,7 +21,7 @@ def _taxonomy(cfg: dict) -> dict:
     plots["other"] = {"label": "Other"}
     return {"plots": plots, "topics": pick(cfg["topics"]), "methods": pick(cfg["methods"]),
             "gases": pick(cfg["gases"]), "tags": pick(cfg.get("tags", {})),
-            "quantities": pick(cfg.get("quantities", {})), "colormaps": sorted(cfg.get("colormaps", {})),
+            "quantities": pick(cfg.get("quantities", {})), "colormaps": dict(sorted(cfg.get("colormaps", {}).items())), "cycles": colours.CYCLES,
             "params": {k: {"label": v[0], "unit": v[1]} for k, v in params.NAMES.items()}}
 
 
@@ -46,7 +46,7 @@ def gallery(ctx, public: bool = False) -> dict:
             continue  # nothing to show yet
         rec = {k: f[k] for k in FIGURE_KEYS if k in f}
         rec.update(classify.figure(cfg, f["caption"]))
-        rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap") if media.get(k)})
+        rec.update({k: media[k] for k in ("thumb", "full", "w", "h", "palette", "colormap", "cycle") if media.get(k)})
         if f.get("images"):
             rec["images"] = f["images"]
         rec["added"] = (db["papers"].get(p["id"], {}).get("at") or "")[:10]

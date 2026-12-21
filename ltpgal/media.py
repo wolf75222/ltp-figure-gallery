@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import io
 from concurrent.futures import ThreadPoolExecutor
-from . import store
+from . import colours, store
 
 GAP = 8
 VERSION = 3          # bump to regenerate every thumbnail
@@ -51,67 +51,6 @@ def _fit(im, width: int):
 
 
 # --------------------------------------------------------------------------- colour analysis
-
-def _hex(h: str) -> tuple[int, int, int]:
-    return int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)
-
-
-def colormap_luts(cfg: dict, n: int = 64) -> dict[str, list[tuple]]:
-    luts = {}
-    for name, anchors in cfg.get("colormaps", {}).items():
-        rgb = [_hex(a) for a in anchors]
-        lut = []
-        for k in range(n):
-            t = k / (n - 1) * (len(rgb) - 1)
-            i = min(int(t), len(rgb) - 2)
-            u = t - i
-            lut.append(tuple(rgb[i][c] * (1 - u) + rgb[i + 1][c] * u for c in range(3)))
-        luts[name] = lut
-    return luts
-
-
-def palette(pixels, count: int = 5) -> list[str]:
-    """Dominant non-neutral colours (background, text and greys ignored)."""
-    buckets: dict[tuple, list] = {}
-    for r, g, b in pixels:
-        if min(r, g, b) > 228 or max(r, g, b) < 35 or max(r, g, b) - min(r, g, b) < 16:
-            continue
-        buckets.setdefault((r >> 4, g >> 4, b >> 4), []).append((r, g, b))
-    chosen: list[tuple] = []
-    floor = max(4, len(pixels) // 2000)
-    for pts in sorted(buckets.values(), key=len, reverse=True):
-        if len(pts) < floor:
-            break
-        avg = tuple(sum(p[c] for p in pts) // len(pts) for c in range(3))
-        if all(sum((avg[c] - q[c]) ** 2 for c in range(3)) > 2000 for q in chosen):
-            chosen.append(avg)
-            if len(chosen) == count:
-                break
-    return ["#%02x%02x%02x" % c for c in chosen]
-
-
-def colormap(pixels, luts: dict) -> str | None:
-    """Best-matching colormap when a large, colourful part of the image follows one ramp."""
-    try:
-        import numpy as np
-    except ImportError:
-        return None
-    px = np.asarray(pixels, dtype=float)
-    spread = px.max(1) - px.min(1)
-    colored = px[(spread > 25) & (px.min(1) < 230)]
-    if not luts or len(colored) < 0.06 * len(px):
-        return None
-    sample = colored[:: max(1, len(colored) // 3000)][:, None, :]
-    best, best_score = None, 0.0
-    for name, lut in luts.items():
-        d2 = ((sample - np.asarray(lut)[None]) ** 2).sum(-1)
-        j = d2.argmin(1)
-        ok = d2[np.arange(len(j)), j] < 22 ** 2
-        frac, cover = ok.mean(), len(set((j[ok] // 4).tolist())) / 16
-        if frac >= 0.55 and cover >= 0.5 and frac * cover > best_score:
-            best, best_score = name, frac * cover
-    return best
-
 
 # --------------------------------------------------------------------------- per paper
 
@@ -194,12 +133,8 @@ def _render_paper(ctx, figs: list[dict], luts: dict, arxiv_id: str = "") -> None
             thumb.save(out / (f["id"] + ".webp"), "WEBP", quality=quality, method=4)
             if full is not None:
                 full.save(out / (f["id"] + ".full.webp"), "WEBP", quality=quality, method=4)
-            small = thumb.copy()
-            small.thumbnail((180, 180))
-            px = list(small.getdata())
             f["media"] = {"thumb": "media/%s.webp" % f["id"], "full": "media/%s.full.webp" % f["id"] if full else None,
-                          "w": thumb.width, "h": thumb.height, "palette": palette(px), "colormap": colormap(px, luts),
-                          "v": VERSION}
+                          "w": thumb.width, "h": thumb.height, "v": VERSION, **colours.analyse(im, luts)}
     finally:
         if doc is not None:
             doc.close()
@@ -214,13 +149,33 @@ def _needs(ctx, f: dict, force: bool) -> bool:
     return "thumb" in m and not (ctx.paths.site / m["thumb"]).exists()
 
 
+def recolour(ctx, *, workers: int = 4, log=print) -> None:
+    """Analyse colours again from the saved images, without fetching or rendering anything."""
+    from PIL import Image
+    db = store.load_figures(ctx.paths.figures)
+    luts = colours.colormap_luts(ctx.cfg.get("colormaps", {}))
+    todo = [f for f in db["figures"] if (f.get("media") or {}).get("thumb")]
+
+    def work(f: dict) -> None:
+        m = f["media"]
+        path = ctx.paths.site / (m.get("full") or m["thumb"])
+        if path.exists():
+            with Image.open(path) as im:
+                m.update(colours.analyse(im, luts))
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(work, todo))
+    store.write(ctx.paths.figures, db)
+    log("  colours of %d figures" % len(todo))
+
+
 def run(ctx, *, limit: int = 0, force: bool = False, public: bool = False, workers: int = 4, log=print) -> None:
     """Thumbnails for the figures of current papers (only openly licensed papers when public)."""
     from .build import is_open
     db = store.load_figures(ctx.paths.figures)
     arxiv = {p["id"]: p.get("arxiv", "") for p in store.load_papers(ctx.paths.papers) if not public or is_open(p)}
     current = set(arxiv)
-    luts = colormap_luts(ctx.cfg)
+    luts = colours.colormap_luts(ctx.cfg.get("colormaps", {}))
     groups: dict[str, list[dict]] = {}
     for f in db["figures"]:
         if f["paper"] in current and _needs(ctx, f, force):

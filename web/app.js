@@ -29,7 +29,8 @@
     spark: '<path d="M11 3.5 12.8 8.7 18 10.5 12.8 12.3 11 17.5 9.2 12.3 4 10.5 9.2 8.7z"/><path d="M18.5 15v5M16 17.5h5"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>',
-    shuffle: '<path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.5-1.6 5-4M15 7h6M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+    shuffle: '<path d="M3 7h2.5c2.2 0 3.6 1 4.8 2.9l3.4 5.2c1.2 1.9 2.6 2.9 4.8 2.9H21"/><path d="M3 17h2.5c1.6 0 2.8-.5 3.8-1.5M14.7 8.5c1-1 2.2-1.5 3.8-1.5H21"/><path d="m18 4 3 3-3 3M18 14l3 3-3 3"/>',
+    palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.5 1.7-1.5h2.2a3.8 3.8 0 0 0 3.8-3.8c0-4.2-3.8-7.4-8.5-7.4z"/><circle cx="7.6" cy="11.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.8" r="1.1" fill="currentColor" stroke="none"/>',
     cols: '<rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/>',
     rss: '<path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
@@ -132,9 +133,9 @@
   }
   function plain(s) { var d = document.createElement("div"); d.innerHTML = tex(s); return d.textContent; }
 
-  var toastTimer = 0;
+  var toastTimer = 0, toastEl = byIdEl("toast");
   function toast(msg) {
-    var t = byIdEl("toast");
+    var t = toastEl;  // kept by reference: it moves into open dialogs, whose content is rebuilt
     // a modal dialog sits in the top layer: show the toast inside it, or it would appear behind
     var host = document.querySelector("dialog[open]") || document.body;
     if (t.parentNode !== host) host.appendChild(t);
@@ -186,7 +187,7 @@
     var p = f.p = P[f.paper];
     f.hay = [f.label, plain(f.caption), p.title, p.authors.join(" "), p.venue, lab("plots", f.type), f.tags.join(" "),
       f.quantities.join(" "), f.compares.join(" "), p.topics.join(" "), p.methods.join(" "), p.gases.join(" "),
-      f.colormap || "", f.note || "", p.doi, p.arxiv].join(" ").toLowerCase();
+      f.colormap || "", f.cycle || "", f.note || "", p.doi, p.arxiv].join(" ").toLowerCase();
     f.capLow = f.caption.toLowerCase();
     f.authorsLow = p.authors.join(" ").toLowerCase();
     byId[f.id] = f;
@@ -221,7 +222,7 @@
       image: imageUrl(f), source: f.anchor || (p.doi ? "https://doi.org/" + p.doi : ""), label: f.label,
       type: lab("plots", f.type).toLowerCase(), caption: clip(plain(f.caption), 400),
       title: p.title, authors: authorsShort(p), venue: p.venue || "arXiv", year: p.year, doi: p.doi || "",
-      colors: f.colormap ? f.colormap + " colormap" : (pal.length ? pal.join(", ") : "as in the image")
+      colors: f.colormap ? f.colormap + " colormap" : f.cycle ? f.cycle + " colour cycle (" + pal.join(", ") + ")" : (pal.length ? pal.join(", ") : "as in the image")
     };
     for (var k in extra || {}) vals[k] = extra[k];
     return text.replace(/\{(\w+)\}/g, function (m, k) { return vals[k] != null ? vals[k] : m; });
@@ -277,6 +278,7 @@
     { key: "qty", title: "Quantity", get: function (f) { return f.quantities; }, label: function (v) { return lab("quantities", v); } },
     { key: "gas", title: "Gas", get: function (f) { return f.p.gases; }, label: function (v) { return lab("gases", v); } },
     { key: "cmap", title: "Colormap", get: function (f) { return f.colormap ? [f.colormap] : []; }, label: function (v) { return v; } },
+    { key: "cycle", title: "Colour cycle", get: function (f) { return f.cycle ? [f.cycle] : []; }, label: function (v) { return v; } },
     { key: "source", title: "Source", get: function (f) { return [f.source]; }, label: function (v) { return SOURCE[v] || v; } },
     { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; } },
     { key: "venue", title: "Publication", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; } }
@@ -544,7 +546,7 @@
     if (state.ids.length) pills.push(pill("ids", "", state.ids.length + " figures", "Shared"));
     if (state.author) pills.push(pill("author", "", state.author, "Author"));
     if (rank) pills.push('<span class="pill">' + (rank.info.thumb ? '<img src="' + esc(rank.info.thumb) + '" alt="">' : "") +
-      "<span><em>" + ({ meaning: "Meaning", image: "Image", like: "Similar" }[rank.info.mode] || "") + "</em> " +
+      "<span><em>" + ({ meaning: "Meaning", image: "Image", like: "Similar", colours: "Colours" }[rank.info.mode] || "") + "</em> " +
       esc(rank.info.label) + '</span><button data-kind="rank" aria-label="Remove">' + icon("x") + "</button></span>");
     if (state.cl >= 0) {
       var cluster = (D.meta.clusters || []).filter(function (c) { return c.id === state.cl; })[0];
@@ -800,7 +802,8 @@
   function setRank(scores, info) {
     if (!scores) { rank = null; apply(); return; }
     var sorted = Array.from(scores).sort(function (a, b) { return b - a; });
-    rank = { scores: scores, info: info, min: Math.max(info.kind === "text" ? 0.2 : 0, sorted[Math.min(299, sorted.length - 1)]) };
+    var floor = { text: 0.2, colour: 0.35 }[info.kind] || 0;
+    rank = { scores: scores, info: info, min: Math.max(floor, sorted[Math.min(299, sorted.length - 1)]) };
     state.sort = "relevance";
     apply();
   }
@@ -849,6 +852,100 @@
     img.dataset.fallback = "1";
     if (f && f.images && f.images[0] && img.getAttribute("src") !== f.images[0]) img.src = f.images[0];
   }, true);
+
+  // ------------------------------------------------------------------ colours
+  // OKLab: distances follow perceived colour differences
+  var labCache = {};
+  function oklab(hex) {
+    if (labCache[hex]) return labCache[hex];
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
+    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
+    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
+    return (labCache[hex] = [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]);
+  }
+  function dE(a, b) { var p = oklab(a), q = oklab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }
+  var NAMES = { red: "#e6194b", crimson: "#b0122c", maroon: "#800000", salmon: "#fa8072", pink: "#f6a5c0", magenta: "#e11cc4",
+    purple: "#7e2f8e", violet: "#8f5bd6", indigo: "#3f2b96", navy: "#001f7a", blue: "#1f4fe0", "royal blue": "#2f6fdf",
+    "sky blue": "#5ab4e8", cyan: "#16c6d6", teal: "#108080", turquoise: "#3fd0c0", green: "#2ca02c", "dark green": "#0b6623",
+    lime: "#8fe33a", olive: "#808000", "yellow-green": "#b5c42a", yellow: "#f4d71c", gold: "#e0a800", orange: "#f28c18",
+    "burnt orange": "#cc5500", brown: "#8b4f2b", tan: "#c8a57a", beige: "#e8d8b0" };
+  function colourName(hex) {
+    var best = "", d = 9;
+    for (var n in NAMES) { var x = dE(hex, NAMES[n]); if (x < d) { d = x; best = n; } }
+    return best;
+  }
+  // known palette the colours follow: the detected one, else the closest cycle
+  function paletteGuess(f) {
+    if (f.colormap) return { kind: "cmap", name: f.colormap, sure: true };
+    if (f.cycle) return { kind: "cycle", name: f.cycle, sure: true };
+    var pal = f.palette || [], best = null;
+    Object.keys(T.cycles || {}).forEach(function (name) {
+      var hits = pal.filter(function (c) { return T.cycles[name].some(function (r) { return dE(c, r) < 0.09; }); }).length;
+      if (hits >= 2 && (!best || hits > best.hits)) best = { kind: "cycle", name: name, hits: hits };
+    });
+    return best;
+  }
+  function cycleIndex(f, c) {  // position of a colour in its cycle, e.g. C3 for matplotlib
+    var ref = f.cycle && T.cycles[f.cycle];
+    if (!ref) return "";
+    var k = -1, d = 0.05;
+    ref.forEach(function (r, i) { var x = dE(c, r); if (x < d) { d = x; k = i; } });
+    return k < 0 ? "" : f.cycle === "matplotlib" ? "C" + k : "#" + (k + 1) + " in " + f.cycle;
+  }
+  var PAL_FORMATS = { hex: "Hex", python: "Python list", cycler: "Matplotlib cycler", tikz: "TikZ colours", css: "CSS variables", cmap: "Colormap" };
+  var MPL_MAPS = /^(viridis|plasma|inferno|magma|cividis|twilight|turbo|jet|rainbow|gist_rainbow|nipy_spectral|hsv|coolwarm|bwr|seismic|RdBu|RdYlBu|RdYlGn|Spectral|PiYG|PRGn|BrBG|PuOr|hot|afmhot|gist_heat|copper|cool|spring|summer|autumn|winter|bone|pink|YlOrRd|YlGnBu|ocean|terrain|gnuplot|gnuplot2|CMRmap|cubehelix|Wistia)$/;
+  function paletteAs(f, fmt) {
+    var pal = f.palette || [], q = pal.map(function (c) { return '"' + c + '"'; }).join(", ");
+    if (fmt === "hex") return pal.join(", ");
+    if (fmt === "python") return "colors = [" + q + "]";
+    if (fmt === "cycler") return 'plt.rcParams["axes.prop_cycle"] = plt.cycler(color=[' + q + "])";
+    if (fmt === "tikz") return pal.map(function (c, i) { return "\\definecolor{c" + (i + 1) + "}{HTML}{" + c.slice(1).toUpperCase() + "}"; }).join("\n");
+    if (fmt === "css") return pal.map(function (c, i) { return "--color-" + (i + 1) + ": " + c + ";"; }).join("\n");
+    var cm = f.colormap;
+    return MPL_MAPS.test(cm) ? 'cmap = plt.get_cmap("' + cm + '")'
+      : 'cmap = matplotlib.colors.LinearSegmentedColormap.from_list("' + cm + '", [' + (T.colormaps[cm] || []).map(function (c) { return '"' + c + '"'; }).join(", ") + "])";
+  }
+  function coloursHtml(f) {
+    var pal = f.palette || [], cm = f.colormap;
+    if (!pal.length && !cm) return "";
+    var g = paletteGuess(f), tip;
+    if (!g) tip = "No known palette: custom colours";
+    else if (g.kind === "cmap") tip = "Probably the " + g.name + " colormap";
+    else if (g.sure) tip = "Probably the " + g.name + " colour cycle";
+    else tip = "Closest known palette: " + g.name + " (" + g.hits + " of " + pal.length + " colours)";
+    var html = '<div class="d-sec d-colours"><h4>Colours<button class="link" data-like="colour">Similar colours</button></h4><div class="pal-row">';
+    if (cm) html += '<button class="cmap" data-filter="cmap" data-value="' + esc(cm) + '" title="All figures with ' + esc(cm) + '"><i style="background:linear-gradient(90deg,' +
+      (T.colormaps[cm] || []).join(",") + ')"></i></button>';
+    html += pal.map(function (c) {
+      var idx = cycleIndex(f, c);
+      return '<button class="sw" data-color="' + esc(c) + '" data-tip="' + esc(c + " · " + (idx || colourName(c))) + '" style="background:' + esc(c) + '" aria-label="Copy ' + esc(c) + '"></button>';
+    }).join("");
+    html += (g ? '<button class="pal-guess" data-tip="' + esc(tip) + '"' + (g.kind === "cmap" ? ' data-filter="cmap"' : ' data-filter="cycle"') + ' data-value="' + esc(g.name) + '" aria-label="' + esc(tip) + '">' + icon("palette") + "</button>"
+      : '<span class="pal-guess" data-tip="' + esc(tip) + '">' + icon("palette") + "</span>");
+    html += '<select class="select" id="pal-copy" aria-label="Copy the palette as"><option value="">Copy as</option>' +
+      Object.keys(PAL_FORMATS).filter(function (k) { return k === "cmap" ? !!cm : pal.length; }).map(function (k) {
+        return '<option value="' + k + '">' + PAL_FORMATS[k] + "</option>";
+      }).join("") + "</select></div></div>";
+    return html;
+  }
+  function rankColours(f) {
+    var pal = f.palette || [];
+    var scores = new Float32Array(F.length);
+    F.forEach(function (g, i) {
+      var q = g.palette || [];
+      if (!pal.length || !q.length) { scores[i] = f.colormap && g.colormap === f.colormap ? 1 : -1; return; }
+      var a = 0, b = 0;
+      pal.forEach(function (c) { a += Math.min.apply(null, q.map(function (d) { return dE(c, d); })); });
+      q.forEach(function (d) { b += Math.min.apply(null, pal.map(function (c) { return dE(c, d); })); });
+      scores[i] = 1 - (a / pal.length + b / q.length) / 2 / 0.2 + (f.colormap && g.colormap === f.colormap ? 0.3 : 0);
+    });
+    setRank(scores, { kind: "colour", mode: "colours", label: f.label + " · " + authorsShort(f.p), thumb: thumbOf(f) });
+  }
 
   // ------------------------------------------------------------------ detail
   var detail = byIdEl("detail");
@@ -934,11 +1031,7 @@
         ["download", "Download (D)", "download"]
       ].map(function (a) {
         return '<button class="icon-btn' + (a[3] ? " on" : "") + '" data-act="' + a[0] + '" title="' + esc(a[1]) + '" aria-label="' + esc(a[1]) + '">' + icon(a[2], a[3]) + "</button>";
-      }).join("") +
-      (f.palette && f.palette.length ? '<div class="swatches">' + f.palette.map(function (c) {
-        return '<button data-color="' + esc(c) + '" title="Copy ' + esc(c) + '" style="background:' + esc(c) + '"></button>';
-      }).join("") + '<button class="icon-btn sm" data-act="palette" title="Copy palette" aria-label="Copy palette">' + icon("copy") + "</button></div>" : "") +
-      "</div>" +
+      }).join("") + "</div>" + coloursHtml(f) +
       (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper</h4>' + strip(siblings, id) + "</div>" : "") +
       (near.length ? '<div class="d-sec"><h4>Similar' + (likeKind ? '<button class="link" data-like="' + likeKind + '">Show all</button>' : "") + "</h4>" + strip(near, id) + "</div>" : "") +
       (cites.length || citedBy.length ? '<details class="d-sec d-cite"><summary>Cites ' + cites.length + " · Cited by " + citedBy.length + " in the gallery</summary>" +
@@ -960,6 +1053,11 @@
   }
   detail.addEventListener("change", function (e) {
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
+    if (e.target.id === "pal-copy" && e.target.value) {
+      var fmt = e.target.value;
+      copy(paletteAs(byId[openFig], fmt), PAL_FORMATS[fmt] + " copied");
+      e.target.value = "";
+    }
   });
 
   detail.addEventListener("close", function () { openFig = ""; writeHash(); });
@@ -976,7 +1074,6 @@
     else if (name === "download") downloadImage(f);
     else if (name === "bib") copy(bibtex(f.p), "BibTeX copied");
     else if (name === "link") copy(figUrl(f.id), "Link copied");
-    else if (name === "palette") copy("[" + f.palette.map(function (c) { return '"' + c + '"'; }).join(", ") + "]", "Palette copied");
     else if (name === "open" && f.anchor) window.open(f.anchor, "_blank", "noopener");
   }
   detail.addEventListener("click", function (e) {
@@ -984,7 +1081,12 @@
     if (t === detail || t.closest("[data-close]")) { closeDetail(); return; }
     if (t.closest("#d-media")) { byIdEl("d-media").classList.toggle("zoom"); return; }
     var like = t.closest("[data-like]");
-    if (like) { var lf = byId[openFig]; closeDetail(); L.rankLike(lf, like.getAttribute("data-like")); return; }
+    if (like) {
+      var lf = byId[openFig], kind = like.getAttribute("data-like");
+      closeDetail();
+      if (kind === "colour") rankColours(lf); else L.rankLike(lf, kind);
+      return;
+    }
     var b = t.closest("[data-nav],[data-act],[data-open],[data-paper],[data-filter],[data-color],[data-author],[data-year]");
     if (!b) return;
     if (b.hasAttribute("data-nav")) nav(+b.getAttribute("data-nav"));
@@ -1013,10 +1115,11 @@
     shuf.innerHTML = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>' +
       '<div class="sh-bar"><div class="sh-text"><div class="eyebrow">' + eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
       '<p class="by">' + esc([authorsShort(f.p), venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
-      '<button class="icon-btn" data-sh="prev" title="Previous (←)" aria-label="Previous"' + (shufAt ? "" : " disabled") + ">" + icon("left") + "</button>" +
       '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
       '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>" +
-      '<button class="btn primary" data-sh="next" title="Another figure (Space)">' + icon("dice") + "Next</button>" +
+      '<span class="sh-sep"></span>' +
+      '<button class="icon-btn" data-sh="prev" title="Previous (←)" aria-label="Previous"' + (shufAt ? "" : " disabled") + ">" + icon("left") + "</button>" +
+      '<button class="icon-btn" data-sh="next" title="Another figure (Space)" aria-label="Another figure">' + icon("right") + "</button>" +
       '<button class="icon-btn" data-sh="close" aria-label="Close">' + icon("x") + "</button></div>";
     if (!shuf.open) shuf.showModal();
   }
@@ -1088,7 +1191,7 @@
   byIdEl("sem").innerHTML = icon("spark");
   byIdEl("img-search").innerHTML = icon("image");
   byIdEl("subscribe").innerHTML = icon("rss");
-  byIdEl("random").innerHTML = icon("dice");
+  byIdEl("random").innerHTML = icon("shuffle");
   [["grid", "grid"], ["map", "scatter"], ["graph", "graph"]].forEach(function (v) {
     byIdEl("views").querySelector('[data-view="' + v[0] + '"]').innerHTML = icon(v[1]);
   });
