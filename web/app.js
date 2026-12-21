@@ -214,7 +214,9 @@
   paperIds.forEach(function (id, k) { paperRank[id] = k; });
 
   var SYN = D.meta.synonyms || {};
-  Object.keys(P).forEach(function (id) { P[id].absLow = (P[id].abstract || "").toLowerCase(); });
+  // lower case without accents or ligatures: "Bœuf" and "boeuf" match
+  function fold(s) { return String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").toLowerCase(); }
+  Object.keys(P).forEach(function (id) { P[id].absLow = fold(P[id].abstract); P[id].titleLow = fold(P[id].title); });
   var F = D.figures;
   var byId = {}, byPaper = {};
   F.forEach(function (f, i) {
@@ -222,9 +224,10 @@
     var p = f.p = P[f.paper];
     f.hay = [f.label, plain(f.caption), p.title, p.authors.join(" "), p.venue, lab("plots", f.type), f.tags.join(" "),
       f.quantities.join(" "), f.compares.join(" "), p.topics.join(" "), p.methods.join(" "), p.gases.join(" "),
-      f.colormap || "", f.cycle || "", f.note || "", p.doi, p.arxiv].join(" ").toLowerCase();
-    f.capLow = f.caption.toLowerCase();
-    f.authorsLow = p.authors.join(" ").toLowerCase();
+      f.colormap || "", f.cycle || "", f.note || "", p.doi, p.arxiv].join(" ");
+    f.hay = fold(f.hay);
+    f.capLow = fold(f.caption);
+    f.authorsLow = fold(p.authors.join(" "));
     byId[f.id] = f;
     (byPaper[f.paper] = byPaper[f.paper] || []).push(f);
   });
@@ -427,7 +430,7 @@
     var out = { must: [], not: [], author: [], types: [], y0: 0, y1: 0 };
     var re = /(-?)(?:(\w+):)?(?:"([^"]+)"|(\S+))/g, m;
     while ((m = re.exec(q))) {
-      var neg = m[1] === "-", field = (m[2] || "").toLowerCase(), val = (m[3] || m[4] || "").toLowerCase();
+      var neg = m[1] === "-", field = (m[2] || "").toLowerCase(), val = fold(m[3] || m[4] || "");
       if (!val) continue;
       if (field === "author") out.author.push(val);
       else if (field === "type") out.types.push(val);
@@ -502,7 +505,7 @@
       var s = 0;
       terms.forEach(function (alts) {
         if (alts.some(function (a) { return f.capLow.indexOf(a) >= 0; })) s += 2;
-        if (alts.some(function (a) { return f.p.title.toLowerCase().indexOf(a) >= 0; })) s += 1;
+        if (alts.some(function (a) { return f.p.titleLow.indexOf(a) >= 0; })) s += 1;
       });
       f._q = s;
     });
@@ -747,6 +750,67 @@
     }, state.sem ? 450 : 120);
   });
   byIdEl("q").addEventListener("blur", function () { typingQuery = false; });
+  // ------------------------------------------------------------------ search suggestions
+  // Filter values and authors whose name contains what is typed, most used first
+  var SUGGEST = null, sgEl = byIdEl("suggest"), sgAt = -1;
+  var SG_KIND = { type: "Figure type", topic: "Topic", method: "Method", qty: "Quantity", gas: "Gas", journal: "Journal",
+    cmap: "Colormap", cycle: "Colour cycle", author: "Author" };
+  function suggestIndex() {
+    var counts = {};
+    F.forEach(function (f) {
+      ["type", "topic", "method", "qty", "gas", "journal", "cmap", "cycle"].forEach(function (k) {
+        if (FACET[k]) FACET[k].get(f).forEach(function (v) { var id = k + "¦" + v; counts[id] = (counts[id] || 0) + 1; });
+      });
+      f.p.authors.forEach(function (a) { var id = "author¦" + a; counts[id] = (counts[id] || 0) + 1; });
+    });
+    return Object.keys(counts).map(function (id) {
+      var cut = id.indexOf("¦"), k = id.slice(0, cut), v = id.slice(cut + 1), label = k === "author" ? v : FACET[k].label(v);
+      return { k: k, v: v, label: label, low: fold(label), n: counts[id] };
+    });
+  }
+  function renderSuggest() {
+    var q = fold(byIdEl("q").value.trim());
+    if (state.sem || q.length < 2 || /[":-]/.test(q)) { sgEl.hidden = true; return; }
+    SUGGEST = SUGGEST || suggestIndex();
+    var hits = SUGGEST.filter(function (s) { return s.low.indexOf(q) >= 0; }).sort(function (a, b) {
+      return (b.low.indexOf(q) === 0) - (a.low.indexOf(q) === 0) || b.n - a.n;
+    }).slice(0, 8);
+    sgAt = -1;
+    if (!hits.length) { sgEl.hidden = true; return; }
+    sgEl.innerHTML = hits.map(function (s, i) {
+      var at = s.low.indexOf(q), label = s.low.length !== s.label.length ? esc(s.label)
+        : esc(s.label.slice(0, at)) + "<b>" + esc(s.label.slice(at, at + q.length)) + "</b>" + esc(s.label.slice(at + q.length));
+      return '<button class="sg" data-i="' + i + '" data-k="' + esc(s.k) + '" data-v="' + esc(s.v) + '"><span class="sg-kind">' + SG_KIND[s.k] +
+        '</span><span class="sg-label">' + label + '</span><span class="n">' + s.n + "</span></button>";
+    }).join("");
+    sgEl.hidden = false;
+  }
+  function pickSuggest(b) {
+    var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
+    if (k === "author") state.author = v;
+    else if (state.f[k] && state.f[k].indexOf(v) < 0) state.f[k].push(v);
+    state.q = "";
+    byIdEl("q").value = "";
+    sgEl.hidden = true;
+    apply();
+  }
+  byIdEl("q").addEventListener("input", renderSuggest);
+  byIdEl("q").addEventListener("keydown", function (e) {
+    if (sgEl.hidden) return;
+    var items = sgEl.querySelectorAll(".sg");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      sgAt += e.key === "ArrowDown" ? 1 : -1;
+      if (sgAt >= items.length) sgAt = -1;
+      if (sgAt < -1) sgAt = items.length - 1;
+      items.forEach(function (b, i) { b.classList.toggle("on", i === sgAt); });
+    } else if (e.key === "Enter" && sgAt >= 0) { e.preventDefault(); pickSuggest(items[sgAt]); }
+    else if (e.key === "Escape") sgEl.hidden = true;
+  });
+  sgEl.addEventListener("mousedown", function (e) { e.preventDefault(); });  // keep the focus in the field
+  sgEl.addEventListener("click", function (e) { var b = e.target.closest(".sg"); if (b) pickSuggest(b); });
+  byIdEl("q").addEventListener("blur", function () { sgEl.hidden = true; });
+
   function renderSem() {
     var b = byIdEl("sem");
     b.classList.toggle("on", state.sem);
@@ -1218,7 +1282,7 @@
       '<div class="v">' + (p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(p.venue) + '">' + esc(p.venue) + "</button>" : "Preprint") +
       ' · <button class="lnk" data-year="' + esc(p.year) + '">' + esc(p.year) + "</button>" +
       (p.citations ? " · " + p.citations + " citations" : "") + "</div>" +
-      (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + "</div>" +
+      (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + licenceHtml(p) + "</div>" +
       keywords(f) +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
       coloursHtml(f) +
@@ -1235,6 +1299,28 @@
   }
   var figStep = false;  // the open figure has its own history entry
   function closeDetail() { if (detail.open) { openFig = ""; detail.close(); } }
+  // licence of the paper, small: what it allows on hover, its text on click
+  var LICENCES = {
+    "cc-by": ["CC BY", "Reuse allowed, with credit to the authors", "https://creativecommons.org/licenses/by/4.0/"],
+    "cc-by-sa": ["CC BY-SA", "Reuse allowed with credit; adaptations under the same licence", "https://creativecommons.org/licenses/by-sa/4.0/"],
+    "cc-by-nd": ["CC BY-ND", "Sharing allowed with credit, without changes", "https://creativecommons.org/licenses/by-nd/4.0/"],
+    "cc-by-nc": ["CC BY-NC", "Reuse allowed with credit, not for commercial use", "https://creativecommons.org/licenses/by-nc/4.0/"],
+    "cc-by-nc-sa": ["CC BY-NC-SA", "Non-commercial reuse with credit; adaptations under the same licence", "https://creativecommons.org/licenses/by-nc-sa/4.0/"],
+    "cc-by-nc-nd": ["CC BY-NC-ND", "Non-commercial sharing with credit, without changes", "https://creativecommons.org/licenses/by-nc-nd/4.0/"],
+    "public-domain": ["Public domain", "No restriction", "https://creativecommons.org/publicdomain/zero/1.0/"],
+    "cc0": ["Public domain", "No restriction", "https://creativecommons.org/publicdomain/zero/1.0/"],
+    "arxiv": ["arXiv licence", "arXiv may distribute it; other reuse needs the authors' permission", "https://arxiv.org/licenses/nonexclusive-distrib/1.0/license.html"],
+    "other-oa": ["Open access", "Free to read; reuse terms are set by the publisher", ""]
+  };
+  function licenceHtml(p) {
+    var l = LICENCES[(p.license || "").toLowerCase()] || ["© Authors or publisher", "Shown for research; ask the publisher before reusing", ""];
+    var cc = /^cc|public/.test(p.license || "");
+    var mark = cc ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10.6 10.2a2.4 2.4 0 1 0 0 3.6M16.4 10.2a2.4 2.4 0 1 0 0 3.6"/></svg>'
+      : '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.8a3.2 3.2 0 1 0 0 4.4"/></svg>';
+    var body = mark + "<span>" + esc(l[0]) + "</span>";
+    return l[2] ? '<a class="lic" href="' + l[2] + '" target="_blank" rel="noopener" data-tip="' + esc(l[1]) + '">' + body + "</a>"
+      : '<span class="lic" data-tip="' + esc(l[1]) + '">' + body + "</span>";
+  }
   function keywords(f) {  // clickable filters: other figure types, topics, methods, quantities, gases
     var chips = [];
     f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
