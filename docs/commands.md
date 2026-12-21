@@ -1,0 +1,34 @@
+| [←&nbsp;Configure](configure.md) | [Home](../README.md) · [Start](start.md) · [Explore](explore.md) · [Prompts](prompts.md) · [Sources](sources.md) · [Configure](configure.md) · Commands | [Home&nbsp;↑](../README.md) |
+|:--|:-:|--:|
+
+# Commands
+
+| Command | Does |
+|---|---|
+| `ltpgal discover [--max N] [--refresh]` | find papers |
+| `ltpgal harvest [--limit N] [--retry] [--reparse] [--only SOURCES]` | collect figures |
+| `ltpgal media [--force] [--public]` | thumbnails and colours |
+| `ltpgal embed [--public]` | text and image vectors (needs the `ml` extra) |
+| `ltpgal graph` | citations between gallery papers |
+| `ltpgal build [--public]` | write `site/` |
+| `ltpgal update` | all the steps above |
+| `ltpgal import DIR... [--add]` | index your PDFs by DOI |
+| `ltpgal search QUERY [--type T] [--topic T] [--method M] [--compare] [--json] [--prompt]` | search |
+| `ltpgal prompt ID... [--template NAME]` | AI prompt for figures |
+| `ltpgal status` | coverage per source |
+| `ltpgal serve [--port 8000]` | preview `site/` |
+
+## Examples
+
+```bash
+ltpgal search IVDF --type vdf --compare
+ltpgal search sheath --type profiles --json
+ltpgal harvest --retry --only tdm
+```
+
+## Publish
+
+`site/` is a plain static folder. Figures belong to their authors and publishers: keep the site private, or run `ltpgal build --public` to include only papers under an open licence (Creative Commons, public domain).
+
+The [Pages workflow](../.github/workflows/pages.yml) builds the public site on every push and deploys it to GitHub Pages. Once a month it also looks for new papers and commits the updated data. Add an `OPENALEX_API_KEY` repository secret so that search is not limited by the shared quota of GitHub's runners.
+

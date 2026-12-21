@@ -1,0 +1,42 @@
+| [←&nbsp;Prompts](prompts.md) | [Home](../README.md) · [Start](start.md) · [Explore](explore.md) · [Prompts](prompts.md) · Sources · [Configure](configure.md) · [Commands](commands.md) | [Configure&nbsp;→](configure.md) |
+|:--|:-:|--:|
+
+# Sources
+
+Only legal access routes. A page that answers with a bot check or a paywall is skipped, never worked around.
+
+| Source | Gets figures from | Access |
+|---|---|---|
+| `arxiv-html` | arXiv's HTML version (LaTeXML), ar5iv as fallback | open |
+| `library` | PDFs you already have, e.g. Zotero storage | your copies |
+| `open-access` | OA PDFs listed by OpenAlex: HAL, OSTI, repositories, OA journals | open |
+| `arxiv-pdf` | arXiv submissions without HTML | open |
+| `tdm` | Publisher text-and-data-mining links registered at Crossref | open, subscription network or token |
+
+PDF figures are located from the page layout (caption, vector graphics, images), in one- and two-column layouts.
+
+arXiv is read at the pace it asks for: 15 s between requests on arxiv.org (robots.txt), 3 s on its API and OAI-PMH.
+
+## Closed papers
+
+- Index your own PDFs: `ltpgal import ~/Zotero/storage --add`.
+- Run `ltpgal harvest --retry --only tdm` from a subscribing network (campus, VPN).
+- Set `ELSEVIER_API_KEY` or `WILEY_TDM_TOKEN` for those publishers.
+
+AIP (Phys. Plasmas, J. Appl. Phys.) registers no TDM link: use your library or an open copy.
+
+## Coverage
+
+Default profile, December 2026:
+
+| | papers |
+|---|---:|
+| found (OpenAlex + arXiv) | 800 |
+| with figures | 441 |
+| ↳ arXiv HTML | 288 |
+| ↳ open-access PDF | 91 |
+| ↳ arXiv PDF | 60 |
+| ↳ publisher TDM | 2 |
+| figures | 4,685 |
+
+`ltpgal status` prints the same table for your gallery, with the reason for each paper left out.
