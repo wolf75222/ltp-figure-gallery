@@ -1,6 +1,7 @@
 /* LTP Figures: client. No dependencies; data comes from data/gallery.js. */
 (function () {
   "use strict";
+  var X = window.LTPText, esc = X.esc, tex = X.tex, plain = X.plain, fold = X.fold;
 
   var D = window.GALLERY;
   var byIdEl = function (id) { return document.getElementById(id); };
@@ -47,11 +48,6 @@
   function icon(name, fill) {
     return '<svg class="i' + (fill ? " fill" : "") + '" viewBox="0 0 24 24" aria-hidden="true">' + ICON[name] + "</svg>";
   }
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  }
   function lab(group, id) { var g = T[group] || {}; return (g[id] && g[id].label) || id; }
   function shortMethod(id) { var m = T.methods[id] || {}; return m.short || m.label || id; }
   function lastName(n) { var parts = String(n || "").trim().split(/\s+/); return parts[parts.length - 1] || ""; }
@@ -76,97 +72,6 @@
     var out = words.length > 2 || v.length > 16 ? words.map(function (w) { return ABBR[w.toLowerCase()] || w; }).join(" ") : v;
     return (venueCache[v] = out);
   }
-
-  // Minimal TeX to HTML for captions: Greek, symbols, sub/superscripts, \frac, \mathrm...
-  var SYM = { alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ϵ", varepsilon: "ε", zeta: "ζ", eta: "η", theta: "θ",
-    vartheta: "ϑ", iota: "ι", kappa: "κ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ", sigma: "σ", tau: "τ",
-    upsilon: "υ", phi: "ϕ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω", Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ",
-    Xi: "Ξ", Pi: "Π", Sigma: "Σ", Phi: "Φ", Psi: "Ψ", Omega: "Ω", times: "×", cdot: "·", pm: "±", mp: "∓", leq: "≤",
-    le: "≤", geq: "≥", ge: "≥", neq: "≠", approx: "≈", sim: "∼", simeq: "≃", propto: "∝", infty: "∞", partial: "∂",
-    nabla: "∇", parallel: "∥", perp: "⊥", langle: "⟨", rangle: "⟩", to: "→", rightarrow: "→", leftarrow: "←",
-    Rightarrow: "⇒", leftrightarrow: "↔", ell: "ℓ", hbar: "ħ", prime: "′", circ: "∘", int: "∫", sum: "∑", prod: "∏",
-    dots: "…", ldots: "…", cdots: "⋯", in: "∈", AA: "Å", SIUnitSymbolMicro: "µ", SIUnitSymbolCelsius: "°C",
-    degree: "°", percent: "%", quad: " ", qquad: "  ", lvert: "|", rvert: "|", vert: "|", mid: "|",
-    ast: "∗", star: "⋆", varrho: "ϱ", varsigma: "ς", ll: "≪", gg: "≫", forall: "∀", exists: "∃", odot: "⊙", oplus: "⊕",
-    otimes: "⊗", lesssim: "≲", gtrsim: "≳", equiv: "≡", bot: "⊥", ne: "≠", blacktriangle: "▲", triangle: "△", square: "□",
-    diamond: "⋄", bullet: "•", setminus: "∖", wedge: "∧", vee: "∨", cap: "∩", cup: "∪", subset: "⊂", supset: "⊃",
-    Leftrightarrow: "⇔", Leftarrow: "⇐", longrightarrow: "⟶", mapsto: "↦", uparrow: "↑", downarrow: "↓",
-    rightleftharpoons: "⇌", dagger: "†", ddagger: "‡", vdots: "⋮", ddots: "⋱", colon: ":", aleph: "ℵ",
-    upalpha: "α", upbeta: "β", upgamma: "γ", updelta: "δ", upepsilon: "ε", uplambda: "λ", upmu: "μ", uppi: "π",
-    upsigma: "σ", uptau: "τ", upphi: "φ", upomega: "ω", textmu: "µ", textdegree: "°", textendash: "–", textemdash: "—" };
-  var FUNCS = /^(ln|log|exp|sin|cos|tan|sinh|cosh|tanh|arcsin|arccos|arctan|max|min|sup|inf|lim|det|arg|deg|dim|ker|Pr|sgn|erf|erfc)$/;
-  var UNWRAP = /^(mbox|textup|textmd|textsc|textnormal|textsf|texttt|mathtt|mathscr|mathfrak|EuFrak|emph|smash|ce|mathrel|mathbin|mathop|acute|grave|uline)$/;
-  var DROP = /^(vphantom|hphantom|phantom|label|tag)$/;          // commands whose argument is not printed
-  var SPACING = /^(penalty|hskip|vskip|kern|mkern|hspace|vspace|mspace)$/;   // commands followed by a length
-  var STYLE = /^(mathrm|text|textrm|mathbf|mathit|mathsf|mathcal|mathbb|boldsymbol|bm|operatorname|textit|textbf|textsf|mathnormal|rm|bf|it|displaystyle|textstyle|scriptstyle|left|right|big|Big|bigl|bigr|Bigl|Bigr|limits|nolimits|hat|widehat|tilde|widetilde|vec|dot|ddot|check|breve|mathring|underline)$/;
-  function texMath(s) {
-    var i = 0;
-    function arg() {
-      while (s[i] === " ") i++;
-      if (s[i] === "{") { i++; return seq(true); }
-      if (s[i] === "\\") return cmd();
-      return i < s.length ? esc(s[i++]) : "";
-    }
-    function cmd() {
-      i++;
-      var m = /^[A-Za-z]+/.exec(s.slice(i));
-      if (!m) { var c = s[i++] || ""; return ",;:! ".indexOf(c) >= 0 ? " " : esc(c); }
-      var name = m[0];
-      i += name.length;
-      if (s[i] === " ") i++;  // TeX: a space after a command name is not printed
-      if (s[i] === "[" && /^(smash|sqrt)$/.test(name)) { var close = s.indexOf("]", i); i = close < 0 ? i : close + 1; }
-      if (name === "textsubscript") return "<sub>" + arg() + "</sub>";
-      if (name === "textsuperscript") return "<sup>" + arg() + "</sup>";
-      if (DROP.test(name)) { arg(); return ""; }
-      if (SPACING.test(name)) {
-        if (s[i] === "{") arg();
-        else { var len = /^\s*-?[\d.]+\s*(pt|em|ex|mm|cm|mu|bp)?/.exec(s.slice(i)); if (len) i += len[0].length; }
-        return " ";
-      }
-      if (UNWRAP.test(name)) return arg();
-      if (/^(overset|underset|stackrel)$/.test(name)) { arg(); return arg(); }
-      if (FUNCS.test(name)) return '<span class="fn">' + name + "</span>";
-      if (name === "frac" || name === "tfrac" || name === "dfrac") {
-        var a = arg(), b = arg();
-        return (a.length > 1 ? "(" + a + ")" : a) + "/" + (b.length > 1 ? "(" + b + ")" : b);
-      }
-      if (name === "sqrt") return "√(" + arg() + ")";
-      if (name === "bar" || name === "overline") return '<span class="ov">' + arg() + "</span>";
-      if (STYLE.test(name)) return (s[i] === "{" || /^(hat|widehat|tilde|widetilde|vec|dot|ddot|check|breve|mathring|underline)$/.test(name)) ? arg() : "";
-      return SYM[name] !== undefined ? SYM[name] : "";  // unknown commands print nothing rather than their name
-    }
-    function seq(inGroup) {
-      var out = "";
-      while (i < s.length) {
-        var c = s[i];
-        if (c === "}") { i++; if (inGroup) return out; continue; }
-        if (c === "{") { i++; out += seq(true); continue; }
-        if (c === "\\") { out += cmd(); continue; }
-        if (c === "^" || c === "_") { i++; var t = c === "^" ? "sup" : "sub"; out += "<" + t + ">" + arg() + "</" + t + ">"; continue; }
-        if (c === "~") { i++; out += " "; continue; }
-        out += /[A-Za-z]/.test(c) ? "<i>" + c + "</i>" : esc(c);
-        i++;
-      }
-      return out;
-    }
-    return seq(false);
-  }
-  // TeX commands left in plain text (unpaired $, mhchem): keep their content, drop the command
-  function texText(t) {
-    if (t.indexOf("\\") < 0) return t;
-    return t.replace(/\\(?:text|textrm|mathrm|mbox|textit|textbf|emph|textup|ce)\{([^{}]*)\}/g, "$1")
-      .replace(/\\ce(?=[A-Z(])/g, "")
-      .replace(/\\[,;:! ]/g, " ")
-      .replace(/\\([A-Za-z]+) ?/g, function (m, n) { return SYM[n] !== undefined ? SYM[n] : ""; });
-  }
-  var texCache = {};
-  function tex(s) {
-    if (texCache[s] !== undefined) return texCache[s];
-    var parts = String(s || "").split(/\$([^$]{1,400})\$/), out = "";
-    for (var k = 0; k < parts.length; k++) out += k % 2 ? '<span class="tex">' + texMath(parts[k]) + "</span>" : esc(texText(parts[k]));
-    return (texCache[s] = out);
-  }
-  function plain(s) { var d = document.createElement("div"); d.innerHTML = tex(s); return d.textContent; }
 
   var toastTimer = 0, toastEl = byIdEl("toast");
   function toast(msg) {
@@ -214,8 +119,6 @@
   paperIds.forEach(function (id, k) { paperRank[id] = k; });
 
   var SYN = D.meta.synonyms || {};
-  // lower case without accents or ligatures: "Bœuf" and "boeuf" match
-  function fold(s) { return String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/œ/g, "oe").replace(/æ/g, "ae").replace(/ß/g, "ss").toLowerCase(); }
   Object.keys(P).forEach(function (id) { P[id].absLow = fold(P[id].abstract); P[id].titleLow = fold(P[id].title); });
   var F = D.figures;
   var byId = {}, byPaper = {};
@@ -715,7 +618,8 @@
     state = blank();
     rank = null;
     closeDetail();
-    if (shuf.open) shuf.close();
+    var sh = byIdEl("shuffle");
+    if (sh.open) sh.close();
     document.body.classList.remove("filters-open");
     renderSem();
     apply();
@@ -753,67 +657,6 @@
     }, state.sem ? 450 : 120);
   });
   byIdEl("q").addEventListener("blur", function () { typingQuery = false; });
-  // ------------------------------------------------------------------ search suggestions
-  // Filter values and authors whose name contains what is typed, most used first
-  var SUGGEST = null, sgEl = byIdEl("suggest"), sgAt = -1;
-  var SG_KIND = { type: "Figure type", topic: "Topic", method: "Method", qty: "Quantity", gas: "Gas", journal: "Journal",
-    cmap: "Colormap", cycle: "Palette", author: "Author" };
-  function suggestIndex() {
-    var counts = {};
-    F.forEach(function (f) {
-      ["type", "topic", "method", "qty", "gas", "journal", "cmap", "cycle"].forEach(function (k) {
-        if (FACET[k]) FACET[k].get(f).forEach(function (v) { var id = k + "¦" + v; counts[id] = (counts[id] || 0) + 1; });
-      });
-      f.p.authors.forEach(function (a) { var id = "author¦" + a; counts[id] = (counts[id] || 0) + 1; });
-    });
-    return Object.keys(counts).map(function (id) {
-      var cut = id.indexOf("¦"), k = id.slice(0, cut), v = id.slice(cut + 1), label = k === "author" ? v : FACET[k].label(v);
-      return { k: k, v: v, label: label, low: fold(label), n: counts[id] };
-    });
-  }
-  function renderSuggest() {
-    var q = fold(byIdEl("q").value.trim());
-    if (state.sem || q.length < 2 || /[":-]/.test(q)) { sgEl.hidden = true; return; }
-    SUGGEST = SUGGEST || suggestIndex();
-    var hits = SUGGEST.filter(function (s) { return s.low.indexOf(q) >= 0; }).sort(function (a, b) {
-      return (b.low.indexOf(q) === 0) - (a.low.indexOf(q) === 0) || b.n - a.n;
-    }).slice(0, 8);
-    sgAt = -1;
-    if (!hits.length) { sgEl.hidden = true; return; }
-    sgEl.innerHTML = hits.map(function (s, i) {
-      var at = s.low.indexOf(q), label = s.low.length !== s.label.length ? esc(s.label)
-        : esc(s.label.slice(0, at)) + "<b>" + esc(s.label.slice(at, at + q.length)) + "</b>" + esc(s.label.slice(at + q.length));
-      return '<button class="sg" data-i="' + i + '" data-k="' + esc(s.k) + '" data-v="' + esc(s.v) + '"><span class="sg-kind">' + SG_KIND[s.k] +
-        '</span><span class="sg-label">' + label + '</span><span class="n">' + s.n + "</span></button>";
-    }).join("");
-    sgEl.hidden = false;
-  }
-  function pickSuggest(b) {
-    var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
-    if (k === "author") state.author = v;
-    else if (state.f[k] && state.f[k].indexOf(v) < 0) state.f[k].push(v);
-    state.q = "";
-    byIdEl("q").value = "";
-    sgEl.hidden = true;
-    apply();
-  }
-  byIdEl("q").addEventListener("input", renderSuggest);
-  byIdEl("q").addEventListener("keydown", function (e) {
-    if (sgEl.hidden) return;
-    var items = sgEl.querySelectorAll(".sg");
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      sgAt += e.key === "ArrowDown" ? 1 : -1;
-      if (sgAt >= items.length) sgAt = -1;
-      if (sgAt < -1) sgAt = items.length - 1;
-      items.forEach(function (b, i) { b.classList.toggle("on", i === sgAt); });
-    } else if (e.key === "Enter" && sgAt >= 0) { e.preventDefault(); pickSuggest(items[sgAt]); }
-    else if (e.key === "Escape") sgEl.hidden = true;
-  });
-  sgEl.addEventListener("mousedown", function (e) { e.preventDefault(); });  // keep the focus in the field
-  sgEl.addEventListener("click", function (e) { var b = e.target.closest(".sg"); if (b) pickSuggest(b); });
-  byIdEl("q").addEventListener("blur", function () { sgEl.hidden = true; });
-
   function renderSem() {
     var b = byIdEl("sem");
     b.classList.toggle("on", state.sem);
@@ -844,58 +687,6 @@
     if (typeof sentinel !== "undefined") more();  // more columns: fill the screen
   }
   function autoCols() { return Math.max(1, Math.round((grid.clientWidth || 1100) / 280)); }
-
-  // menu of the settings used now and then
-  var menuBtn = byIdEl("menu-btn"), menu = byIdEl("menu");
-  function themeName() { return document.documentElement.dataset.theme || "auto"; }
-  function renderMenu() {
-    var c = cols || autoCols();
-    menu.innerHTML = '<div class="menu-block"><div class="menu-head"><span>Columns</span><span class="menu-val">' +
-      '<output id="cols-n">' + (cols || "") + '</output><button class="pill-btn' + (cols ? "" : " on") + '" data-cols-auto title="Fit to the window">Auto</button></span></div>' +
-      '<input type="range" class="range" id="cols" min="1" max="16" value="' + c + '" style="--p:' + rangePct(c, 1, 16) + '%" aria-label="Columns"></div>' +
-      '<div class="menu-row"><span>Theme</span><div class="seg">' + ["light", "dark", "auto"].map(function (t) {
-      return '<button data-theme="' + t + '" class="' + (themeName() === t ? "on" : "") + '">' + t[0].toUpperCase() + t.slice(1) + "</button>";
-    }).join("") + "</div></div>" +
-      '<button class="menu-item" data-m="agent">' + icon("spark") + "Prompt for your coding agent</button>" +
-      '<button class="menu-item" data-m="help">' + icon("keyboard") + "Keyboard shortcuts<kbd>?</kbd></button>" +
-      '<button class="menu-item" data-m="feeds">' + icon("rss") + "Follow new figures</button>" +
-      '<a class="menu-item" href="data/gallery.json" target="_blank" rel="noopener">' + icon("download") + "Data (JSON)</a>" +
-      '<a class="menu-item" href="https://github.com/wolf75222/ltp-figure-gallery" target="_blank" rel="noopener">' + icon("ext") + "Source and documentation</a>";
-  }
-  function toggleMenu(open) {
-    open = open === undefined ? menu.hidden : open;
-    if (open) { renderMenu(); menu.hidden = false; requestAnimationFrame(function () { menu.classList.add("on"); }); }
-    else { menu.classList.remove("on"); setTimeout(function () { if (!menu.classList.contains("on")) menu.hidden = true; }, 150); }
-    menuBtn.setAttribute("aria-expanded", String(open));
-  }
-  menuBtn.addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
-  document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) toggleMenu(false); });
-  function rangePct(v, lo, hi) { return ((v - lo) / (hi - lo) * 100).toFixed(1); }
-  menu.addEventListener("input", function (e) {
-    if (e.target.id !== "cols") return;
-    setCols(+e.target.value, true);
-    e.target.style.setProperty("--p", rangePct(+e.target.value, 1, 16) + "%");
-    var auto = menu.querySelector("[data-cols-auto]");
-    if (auto) auto.classList.remove("on");
-  });
-  menu.addEventListener("click", function (e) {
-    if (e.target.closest("[data-cols-auto]")) { setCols(0, true); renderMenu(); return; }
-    var t = e.target.closest("[data-theme]");
-    if (t) {
-      var name = t.getAttribute("data-theme");
-      document.documentElement.classList.add("theming");
-      setTimeout(function () { document.documentElement.classList.remove("theming"); }, 320);
-      if (name === "auto") { delete document.documentElement.dataset.theme; store("ltp-theme", ""); }
-      else { document.documentElement.dataset.theme = name; store("ltp-theme", name); }
-      renderMenu();
-      return;
-    }
-    var m = e.target.closest("[data-m]");
-    if (!m) return;
-    toggleMenu(false);
-    var what = m.getAttribute("data-m");
-    if (what === "help") help.showModal(); else if (what === "agent") openAgent(); else openFeeds();
-  });
 
   // filters panel: hidden or shown on wide screens, a drawer on narrow ones
   function toggleFilters() {
@@ -1154,100 +945,6 @@
     if (img.parentNode) img.parentNode.classList.add("img-broken");
   }, true);
 
-  // ------------------------------------------------------------------ colours
-  // OKLab: distances follow perceived colour differences
-  var labCache = {};
-  function oklab(hex) {
-    if (labCache[hex]) return labCache[hex];
-    var c = [1, 3, 5].map(function (i) {
-      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-    });
-    var l = Math.cbrt(0.4122214708 * c[0] + 0.5363325363 * c[1] + 0.0514459929 * c[2]);
-    var m = Math.cbrt(0.2119034982 * c[0] + 0.6806995451 * c[1] + 0.1073969566 * c[2]);
-    var s = Math.cbrt(0.0883024619 * c[0] + 0.2817188376 * c[1] + 0.6299787005 * c[2]);
-    return (labCache[hex] = [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]);
-  }
-  function dE(a, b) { var p = oklab(a), q = oklab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }
-  var NAMES = { red: "#e6194b", crimson: "#b0122c", maroon: "#800000", salmon: "#fa8072", pink: "#f6a5c0", magenta: "#e11cc4",
-    purple: "#7e2f8e", violet: "#8f5bd6", indigo: "#3f2b96", navy: "#001f7a", blue: "#1f4fe0", "royal blue": "#2f6fdf",
-    "sky blue": "#5ab4e8", cyan: "#16c6d6", teal: "#108080", turquoise: "#3fd0c0", green: "#2ca02c", "dark green": "#0b6623",
-    lime: "#8fe33a", olive: "#808000", "yellow-green": "#b5c42a", yellow: "#f4d71c", gold: "#e0a800", orange: "#f28c18",
-    "burnt orange": "#cc5500", brown: "#8b4f2b", tan: "#c8a57a", beige: "#e8d8b0" };
-  function colourName(hex) {
-    var best = "", d = 9;
-    for (var n in NAMES) { var x = dE(hex, NAMES[n]); if (x < d) { d = x; best = n; } }
-    return best;
-  }
-  // known palette the colours follow: the detected one, else the closest cycle
-  function paletteGuess(f) {
-    if (f.colormap) return { kind: "cmap", name: f.colormap, sure: true };
-    if (f.cycle) return { kind: "cycle", name: f.cycle, sure: true };
-    var pal = f.palette || [], best = null;
-    Object.keys(T.cycles || {}).forEach(function (name) {
-      var hits = pal.filter(function (c) { return T.cycles[name].some(function (r) { return dE(c, r) < 0.09; }); }).length;
-      if (hits >= 2 && (!best || hits > best.hits)) best = { kind: "cycle", name: name, hits: hits };
-    });
-    return best;
-  }
-  function cycleIndex(f, c) {  // position of a colour in its cycle, e.g. C3 for matplotlib
-    var ref = f.cycle && T.cycles[f.cycle];
-    if (!ref) return "";
-    var k = -1, d = 0.05;
-    ref.forEach(function (r, i) { var x = dE(c, r); if (x < d) { d = x; k = i; } });
-    return k < 0 ? "" : /^tab10/.test(f.cycle) ? "C" + k : "#" + (k + 1) + " in " + f.cycle;
-  }
-  var PAL_FORMATS = { hex: "Hex", python: "Python list", cycler: "Matplotlib cycler", tikz: "TikZ colours", css: "CSS variables", cmap: "Colormap" };
-  var MPL_MAPS = /^(viridis|plasma|inferno|magma|cividis|twilight|turbo|jet|rainbow|gist_rainbow|nipy_spectral|hsv|coolwarm|bwr|seismic|RdBu|RdYlBu|RdYlGn|Spectral|PiYG|PRGn|BrBG|PuOr|hot|afmhot|gist_heat|copper|cool|spring|summer|autumn|winter|bone|pink|YlOrRd|YlGnBu|ocean|terrain|gnuplot|gnuplot2|CMRmap|cubehelix|Wistia)$/;
-  function paletteAs(f, fmt) {
-    var pal = f.palette || [], q = pal.map(function (c) { return '"' + c + '"'; }).join(", ");
-    if (fmt === "hex") return pal.join(", ");
-    if (fmt === "python") return "colors = [" + q + "]";
-    if (fmt === "cycler") return 'plt.rcParams["axes.prop_cycle"] = plt.cycler(color=[' + q + "])";
-    if (fmt === "tikz") return pal.map(function (c, i) { return "\\definecolor{c" + (i + 1) + "}{HTML}{" + c.slice(1).toUpperCase() + "}"; }).join("\n");
-    if (fmt === "css") return pal.map(function (c, i) { return "--color-" + (i + 1) + ": " + c + ";"; }).join("\n");
-    var cm = f.colormap;
-    return MPL_MAPS.test(cm) ? 'cmap = plt.get_cmap("' + cm + '")'
-      : 'cmap = matplotlib.colors.LinearSegmentedColormap.from_list("' + cm + '", [' + (T.colormaps[cm] || []).map(function (c) { return '"' + c + '"'; }).join(", ") + "])";
-  }
-  function coloursHtml(f) {
-    var pal = f.palette || [], cm = f.colormap;
-    if (!pal.length && !cm) return "";
-    var g = paletteGuess(f), tip;
-    if (!g) tip = "No known palette: custom colours";
-    else if (g.kind === "cmap") tip = "Probably the " + g.name + " colormap";
-    else if (g.sure) tip = / \(sampled\)$/.test(g.name) ? "Probably colours sampled from " + g.name.replace(/ \(sampled\)$/, "") : "Probably " + g.name;
-    else tip = "Closest known palette: " + g.name + " (" + g.hits + " of " + pal.length + " colours)";
-    var html = '<div class="d-sec d-colours"><h4>Colours<button class="link" data-like="colour">Similar colours</button></h4><div class="pal-row">';
-    if (cm) html += '<button class="cmap" data-filter="cmap" data-value="' + esc(cm) + '" title="All figures with ' + esc(cm) + '"><i style="background:linear-gradient(90deg,' +
-      (T.colormaps[cm] || []).join(",") + ')"></i></button>';
-    html += pal.map(function (c) {
-      var idx = cycleIndex(f, c);
-      return '<button class="sw" data-color="' + esc(c) + '" data-tip="' + esc(c + " · " + (idx || colourName(c))) + '" style="background:' + esc(c) + '" aria-label="Copy ' + esc(c) + '"></button>';
-    }).join("");
-    html += (g ? '<button class="pal-guess" data-tip="' + esc(tip) + '"' + (g.kind === "cmap" ? ' data-filter="cmap"' : ' data-filter="cycle"') + ' data-value="' + esc(g.name) + '" aria-label="' + esc(tip) + '">' + icon("palette") + "</button>"
-      : '<span class="pal-guess" data-tip="' + esc(tip) + '">' + icon("palette") + "</span>");
-    html += '<select class="select" id="pal-copy" aria-label="Copy the palette as"><option value="">Copy as</option>' +
-      Object.keys(PAL_FORMATS).filter(function (k) { return k === "cmap" ? !!cm : pal.length; }).map(function (k) {
-        return '<option value="' + k + '">' + PAL_FORMATS[k] + "</option>";
-      }).join("") + "</select></div></div>";
-    return html;
-  }
-  function rankColours(f) {
-    var pal = f.palette || [];
-    var scores = new Float32Array(F.length);
-    F.forEach(function (g, i) {
-      var q = g.palette || [];
-      if (!pal.length || !q.length) { scores[i] = f.colormap && g.colormap === f.colormap ? 1 : -1; return; }
-      var a = 0, b = 0;
-      pal.forEach(function (c) { a += Math.min.apply(null, q.map(function (d) { return dE(c, d); })); });
-      q.forEach(function (d) { b += Math.min.apply(null, pal.map(function (c) { return dE(c, d); })); });
-      scores[i] = 1 - (a / pal.length + b / q.length) / 2 / 0.2 + (f.colormap && g.colormap === f.colormap ? 0.3 : 0);
-    });
-    setRank(scores, { kind: "colour", mode: "colours", label: f.label + " · " + authorsShort(f.p), thumb: thumbOf(f) });
-  }
-
   // ------------------------------------------------------------------ detail
   var detail = byIdEl("detail");
   function similar(f) {
@@ -1336,7 +1033,7 @@
       (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + licenceHtml(p) + "</div>" +
       keywords(f) +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
-      coloursHtml(f) +
+      L.colours.html(f) +
       (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper' + (siblings.length > 8 ? '<button class="link" data-paper="' + esc(f.paper) + '">All ' + siblings.length + "</button>" : "") +
         "</h4>" + strip(siblings.length > 8 ? siblings.slice(0, 8) : siblings, id) + "</div>" : "") +
       (near.length ? '<div class="d-sec"><h4>Similar' + (likeKind ? '<button class="link" data-like="' + likeKind + '">Show all</button>' : "") + "</h4>" + strip(near, id) + "</div>" : "") +
@@ -1388,7 +1085,7 @@
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
     if (e.target.id === "pal-copy" && e.target.value) {
       var fmt = e.target.value;
-      copy(paletteAs(byId[openFig], fmt), PAL_FORMATS[fmt] + " copied");
+      copy(L.colours.as(byId[openFig], fmt), L.colours.formats[fmt] + " copied");
       e.target.value = "";
     }
   });
@@ -1426,7 +1123,7 @@
     if (like) {
       var lf = byId[openFig], kind = like.getAttribute("data-like");
       closeDetail();
-      if (kind === "colour") rankColours(lf); else L.rankLike(lf, kind);
+      if (kind === "colour") L.colours.rank(lf); else L.rankLike(lf, kind);
       return;
     }
     var b = t.closest("[data-nav],[data-act],[data-open],[data-paper],[data-filter],[data-color],[data-author],[data-year]");
@@ -1439,141 +1136,6 @@
     else explore(b);
   });
 
-  // ------------------------------------------------------------------ random figures
-  // Random figures from the current selection: one large figure, or a mosaic of n x n.
-  // Click, Space or the arrow draws a new set; the history goes back with the left arrow.
-  var shuf = byIdEl("shuffle"), shufHist = [], shufAt = -1;
-  var mosaicN = Math.max(1, Math.min(20, +(store("ltp-mosaic") || 1)));
-  function startShuffle() { shufHist = []; shufAt = -1; showShuffle(1); }
-  function draw(n) {
-    var pool = list.length ? list : F, ids = [], seen = {};
-    if (pool.length <= n) return pool.map(function (f) { return f.id; }).sort(function () { return Math.random() - 0.5; });
-    var last = shufHist[shufAt] || [];
-    while (ids.length < n) {
-      var f = pool[Math.floor(Math.random() * pool.length)];
-      if (seen[f.id] || (n === 1 && last[0] === f.id)) continue;
-      seen[f.id] = 1;
-      ids.push(f.id);
-    }
-    return ids;
-  }
-  function showShuffle(step) {
-    if (step < 0) { if (shufAt <= 0) return; shufAt--; }
-    else if (step > 0 && shufAt < shufHist.length - 1) shufAt++;
-    else if (step > 0 || shufAt < 0) { shufHist = shufHist.slice(0, shufAt + 1); shufHist.push(draw(mosaicN * mosaicN)); shufAt = shufHist.length - 1; }
-    var ids = shufHist[shufAt], n = Math.round(Math.sqrt(ids.length)) || 1;
-    var bar = '<input type="range" class="range mo-size" id="mosaic" min="1" max="20" value="' + mosaicN + '" style="--p:' + rangePct(mosaicN, 1, 20) + '%" aria-label="Figures per side" title="Figures per side">' +
-      '<span class="mo-n">' + mosaicN + "×" + mosaicN + "</span>";
-    var body, text = "";
-    if (ids.length === 1) {
-      var f = byId[ids[0]], on = saved.has(f.id);
-      body = '<div class="sh-media" data-sh="next" title="Another figure (Space)"><img src="' + esc(f.full || thumbOf(f)) + '" alt="' + esc(f.label) + '"></div>';
-      text = '<div class="sh-text"><div class="eyebrow">' + eyebrow(f) + '</div><p class="sh-cap">' + tex(f.caption) + "</p>" +
-        '<p class="by">' + esc([authorsShort(f.p), venue(f.p), f.p.year].filter(Boolean).join(" · ")) + "</p></div>" +
-        '<button class="icon-btn' + (on ? " on" : "") + '" data-sh="save" title="' + (on ? "Saved" : "Save") + ' (S)" aria-label="Save">' + icon("bookmark", on) + "</button>" +
-        '<button class="icon-btn" data-sh="open" title="Details (Enter)" aria-label="Details">' + icon("info") + "</button>";
-    } else {
-      body = '<div class="sh-mosaic" style="--n:' + n + '">' + ids.map(function (id, k) {
-        var g = byId[id], on = saved.has(id);
-        return '<div class="mo-cell" style="--d:' + Math.floor(Math.random() * 260) + 'ms"><button class="mo-open" data-mo="' + esc(id) + '" title="' + esc(g.label + " · " + g.p.title) + '">' +
-          '<img loading="eager" decoding="async" src="' + esc(thumbOf(g)) + '" alt=""></button>' +
-          (n <= 12 ? '<button class="mo-save' + (on ? " on" : "") + '" data-mo-save="' + esc(id) + '" aria-label="Save">' + icon("bookmark", on) + "</button>" : "") + "</div>";
-      }).join("") + "</div>";
-      text = '<div class="sh-text"><p class="sh-cap muted">' + ids.length + " random figures from " + (list.length || F.length).toLocaleString("en") +
-        ". Click one to open it.</p></div>";
-    }
-    shuf.innerHTML = body + '<div class="sh-bar">' + text + '<span class="sh-sep"></span>' + bar + '<span class="sh-sep"></span>' +
-      '<button class="icon-btn" data-sh="prev" title="Previous (←)" aria-label="Previous"' + (shufAt ? "" : " disabled") + ">" + icon("left") + "</button>" +
-      '<button class="icon-btn" data-sh="next" title="New draw (Space)" aria-label="New draw">' + icon("right") + "</button>" +
-      '<button class="icon-btn" data-sh="close" aria-label="Close">' + icon("x") + "</button></div>";
-    if (!shuf.open) shuf.showModal();
-  }
-  function shuffleAct(name) {
-    var ids = shufHist[shufAt] || [];
-    if (name === "next") showShuffle(1);
-    else if (name === "prev") showShuffle(-1);
-    else if (name === "save" && ids.length === 1) { toggleSave(ids[0]); showShuffle(0); }
-    else if (name === "open" && ids.length === 1) open(ids[0]);
-    else if (name === "close") shuf.close();
-  }
-  function setMosaic(n) {
-    mosaicN = Math.max(1, Math.min(20, n));
-    store("ltp-mosaic", String(mosaicN));
-    shufHist = shufHist.slice(0, shufAt + 1);
-    showShuffle(1);
-  }
-  byIdEl("random").addEventListener("click", startShuffle);
-  shuf.addEventListener("click", function (e) {
-    if (e.target === shuf) { shuf.close(); return; }
-    var s = e.target.closest("[data-mo-save]");
-    if (s) {
-      var sid = s.getAttribute("data-mo-save");
-      toggleSave(sid);
-      s.classList.toggle("on", saved.has(sid));
-      s.innerHTML = icon("bookmark", saved.has(sid));
-      return;
-    }
-    var m = e.target.closest("[data-mo]");
-    if (m) { open(m.getAttribute("data-mo")); return; }
-    var b = e.target.closest("[data-sh]");
-    if (b && !b.disabled) shuffleAct(b.getAttribute("data-sh"));
-  });
-  shuf.addEventListener("input", function (e) {
-    if (e.target.id !== "mosaic") return;
-    e.target.nextElementSibling.textContent = e.target.value + "×" + e.target.value;
-    e.target.style.setProperty("--p", rangePct(+e.target.value, 1, 20) + "%");
-  });
-  shuf.addEventListener("change", function (e) { if (e.target.id === "mosaic") setMosaic(+e.target.value); });
-
-  // ------------------------------------------------------------------ coding agents
-  // One line to give to an agent (Claude Code, Codex, Cursor...): it then reads agent.md, which
-  // explains how to find similar figures and the field's colour conventions, and keeps the house style.
-  var agentDlg = byIdEl("agent-dialog");
-  function siteUrl() {  // the public site: an address any agent can reach
-    if (D.meta.url) return D.meta.url.replace(/\/?$/, "/");
-    return location.href.split("#")[0].replace(/[^/]*$/, "");
-  }
-  function agentPrompt() {
-    var field = (D.meta.description || "the field").replace(/^Reference figures from /i, "").replace(/ research$/i, "");
-    return "Before you make or restyle a scientific figure, read " + siteUrl() + "agent.md and follow it. " +
-      "It gives you a search over figures of published " + field + " papers: find figures like the one you are making, " +
-      "see which layouts and colours the field uses, then apply them within this project's own style.";
-  }
-  function openAgent() {
-    agentDlg.innerHTML = '<div class="help-head"><strong>Prompt for your coding agent</strong><button class="icon-btn" data-close aria-label="Close">' + icon("x") + "</button></div>" +
-      '<div class="agent-body"><p class="muted">Give this line to Claude Code, Codex or Cursor. When it makes a figure, it finds similar figures here, ' +
-      "reads the colour conventions of the field, and fits them to your project's style.</p>" +
-      '<p class="agent-prompt">' + esc(agentPrompt()) + "</p>" +
-      '<div class="agent-actions"><button class="btn primary" data-agent="copy" autofocus>' + icon("copy") + "Copy</button>" +
-      '<a class="btn" href="agent.md" target="_blank" rel="noopener">' + icon("ext") + "Instructions</a>" +
-      '<a class="btn" href="data/styles.json" target="_blank" rel="noopener">' + icon("palette") + "Conventions</a></div></div>";
-    agentDlg.showModal();
-  }
-  agentDlg.addEventListener("click", function (e) {
-    if (e.target === agentDlg || e.target.closest("[data-close]")) { agentDlg.close(); return; }
-    if (e.target.closest('[data-agent="copy"]')) copy(agentPrompt(), "Prompt copied");
-  });
-
-  // ------------------------------------------------------------------ feeds
-  var feedsDlg = byIdEl("feeds-dialog");
-  function openFeeds() {
-    var feeds = D.meta.feeds || {}, rows = [["all", "All new figures"]];
-    state.f.topic.forEach(function (t) { rows.push(["topic:" + t, lab("topics", t)]); });
-    state.f.type.forEach(function (t) { rows.push(["type:" + t, lab("plots", t)]); });
-    var abs = function (path) { return new URL(path, location.href).href; };
-    feedsDlg.innerHTML = '<div class="help-head"><strong>Follow new figures</strong><button class="icon-btn" data-close aria-label="Close">×</button></div>' +
-      '<div class="feeds" tabindex="-1" autofocus>' + rows.filter(function (r) { return feeds[r[0]]; }).map(function (r) {
-        return '<div class="feed"><span>' + icon("rss") + esc(r[1]) + '</span><button class="link" data-feed="' + esc(abs(feeds[r[0]])) + '">Copy link</button>' +
-          '<a class="link" href="' + esc(feeds[r[0]]) + '" target="_blank" rel="noopener">Open</a></div>';
-      }).join("") + '<p class="muted">Paste a link into any feed reader. Select a topic or a figure type to follow it alone.</p></div>';
-    feedsDlg.showModal();
-  }
-  feedsDlg.addEventListener("click", function (e) {
-    if (e.target === feedsDlg || e.target.closest("[data-close]")) { feedsDlg.close(); return; }
-    var b = e.target.closest("[data-feed]");
-    if (b) copy(b.getAttribute("data-feed"), "Feed link copied");
-  });
-
   // ------------------------------------------------------------------ keyboard, mobile, help
   var help = byIdEl("help-dialog");
   help.addEventListener("click", function (e) { if (e.target === help || e.target.closest("[data-close]")) help.close(); });
@@ -1582,13 +1144,7 @@
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); closeDetail(); byIdEl("q").focus(); byIdEl("q").select(); return; }
     if (typing) { if (e.key === "Escape") document.activeElement.blur(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (shuf.open && !detail.open) {
-      var sk = { " ": function () { showShuffle(1); }, ArrowRight: function () { showShuffle(1); }, ArrowLeft: function () { showShuffle(-1); },
-        s: function () { shuffleAct("save"); }, Enter: function () { shuffleAct("open"); },
-        "+": function () { setMosaic(mosaicN + 1); }, "-": function () { setMosaic(mosaicN - 1); } };
-      if (sk[e.key]) { e.preventDefault(); sk[e.key](); }
-      return;
-    }
+    if (byIdEl("shuffle").open && !detail.open) return;  // random.js handles its keys
     if (detail.open) {
       var keys = { ArrowLeft: function () { nav(-1); }, ArrowRight: function () { nav(1); }, s: function () { act("save"); },
         b: function () { act("bib"); }, l: function () { act("link"); }, o: function () { act("open"); },
@@ -1598,10 +1154,9 @@
     }
     if (e.key === "/") { e.preventDefault(); byIdEl("q").focus(); }
     else if (e.key === "?") help.showModal();
-    else if (e.key === "r") startShuffle();
+    else if (e.key === "r" && L.startShuffle) L.startShuffle();
   });
   byIdEl("toggle-filters").innerHTML = icon("sidebar");
-  menuBtn.innerHTML = icon("dots");
   byIdEl("scrim").addEventListener("click", function () { document.body.classList.remove("filters-open"); });
   document.querySelector(".search-icon").innerHTML = icon("search");
   byIdEl("sem").innerHTML = icon("spark");
@@ -1634,19 +1189,22 @@
   document.title = m.title;
   byIdEl("foot").innerHTML = "<span>Figures belong to their authors and publishers.</span>" +
     '<button class="link" id="foot-feeds">Follow new figures</button><a href="data/gallery.json">Data</a><a href="llms.txt">llms.txt</a>';
-  byIdEl("foot-feeds").addEventListener("click", function () { openFeeds(); });
+  byIdEl("foot-feeds").addEventListener("click", function () { if (L.openFeeds) L.openFeeds(); });
   var L = window.LTP = {
     D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
     authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, empty: empty, fmtParam: fmtParam, apply: apply, open: open,
-    showPaper: showPaper, setRank: setRank, hooks: {},
+    showPaper: showPaper, setRank: setRank, hooks: {}, tex: tex, venue: venue, eyebrow: eyebrow, store: store,
+    isSaved: function (id) { return saved.has(id); }, toggleSave: toggleSave, setCols: setCols, autoCols: autoCols, FACET: FACET,
     status: function (msg) { byIdEl("status").textContent = msg || ""; },
     registerView: function (name, fn) { views[name] = fn; if (state.view === name) renderView(); }
   };
   Object.defineProperty(L, "state", { get: function () { return state; } });
   Object.defineProperty(L, "list", { get: function () { return list; } });
+  L.cols = function () { return cols; };
   setCols(+(store("ltp-cols") || 0));
   var startFig = readHash();
   renderSem();
   apply(true);
-  if (startFig && byId[startFig]) open(startFig);
+  // the other scripts (colours, random, menu...) are loaded after this one: open a linked figure then
+  document.addEventListener("DOMContentLoaded", function () { if (startFig && byId[startFig]) open(startFig); });
 })();

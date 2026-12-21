@@ -207,9 +207,9 @@ def add_graph(ctx, data: dict, log=print) -> None:
 def run(ctx, *, public: bool = False, log=print) -> dict:
     site = ctx.paths.site
     site.mkdir(parents=True, exist_ok=True)
-    for item in ctx.paths.web.iterdir():
-        if item.is_file():
-            shutil.copy2(item, site / item.name)
+    for old in [*site.glob("*.js"), *site.glob("*.css")]:  # files of an older layout, now in js/ and css/
+        old.unlink()
+    shutil.copytree(ctx.paths.web, site, dirs_exist_ok=True)
     data = gallery(ctx, public)
     (site / "data").mkdir(parents=True, exist_ok=True)
     add_vectors(ctx, data, log)
