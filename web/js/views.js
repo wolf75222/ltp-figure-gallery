@@ -50,6 +50,20 @@
 
   // ------------------------------------------------------------------ map
   var mapAxes = { x: "pressure", y: "frequency" };
+  // axis tick at 10^d (in SI units): plain between 0.01 and 1000 in the display unit, 10ⁿ otherwise
+  function decade(node, d, k) {
+    var e = Math.round(d - Math.log10(L.paramUnit(k)[0]));
+    if (e >= -2 && e <= 3) { node.textContent = String(+Math.pow(10, e).toPrecision(1)); return; }
+    node.textContent = "10";
+    var sup = el("tspan", { dy: "-0.5em", "font-size": "0.78em" });
+    sup.textContent = e < 0 ? "−" + -e : String(e);
+    node.appendChild(sup);
+  }
+  function axisTitle(k) {
+    var u = L.paramUnit(k)[1];
+    return PARAMS[k].label + (u ? " (" + u + ")" : "");
+  }
+
   function renderMap(root) {
     var keys = Object.keys(PARAMS);
     var ids = papersInList().filter(function (id) {
@@ -84,20 +98,20 @@
     for (var d = ex[0]; d <= ex[1]; d++) {
       svg.appendChild(el("line", { x1: sx(Math.pow(10, d)), x2: sx(Math.pow(10, d)), y1: m.t, y2: H - m.b, class: "grid" }));
       var tx = el("text", { x: sx(Math.pow(10, d)), y: H - m.b + 18, class: "tick", "text-anchor": "middle" });
-      tx.textContent = fmt(Math.pow(10, d), mapAxes.x);
+      decade(tx, d, mapAxes.x);
       svg.appendChild(tx);
     }
     for (d = ey[0]; d <= ey[1]; d++) {
       svg.appendChild(el("line", { x1: m.l, x2: W - m.r, y1: sy(Math.pow(10, d)), y2: sy(Math.pow(10, d)), class: "grid" }));
       var ty = el("text", { x: m.l - 8, y: sy(Math.pow(10, d)) + 4, class: "tick", "text-anchor": "end" });
-      ty.textContent = fmt(Math.pow(10, d), mapAxes.y);
+      decade(ty, d, mapAxes.y);
       svg.appendChild(ty);
     }
     var ax = el("text", { x: (m.l + W - m.r) / 2, y: H - 8, class: "axis", "text-anchor": "middle" });
-    ax.textContent = PARAMS[mapAxes.x].label;
+    ax.textContent = axisTitle(mapAxes.x);
     svg.appendChild(ax);
     var ay = el("text", { x: 14, y: (m.t + H - m.b) / 2, class: "axis", "text-anchor": "middle", transform: "rotate(-90 14 " + (m.t + H - m.b) / 2 + ")" });
-    ay.textContent = PARAMS[mapAxes.y].label;
+    ay.textContent = axisTitle(mapAxes.y);
     svg.appendChild(ay);
     var geo = function (v) { return Math.pow(10, v.reduce(function (s, x) { return s + Math.log10(x); }, 0) / v.length); };
     ids.sort(function (a, b) { return category(P[a]) - category(P[b]); }).forEach(function (id) {

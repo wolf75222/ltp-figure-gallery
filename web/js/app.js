@@ -1192,7 +1192,8 @@
   byIdEl("foot-feeds").addEventListener("click", function () { if (L.openFeeds) L.openFeeds(); });
   var L = window.LTP = {
     D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
-    authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, empty: empty, fmtParam: fmtParam, apply: apply, open: open,
+    authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, empty: empty, fmtParam: fmtParam,
+    paramUnit: function (k) { return PARAM_DISPLAY[k] || [1, ""]; }, apply: apply, open: open,
     showPaper: showPaper, setRank: setRank, hooks: {}, tex: tex, venue: venue, eyebrow: eyebrow, store: store,
     isSaved: function (id) { return saved.has(id); }, toggleSave: toggleSave, setCols: setCols, autoCols: autoCols, FACET: FACET,
     status: function (msg) { byIdEl("status").textContent = msg || ""; },
