@@ -67,7 +67,7 @@
       s.addEventListener("change", function () { mapAxes[s.getAttribute("data-axis")] = s.value; renderMap(root); });
     });
     var box = root.querySelector("#map-box");
-    if (!ids.length) { box.innerHTML = '<p class="empty">No paper in this selection quotes both parameters.</p>'; return; }
+    if (!ids.length) { box.innerHTML = L.empty("scatter", "No paper quotes both parameters", "Choose other axes, or remove a filter."); return; }
     var W = box.clientWidth || 900, H = Math.max(420, Math.min(640, window.innerHeight - 240));
     var m = { l: 72, r: 44, t: 14, b: 46 };
     var ext = function (axis) {
@@ -153,7 +153,7 @@
       '<button class="icon-btn sm" data-z="0" aria-label="Fit" title="Fit">' + L.icon("fit") + "</button></div></div>" +
       '<aside class="graph-side" id="graph-side"></aside></div>';
     var box = root.querySelector("#graph-box"), side = root.querySelector("#graph-side");
-    if (!nodes.length) { box.innerHTML = '<p class="empty">No citation data yet: run "ltpgal graph".</p>'; return; }
+    if (!nodes.length) { box.innerHTML = L.empty("graph", "No citation data yet", "Run ltpgal graph, then ltpgal build."); return; }
     var W = box.clientWidth || 800, H = Math.max(480, Math.min(720, window.innerHeight - 190)), pad = 40;
     var inSet = {};
     papersInList().forEach(function (id) { inSet[id] = 1; });
@@ -276,12 +276,21 @@
     if (selected && xy[selected]) highlight(selected);
     function setView(v) { view = v; svg.setAttribute("viewBox", [v.x, v.y, v.w, v.h].join(" ")); }
     function zoomAt(k, px, py) { setView({ x: px - (px - view.x) * k, y: py - (py - view.y) * k, w: view.w * k, h: view.h * k }); }
+    function glide(to) {  // animated zoom for the buttons
+      var from = view, t0 = performance.now();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setView(to); return; }
+      (function step(now) {
+        var t = Math.min(1, (now - t0) / 220), e = 1 - Math.pow(1 - t, 3);
+        setView({ x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e });
+        if (t < 1) requestAnimationFrame(step);
+      })(t0);
+    }
     box.querySelector(".zoom").onclick = function (e) {
       var b = e.target.closest("[data-z]");
       if (!b) return;
       var z = +b.getAttribute("data-z");
-      if (!z) setView({ x: 0, y: 0, w: W, h: H });
-      else zoomAt(z > 0 ? 0.7 : 1 / 0.7, view.x + view.w / 2, view.y + view.h / 2);
+      var k = z > 0 ? 0.7 : 1 / 0.7, cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+      glide(!z ? { x: 0, y: 0, w: W, h: H } : { x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k, w: view.w * k, h: view.h * k });
     };
     svg.addEventListener("pointermove", function (e) {
       if (drag) return;
@@ -298,7 +307,7 @@
       selected = n ? n.getAttribute("data-paper") : "";
       renderGraph(root);
     });
-    svg.addEventListener("dblclick", function () { setView({ x: 0, y: 0, w: W, h: H }); });
+    svg.addEventListener("dblclick", function () { glide({ x: 0, y: 0, w: W, h: H }); });
     svg.addEventListener("wheel", function (e) {
       e.preventDefault();
       var r = svg.getBoundingClientRect();

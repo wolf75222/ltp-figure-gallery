@@ -212,7 +212,7 @@ dialog::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   .detail[open] { grid-template-columns: 1fr; grid-template-rows: 45% 55%; }
   .d-side { border-left: 0; border-top: 1px solid var(--border); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
 
 /* search modes */
 .sbtn { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); flex: none; }
@@ -446,3 +446,64 @@ body.filters-hidden .sidebar { margin-left: -268px; opacity: 0; pointer-events: 
 .menu-row .link { font-size: 11.5px; }
 .menu-row + .menu-row { border-top: 1px solid var(--border); padding-top: 8px; }
 .menu-row:has(+ .menu-item) { border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+
+/* ---------------------------------------------------------------- motion */
+.btn, .icon-btn, .select, .chip, .seg button, .qbtn, .sbtn, .link, .opt, .pill, .menu-item, .cl-row {
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease, box-shadow .14s ease, transform .1s ease, opacity .14s ease; }
+.btn:active, .icon-btn:active, .chip:active, .seg button:active, .qbtn:active, .menu-item:active { transform: scale(.97); }
+dialog { opacity: 0; transform: translateY(8px) scale(.985);
+  transition: opacity .2s ease, transform .22s cubic-bezier(.2, .7, .2, 1), overlay .22s allow-discrete, display .22s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(8px) scale(.985); } }
+dialog::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); transition: background .22s ease, backdrop-filter .22s ease, overlay .22s allow-discrete, display .22s allow-discrete; }
+dialog[open]::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
+@starting-style { dialog[open]::backdrop { background: rgba(0, 0, 0, 0); backdrop-filter: blur(0); } }
+.card { animation: rise .34s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(min(var(--i, 0), 24) * 16ms); }
+#grid:not([hidden]), #viz:not([hidden]) { animation: fade-in .22s ease; }
+.pill { animation: pop .18s ease both; }
+.saved-bar:not([hidden]) { animation: rise .22s ease both; }
+.d-body { animation: fade-in .22s ease; }
+.d-media img { animation: fade-in .28s ease; }
+.graph-side > * { animation: fade-in .2s ease; }
+.viz .pt { animation: fade-in .35s ease both; }
+.graph .node { transform-box: fill-box; transform-origin: center; transition: fill-opacity .12s, transform .14s ease; }
+.graph .node:hover { transform: scale(1.35); }
+.graph .hull { transition: opacity .2s ease; }
+.cmp-pane { animation: fade-in .25s ease both; }
+.empty { animation: rise .3s ease both; }
+html.theming, html.theming * { transition: background-color .3s ease, border-color .3s ease, color .3s ease, fill .3s ease !important; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+/* ---------------------------------------------------------------- loading, missing images, empty states, errors */
+.thumb, .strip button, .mo-open, .d-media { background-color: var(--figure); }
+.thumb::before, .strip button::before, .mo-open::before { content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--hover) 50%, transparent 70%) var(--surface); background-size: 220% 100%;
+  animation: shimmer 1.4s linear infinite; transition: opacity .3s ease; }
+.thumb { position: relative; }
+.thumb img, .strip img, .mo-open img { position: relative; z-index: 1; opacity: 0; transition: opacity .35s ease; }
+.thumb img.ok, .strip img.ok, .mo-open img.ok { opacity: 1; }
+.thumb:has(img.ok)::before, .strip button:has(img.ok)::before, .mo-open:has(img.ok)::before { opacity: 0; animation: none; }
+.strip img, .mo-open img { position: absolute; }
+img.broken { display: none; }
+.img-broken::before { animation: none !important; opacity: 1 !important; background: var(--surface) !important; }
+.img-broken::after { content: "Image unavailable"; position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 8px; text-align: center;
+  font-size: 12px; color: var(--subtle); background: no-repeat center calc(50% - 16px) / 22px 22px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='m3 3 18 18M9 10a2 2 0 0 1-2-2M21 16l-5-5-2 2'/%3E%3C/svg%3E"); padding-top: 34px; }
+.d-media.img-broken { position: relative; min-height: 240px; }
+.img-source { display: none; }
+.d-media.img-broken .img-source { display: inline-block; position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); z-index: 2; font-size: 12.5px; }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.empty { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.empty-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); color: var(--muted); margin-bottom: 6px; }
+.empty-icon .i { width: 20px; height: 20px; }
+.empty-title { margin: 0; font-weight: 600; color: var(--fg); }
+.empty-hint { margin: 0 0 10px; max-width: 380px; font-size: 13px; }
+.oops { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg); box-shadow: var(--shadow); font-size: 13px; animation: rise .25s ease both; }
+.oops .i { width: 16px; height: 16px; color: #d97706; }
+.skeleton-card { height: 330px; border-radius: var(--radius); border: 1px solid var(--border); background: linear-gradient(100deg, transparent 30%, var(--hover) 50%, transparent 70%) var(--surface);
+  background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -36,6 +36,7 @@
     sidebar: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
     dots: '<circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
     keyboard: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
+    alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.5h.01"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>',
     scatter: '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.6"/><circle cx="13" cy="9" r="1.6"/><circle cx="17" cy="12" r="1.6"/>',
     dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/>',
@@ -369,7 +370,7 @@
     FACETS.forEach(function (fc) { state.f[fc.key] = (h.get(fc.key) || "").split(",").filter(Boolean); });
     return h.get("fig") || "";
   }
-  function writeHash() {
+  function writeHash(replace) {
     var h = new URLSearchParams();
     if (state.q) h.set("q", state.q);
     FACETS.forEach(function (fc) { if (state.f[fc.key].length) h.set(fc.key, state.f[fc.key].join(",")); });
@@ -388,8 +389,23 @@
     if (state.sort !== "relevance") h.set("sort", state.sort);
     if (openFig) h.set("fig", openFig);
     var s = h.toString().replace(/%2C/g, ",");
-    history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+    if (restoring || s === location.hash.replace(/^#/, "")) return;
+    // each change is a step of the browser history (Back undoes it), except while typing a query
+    var url = s ? "#" + s : location.pathname + location.search;
+    if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
   }
+  var restoring = false;  // true while the state is read back from the history
+  window.addEventListener("popstate", function () {
+    restoring = true;
+    try {
+      var fig = readHash();
+      rank = null;
+      renderSem();
+      apply(true);
+      figStep = false;  // the dialog's close event comes later: it must not go back again
+      if (fig && byId[fig]) open(fig); else closeDetail();
+    } finally { restoring = false; }
+  });
   function figUrl(id) { return location.href.split("#")[0] + "#fig=" + encodeURIComponent(id); }
 
   // ------------------------------------------------------------------ filtering
@@ -484,7 +500,8 @@
     renderSummary();
     renderSavedBar();
     renderView();
-    writeHash();
+    writeHash(replaceNext);
+    replaceNext = false;
     if (!keepScroll) window.scrollTo({ top: 0 });
   }
 
@@ -696,13 +713,18 @@
     apply();
   });
   var qTimer = 0;
+  // the first keystroke of a query is a history step, the following ones replace it
+  var replaceNext = false, typingQuery = false;
   byIdEl("q").addEventListener("input", function (e) {
     clearTimeout(qTimer);
     qTimer = setTimeout(function () {
       state.q = e.target.value.trim();
+      replaceNext = typingQuery;
+      typingQuery = true;
       if (state.sem && L.hooks.semantic) L.hooks.semantic(state.q); else apply();
     }, state.sem ? 450 : 120);
   });
+  byIdEl("q").addEventListener("blur", function () { typingQuery = false; });
   function renderSem() {
     var b = byIdEl("sem");
     b.classList.toggle("on", state.sem);
@@ -760,6 +782,8 @@
     var t = e.target.closest("[data-theme]");
     if (t) {
       var name = t.getAttribute("data-theme");
+      document.documentElement.classList.add("theming");
+      setTimeout(function () { document.documentElement.classList.remove("theming"); }, 320);
       if (name === "auto") { delete document.documentElement.dataset.theme; store("ltp-theme", ""); }
       else { document.documentElement.dataset.theme = name; store("ltp-theme", name); }
       renderMenu();
@@ -873,10 +897,10 @@
     if (f.pick) parts.unshift("★ Pick");
     return parts.join('<span class="dot">·</span>');
   }
-  function card(f) {
-    var src = thumbOf(f), on = saved.has(f.id);
-    return '<article class="card" data-id="' + esc(f.id) + '" tabindex="0">' +
-      '<div class="thumb">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '" alt="' + esc(f.label) + '">' : '<span class="none">No image</span>') + "</div>" +
+  function card(f, k) {
+    var src = thumbOf(f), on = saved.has(f.id), alt = f.images && f.images[0] && f.images[0] !== src ? f.images[0] : "";
+    return '<article class="card" data-id="' + esc(f.id) + '" tabindex="0" style="--i:' + (k || 0) + '">' +
+      '<div class="thumb">' + (src ? '<img loading="lazy" decoding="async" src="' + esc(src) + '"' + (alt ? ' data-alt="' + esc(alt) + '"' : "") + ' alt="' + esc(f.label) + '">' : "") + "</div>" +
       '<div class="quick"><button class="qbtn" data-q="prompt" aria-label="Copy AI prompt" title="Copy AI prompt">' + icon("spark") + "</button>" +
       '<button class="qbtn save' + (on ? " on" : "") + '" data-q="save" aria-label="Save" title="Save">' + icon("bookmark", on) + "</button></div>" +
       '<div class="card-body"><div class="eyebrow">' + eyebrow(f) + "</div>" +
@@ -892,7 +916,11 @@
     grid.hidden = !!v;
     viz.hidden = !v;
     byIdEl("views").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-view") === state.view); });
-    if (v) v(viz); else renderGrid();
+    try { if (v) v(viz); else renderGrid(); }
+    catch (err) {
+      console.error(err);
+      (v ? viz : grid).innerHTML = empty("alert", "This view could not be drawn", String(err.message || err), '<button class="btn" onclick="location.reload()">Reload</button>');
+    }
   }
   byIdEl("views").addEventListener("click", function (e) {
     var b = e.target.closest("[data-view]");
@@ -906,10 +934,16 @@
     state.sort = "relevance";
     apply();
   }
+  function empty(ic, title, hint, actions) {
+    return '<div class="empty"><span class="empty-icon">' + icon(ic) + "</span><p class=\"empty-title\">" + esc(title) + "</p>" +
+      '<p class="empty-hint">' + esc(hint) + "</p>" + (actions || "") + "</div>";
+  }
   function renderGrid() {
     shown = 0;
     if (!list.length) {
-      grid.innerHTML = '<div class="empty"><p>No figures match these filters.</p><button class="btn" id="empty-clear">Clear filters</button></div>';
+      grid.innerHTML = state.saved && !saved.size
+        ? empty("bookmark", "No saved figures yet", "Use the bookmark on a figure to keep it here, then compare, export or share your selection.", "")
+        : empty("search", "No figures match", "Try fewer words, another filter, or search by meaning with ✦.", '<button class="btn" id="empty-clear">Clear filters</button>');
       return;
     }
     grid.innerHTML = "";
@@ -917,7 +951,8 @@
   }
   function more() {
     if (shown >= list.length) return;
-    grid.insertAdjacentHTML("beforeend", list.slice(shown, shown + BATCH).map(card).join(""));
+    var first = shown === 0;
+    grid.insertAdjacentHTML("beforeend", list.slice(shown, shown + BATCH).map(function (f, k) { return card(f, first ? k : 0); }).join(""));
     shown += BATCH;
   }
   new IntersectionObserver(function (entries) {
@@ -944,12 +979,17 @@
     if (c && e.key === "Enter") open(c.getAttribute("data-id"));
     if (c && e.key === "p") copyPrompt(byId[c.getAttribute("data-id")]);
   });
-  grid.addEventListener("error", function (e) {
+  // images: a skeleton until they load, a fallback source, then a clear placeholder
+  document.addEventListener("load", function (e) {
+    if (e.target.tagName === "IMG") e.target.classList.add("ok");
+  }, true);
+  document.addEventListener("error", function (e) {
     var img = e.target;
-    if (img.tagName !== "IMG" || img.dataset.fallback) return;
-    var f = byId[img.closest(".card").getAttribute("data-id")];
-    img.dataset.fallback = "1";
-    if (f && f.images && f.images[0] && img.getAttribute("src") !== f.images[0]) img.src = f.images[0];
+    if (img.tagName !== "IMG") return;
+    var alt = img.getAttribute("data-alt");
+    if (alt) { img.removeAttribute("data-alt"); img.src = alt; return; }
+    img.classList.add("broken");
+    if (img.parentNode) img.parentNode.classList.add("img-broken");
   }, true);
 
   // ------------------------------------------------------------------ colours
@@ -1098,7 +1138,10 @@
     if (!near.length) near = similar(f);
     var cites = (p.cites || []).filter(function (c) { return P[c]; }), citedBy = L.citedBy ? L.citedBy(f.paper) : [];
     detail.innerHTML =
-      '<div class="d-media" id="d-media">' + imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="' + esc(f.label) + '">'; }).join("") + "</div>" +
+      '<div class="d-media" id="d-media">' + imgs.map(function (u) {
+        var alt = f.images && f.images[0] && f.images[0] !== u ? f.images[0] : f.thumb && f.thumb !== u ? f.thumb : "";
+        return '<img src="' + esc(u) + '"' + (alt ? ' data-alt="' + esc(alt) + '"' : "") + ' alt="' + esc(f.label) + '">';
+      }).join("") + (f.anchor ? '<a class="img-source" href="' + esc(f.anchor) + '" target="_blank" rel="noopener">Open the figure in its source</a>' : "") + "</div>" +
       '<div class="d-side">' +
       '<div class="d-bar"><button class="icon-btn" data-nav="-1" aria-label="Previous"' + (idx <= 0 ? " disabled" : "") + ">" + icon("left") + "</button>" +
       '<button class="icon-btn" data-nav="1" aria-label="Next"' + (idx < 0 || idx >= list.length - 1 ? " disabled" : "") + ">" + icon("right") + "</button>" +
@@ -1136,10 +1179,13 @@
       (cites.length || citedBy.length ? '<details class="d-sec d-cite"><summary>Cites ' + cites.length + " · Cited by " + citedBy.length + " in the gallery</summary>" +
         paperList("Cites", cites) + paperList("Cited by", citedBy) + "</details>" : "") +
       "</div></div>";
-    if (!detail.open) detail.showModal();
+    var first = !detail.open;
+    if (first) detail.showModal();
     detail.querySelector(".d-side").scrollTop = 0;
-    writeHash();
+    if (first && !restoring) figStep = true;
+    writeHash(!first);
   }
+  var figStep = false;  // the open figure has its own history entry
   function closeDetail() { if (detail.open) detail.close(); }
   function keywords(f) {  // clickable filters: other figure types, topics, methods, quantities, gases
     var chips = [];
@@ -1159,7 +1205,11 @@
     }
   });
 
-  detail.addEventListener("close", function () { openFig = ""; writeHash(); });
+  detail.addEventListener("close", function () {
+    openFig = "";
+    if (restoring) return;
+    if (figStep) { figStep = false; history.back(); } else writeHash(true);
+  });
   function nav(step) {
     var idx = list.indexOf(byId[openFig]);
     if (idx >= 0 && list[idx + step]) open(list[idx + step].id);
@@ -1338,6 +1388,23 @@
     byIdEl("views").querySelector('[data-view="' + v[0] + '"]').innerHTML = icon(v[1]);
   });
 
+  // ------------------------------------------------------------------ errors
+  // Unexpected errors: one discreet notice, the page keeps working
+  var errShown = false;
+  function oops(err) {
+    console.error(err);
+    if (errShown) return;
+    errShown = true;
+    var n = document.createElement("div");
+    n.className = "oops";
+    n.innerHTML = icon("alert") + "<span>Something went wrong. Some parts may not respond.</span>" +
+      '<button class="link" onclick="location.reload()">Reload</button><button class="icon-btn sm" aria-label="Dismiss">' + icon("x") + "</button>";
+    n.lastChild.addEventListener("click", function () { n.remove(); });
+    document.body.appendChild(n);
+  }
+  window.addEventListener("error", function (e) { if (e.error) oops(e.error); });
+  window.addEventListener("unhandledrejection", function (e) { oops(e.reason); });
+
   // ------------------------------------------------------------------ start
   var m = D.meta;
   byIdEl("title").textContent = m.title;
@@ -1347,7 +1414,7 @@
   byIdEl("foot-feeds").addEventListener("click", function () { openFeeds(); });
   var L = window.LTP = {
     D: D, F: F, T: T, byId: byId, esc: esc, icon: icon, lab: lab, toast: toast, copy: copy, thumbOf: thumbOf,
-    authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, fmtParam: fmtParam, apply: apply, open: open,
+    authorsShort: authorsShort, boardPrompt: boardPrompt, expand: expand, empty: empty, fmtParam: fmtParam, apply: apply, open: open,
     showPaper: showPaper, setRank: setRank, hooks: {},
     status: function (msg) { byIdEl("status").textContent = msg || ""; },
     registerView: function (name, fn) { views[name] = fn; if (state.view === name) renderView(); }
