@@ -267,14 +267,15 @@
     { key: "gas", title: "Gas", get: function (f) { return f.p.gases; }, label: function (v) { return lab("gases", v); } },
     { key: "cmap", title: "Colormap", get: function (f) { return f.colormap ? [f.colormap] : []; }, label: function (v) { return v; } },
     { key: "source", title: "Source", get: function (f) { return [f.source]; }, label: function (v) { return SOURCE[v] || v; } },
-    { key: "venue", title: "Venue", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; } }
+    { key: "journal", title: "Journal", get: function (f) { return f.p.venue ? [f.p.venue] : []; }, label: function (v) { return v; } },
+    { key: "venue", title: "Publication", get: function (f) { return [f.p.venue_type]; }, label: function (v) { return VENUE[v] || v; } }
   ];
   var FACET = {};
   FACETS.forEach(function (fc) { FACET[fc.key] = fc; });
 
   // ------------------------------------------------------------------ state <-> URL
   function blank() {
-    var s = { q: "", y0: "", y1: "", cmp: false, saved: false, paper: "", ids: [], sort: "relevance", f: {} };
+    var s = { q: "", y0: "", y1: "", cmp: false, saved: false, paper: "", author: "", ids: [], sort: "relevance", f: {} };
     FACETS.forEach(function (fc) { s.f[fc.key] = []; });
     return s;
   }
@@ -290,6 +291,7 @@
     state.cmp = h.get("cmp") === "1";
     state.saved = h.get("saved") === "1";
     state.paper = P[h.get("paper")] ? h.get("paper") : "";
+    state.author = h.get("author") || "";
     state.sort = h.get("sort") || "relevance";
     state.ids = (h.get("ids") || "").split(",").filter(function (id) { return byId[id]; });
     FACETS.forEach(function (fc) { state.f[fc.key] = (h.get(fc.key) || "").split(",").filter(Boolean); });
@@ -304,6 +306,7 @@
     if (state.cmp) h.set("cmp", "1");
     if (state.saved) h.set("saved", "1");
     if (state.paper) h.set("paper", state.paper);
+    if (state.author) h.set("author", state.author);
     if (state.ids.length) h.set("ids", state.ids.join(","));
     if (state.sort !== "relevance") h.set("sort", state.sort);
     if (openFig) h.set("fig", openFig);
@@ -342,6 +345,7 @@
     if (state.cmp && f.tags.indexOf("comparison") < 0) return false;
     if (state.saved && !saved.has(f.id)) return false;
     if (state.paper && f.paper !== state.paper) return false;
+    if (state.author && f.p.authors.indexOf(state.author) < 0) return false;
     if (state.ids.length && state.ids.indexOf(f.id) < 0) return false;
     var hay = f.hay;
     for (var t = 0; t < query.must.length; t++) if (hay.indexOf(query.must[t]) < 0) return false;
@@ -466,6 +470,7 @@
     if (state.q) pills.push(pill("q", "", "“" + state.q + "”", "Search"));
     if (state.paper) pills.push(pill("paper", "", P[state.paper].title, "Paper"));
     if (state.ids.length) pills.push(pill("ids", "", state.ids.length + " figures", "Shared"));
+    if (state.author) pills.push(pill("author", "", state.author, "Author"));
     FACETS.forEach(function (fc) {
       state.f[fc.key].forEach(function (v) { pills.push(pill("facet:" + fc.key, v, fc.label(v), fc.title)); });
     });
@@ -481,12 +486,25 @@
     if (kind === "q") state.q = "";
     else if (kind === "paper") state.paper = "";
     else if (kind === "ids") state.ids = [];
+    else if (kind === "author") state.author = "";
     else if (kind === "years") state.y0 = state.y1 = "";
     else if (kind === "cmp") state.cmp = false;
     else if (kind === "saved") state.saved = false;
     else { var sel = state.f[kind.slice(6)]; sel.splice(sel.indexOf(v), 1); }
     apply();
   });
+  // Filter shortcuts from links on cards and in the figure view
+  function explore(el) {
+    if (el.hasAttribute("data-author")) { state.author = el.getAttribute("data-author"); }
+    else if (el.hasAttribute("data-year")) { state.y0 = state.y1 = el.getAttribute("data-year"); }
+    else if (el.hasAttribute("data-filter")) {
+      var key = el.getAttribute("data-filter"), v = el.getAttribute("data-value");
+      if (state.f[key].indexOf(v) < 0) state.f[key].push(v);
+    } else return false;
+    closeDetail();
+    apply();
+    return true;
+  }
   function clearAll() { var keepSort = state.sort; state = blank(); state.sort = keepSort; apply(); }
   byIdEl("clear").addEventListener("click", clearAll);
   byIdEl("home").addEventListener("click", function (e) { e.preventDefault(); clearAll(); });
@@ -619,7 +637,9 @@
       '<button class="qbtn save' + (on ? " on" : "") + '" data-q="save" aria-label="Save" title="Save">' + icon("bookmark", on) + "</button></div>" +
       '<div class="card-body"><div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="cap">' + tex(f.caption) + "</p>" +
-      '<p class="by">' + esc(authorsShort(f.p)) + " · " + esc(venue(f.p)) + " · " + esc(f.p.year) + "</p></div></article>";
+      '<p class="by">' + (f.p.authors[0] ? '<button class="lnk" data-author="' + esc(f.p.authors[0]) + '" title="All figures by ' + esc(f.p.authors[0]) + '">' + esc(authorsShort(f.p)) + "</button> · " : "") +
+      (f.p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(f.p.venue) + '" title="All figures from ' + esc(f.p.venue) + '">' + esc(venue(f.p)) + "</button> · " : "") +
+      '<button class="lnk" data-year="' + esc(f.p.year) + '">' + esc(f.p.year) + "</button></p></div></article>";
   }
   function renderGrid() {
     shown = 0;
@@ -643,6 +663,8 @@
     if (e.target.id === "empty-clear") { clearAll(); return; }
     var c = e.target.closest(".card");
     if (!c) return;
+    var link = e.target.closest("[data-author],[data-year],[data-filter]");
+    if (link && explore(link)) return;
     var q = e.target.closest("[data-q]");
     if (q) {
       if (q.getAttribute("data-q") === "save") toggleSave(c.getAttribute("data-id"));
@@ -697,9 +719,9 @@
     openFig = id;
     var p = f.p, idx = list.indexOf(f), on = saved.has(id);
     var imgs = f.full ? [f.full] : (f.images && f.images.length ? f.images : [thumbOf(f)]);
-    var chips = [];
-    f.tags.forEach(function (t) { if (t !== f.type) chips.push(["type", t, lab(T.plots[t] ? "plots" : "tags", t)]); });
-    f.quantities.forEach(function (q) { chips.push(["qty", q, lab("quantities", q)]); });
+    var chips = [["type", f.type, lab("plots", f.type)]];
+    f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
+    if (f.tags.indexOf("comparison") >= 0) chips.push(["cmp", "1", "Comparison"]);
     var links = [];
     if (f.anchor) links.push('<a href="' + esc(f.anchor) + '" target="_blank" rel="noopener">' + icon("ext") + "Open in source</a>");
     if (p.doi) links.push('<a href="https://doi.org/' + esc(p.doi) + '" target="_blank" rel="noopener">' + icon("ext") + "DOI</a>");
@@ -721,8 +743,13 @@
         return '<button class="chip" data-filter="' + c[0] + '" data-value="' + esc(c[1]) + '">' + esc(c[2]) + "</button>";
       }).join("") + "</div>" : "") +
       '<div class="d-paper"><button class="t" data-paper="' + esc(f.paper) + '" title="Show all figures from this paper">' + esc(p.title) + "</button>" +
-      '<div class="a">' + esc(p.authors.join(", ") + (p.more_authors ? ", et al." : "")) + "</div>" +
-      '<div class="v">' + esc([p.venue || "Preprint", p.year, p.citations ? p.citations + " citations" : ""].filter(Boolean).join(" · ")) + "</div></div>" +
+      '<div class="a">' + p.authors.map(function (a) {
+        return '<button class="lnk" data-author="' + esc(a) + '" title="All figures by ' + esc(a) + '">' + esc(a) + "</button>";
+      }).join(", ") + (p.more_authors ? ", et al." : "") + "</div>" +
+      '<div class="v">' + (p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(p.venue) + '">' + esc(p.venue) + "</button>" : "Preprint") +
+      ' · <button class="lnk" data-year="' + esc(p.year) + '">' + esc(p.year) + "</button>" +
+      (p.citations ? " · " + p.citations + " citations" : "") + "</div></div>" +
+      keywords(f) +
       (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
       '<div class="prompt-row"><button class="btn primary grow" data-act="prompt">' + icon("spark") + "Copy prompt</button>" +
       '<select class="select" id="prompt-kind" aria-label="Prompt template">' + promptKeys.map(function (k) {
@@ -747,6 +774,16 @@
     writeHash();
   }
   function closeDetail() { if (detail.open) detail.close(); }
+  function keywords(f) {
+    var groups = [["Topics", "topic", f.p.topics, "topics"], ["Methods", "method", f.p.methods, "methods"],
+      ["Quantities", "qty", f.quantities, "quantities"], ["Gases", "gas", f.p.gases, "gases"]];
+    var rows = groups.filter(function (g) { return g[2].length; }).map(function (g) {
+      return '<div class="kw"><span>' + g[0] + "</span><div>" + g[2].map(function (v) {
+        return '<button class="chip" data-filter="' + g[1] + '" data-value="' + esc(v) + '">' + esc(lab(g[3], v)) + "</button>";
+      }).join("") + "</div></div>";
+    });
+    return rows.length ? '<div class="d-sec"><h4>Detected keywords</h4>' + rows.join("") + "</div>" : "";
+  }
   detail.addEventListener("change", function (e) {
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
   });
@@ -773,19 +810,15 @@
     var t = e.target;
     if (t === detail || t.closest("[data-close]")) { closeDetail(); return; }
     if (t.closest("#d-media")) { byIdEl("d-media").classList.toggle("zoom"); return; }
-    var b = t.closest("[data-nav],[data-act],[data-open],[data-paper],[data-filter],[data-color]");
+    var b = t.closest("[data-nav],[data-act],[data-open],[data-paper],[data-filter],[data-color],[data-author],[data-year]");
     if (!b) return;
     if (b.hasAttribute("data-nav")) nav(+b.getAttribute("data-nav"));
     else if (b.hasAttribute("data-act")) act(b.getAttribute("data-act"));
     else if (b.hasAttribute("data-open")) open(b.getAttribute("data-open"));
     else if (b.hasAttribute("data-color")) copy(b.getAttribute("data-color"), b.getAttribute("data-color") + " copied");
     else if (b.hasAttribute("data-paper")) { closeDetail(); state = blank(); state.paper = b.getAttribute("data-paper"); state.sort = "paper"; apply(); }
-    else if (b.hasAttribute("data-filter")) {
-      var key = b.getAttribute("data-filter"), v = b.getAttribute("data-value");
-      closeDetail();
-      if (state.f[key].indexOf(v) < 0) state.f[key].push(v);
-      apply();
-    }
+    else if (b.getAttribute("data-filter") === "cmp") { closeDetail(); state.cmp = true; apply(); }
+    else explore(b);
   });
 
   // ------------------------------------------------------------------ keyboard, mobile, help

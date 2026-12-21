@@ -33,5 +33,13 @@ class ArxivParserTest(unittest.TestCase):
         self.assertTrue(self.figs[1]["anchor"].endswith("#S3.F2"))
 
 
+class BaseHrefTest(unittest.TestCase):
+    def test_images_follow_base_href(self):
+        html = '<head><base href="/html/2509.08063v1/"/></head>' + HTML
+        figs = parse(html, "https://arxiv.org/html/2509.08063")
+        self.assertEqual(figs[0]["images"], ["https://arxiv.org/html/2509.08063v1/x1.png"])
+        self.assertEqual(figs[0]["anchor"], "https://arxiv.org/html/2509.08063#S2.F1")
+
+
 if __name__ == "__main__":
     unittest.main()

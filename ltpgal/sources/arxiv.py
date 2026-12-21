@@ -80,10 +80,12 @@ class FigureParser(HTMLParser):
         self.cur = None
 
 
-def parse(html: str, base_url: str) -> list[dict]:
+def parse(html: str, page_url: str) -> list[dict]:
     parser = FigureParser()
     parser.feed(html)
     parser.close()
+    base = re.search(r'<base\s[^>]*href="([^"]+)"', html[:20000])
+    base_url = urllib.parse.urljoin(page_url, base.group(1)) if base else page_url
     out = []
     for i, f in enumerate(parser.figures, 1):
         m = re.search(r"(\d+)", f["label"])
@@ -92,7 +94,7 @@ def parse(html: str, base_url: str) -> list[dict]:
             "label": f["label"] or "Figure %d" % i,
             "caption": f["caption"],
             "images": [urllib.parse.urljoin(base_url, s) for s in f["images"]][:12],
-            "anchor": base_url + "#" + f["html_id"],
+            "anchor": page_url + "#" + f["html_id"],
             **({"printed": int(m.group(1))} if m else {}),
         })
     return out
