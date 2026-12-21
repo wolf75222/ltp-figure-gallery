@@ -1163,16 +1163,6 @@
       '<div class="eyebrow">' + eyebrow(f) + "</div>" +
       '<p class="d-cap">' + tex(f.caption) + "</p>" +
       (f.note ? '<div class="note">' + esc(f.note) + "</div>" : "") +
-      '<div class="d-paper"><button class="t" data-paper="' + esc(f.paper) + '" title="Show all figures from this paper">' + esc(p.title) + "</button>" +
-      '<div class="a">' + p.authors.map(function (a) {
-        return '<button class="lnk" data-author="' + esc(a) + '" title="All figures by ' + esc(a) + '">' + esc(a) + "</button>";
-      }).join(", ") + (p.more_authors ? ", et al." : "") + "</div>" +
-      '<div class="v">' + (p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(p.venue) + '">' + esc(p.venue) + "</button>" : "Preprint") +
-      ' · <button class="lnk" data-year="' + esc(p.year) + '">' + esc(p.year) + "</button>" +
-      (p.citations ? " · " + p.citations + " citations" : "") + "</div>" +
-      (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + "</div>" +
-      keywords(f) +
-      (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
       '<div class="prompt-row"><button class="btn primary grow" data-act="prompt">' + icon("spark") + "Copy prompt</button>" +
       '<select class="select" id="prompt-kind" aria-label="Prompt template">' + promptKeys.map(function (k) {
         return '<option value="' + esc(k) + '"' + (k === promptKey ? " selected" : "") + ">" + esc(PROMPTS[k].label) + "</option>";
@@ -1185,7 +1175,18 @@
         ["download", "Download (D)", "download"]
       ].map(function (a) {
         return '<button class="icon-btn' + (a[3] ? " on" : "") + '" data-act="' + a[0] + '" title="' + esc(a[1]) + '" aria-label="' + esc(a[1]) + '">' + icon(a[2], a[3]) + "</button>";
-      }).join("") + "</div>" + coloursHtml(f) +
+      }).join("") + "</div>" +
+      '<div class="d-paper"><button class="t" data-paper="' + esc(f.paper) + '" title="Show all figures from this paper">' + esc(p.title) + "</button>" +
+      '<div class="a">' + p.authors.map(function (a) {
+        return '<button class="lnk" data-author="' + esc(a) + '" title="All figures by ' + esc(a) + '">' + esc(a) + "</button>";
+      }).join(", ") + (p.more_authors ? ", et al." : "") + "</div>" +
+      '<div class="v">' + (p.venue ? '<button class="lnk" data-filter="journal" data-value="' + esc(p.venue) + '">' + esc(p.venue) + "</button>" : "Preprint") +
+      ' · <button class="lnk" data-year="' + esc(p.year) + '">' + esc(p.year) + "</button>" +
+      (p.citations ? " · " + p.citations + " citations" : "") + "</div>" +
+      (p.abstract ? '<details class="d-abs"><summary>Abstract</summary><p>' + tex(p.abstract) + "</p></details>" : "") + "</div>" +
+      keywords(f) +
+      (links.length ? '<div class="d-links">' + links.join("") + "</div>" : "") +
+      coloursHtml(f) +
       (siblings.length > 1 ? '<div class="d-sec"><h4>From this paper</h4>' + strip(siblings, id) + "</div>" : "") +
       (near.length ? '<div class="d-sec"><h4>Similar' + (likeKind ? '<button class="link" data-like="' + likeKind + '">Show all</button>' : "") + "</h4>" + strip(near, id) + "</div>" : "") +
       (cites.length || citedBy.length ? '<details class="d-sec d-cite"><summary>Cites ' + cites.length + " · Cited by " + citedBy.length + " in the gallery</summary>" +
@@ -1204,9 +1205,11 @@
     f.tags.forEach(function (t) { if (t !== f.type && T.plots[t]) chips.push(["type", t, lab("plots", t)]); });
     [["topic", f.p.topics, "topics"], ["method", f.p.methods, "methods"], ["qty", f.quantities, "quantities"], ["gas", f.p.gases, "gases"]]
       .forEach(function (g) { g[1].forEach(function (v) { chips.push([g[0], v, lab(g[2], v)]); }); });
-    return chips.length ? '<div class="chips">' + chips.map(function (c) {
-      return '<button class="chip" data-filter="' + c[0] + '" data-value="' + esc(c[1]) + '">' + esc(c[2]) + "</button>";
-    }).join("") + "</div>" : "";
+    var chip = function (c) { return '<button class="chip" data-filter="' + c[0] + '" data-value="' + esc(c[1]) + '">' + esc(c[2]) + "</button>"; };
+    if (!chips.length) return "";
+    var rest = chips.slice(8);
+    return '<div class="chips">' + chips.slice(0, 8).map(chip).join("") +
+      (rest.length ? '<span class="chips-rest" hidden>' + rest.map(chip).join("") + '</span><button class="chip more-chips" data-more-chips>+' + rest.length + "</button>" : "") + "</div>";
   }
   detail.addEventListener("change", function (e) {
     if (e.target.id === "prompt-kind") { promptKey = e.target.value; store("ltp-prompt", promptKey); }
@@ -1241,6 +1244,8 @@
     var t = e.target;
     if (t === detail || t.closest("[data-close]")) { closeDetail(); return; }
     if (t.closest("#d-media")) { byIdEl("d-media").classList.toggle("zoom"); return; }
+    var mc = t.closest("[data-more-chips]");
+    if (mc) { mc.previousElementSibling.hidden = false; mc.remove(); return; }
     var like = t.closest("[data-like]");
     if (like) {
       var lf = byId[openFig], kind = like.getAttribute("data-like");
